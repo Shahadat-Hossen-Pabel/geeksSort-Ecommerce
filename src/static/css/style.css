@@ -1,0 +1,26 @@
+.product-slider-next{
+	width: 45px !important;
+	background-color: #221d1db0;
+	top: 36% !important;
+	bottom: 36% !important;
+	border-radius: 10px 0px 0px 10px;
+}
+
+.product-slider-prev{
+	width: 45px !important;
+	background-color: #221d1db0;
+	top: 36% !important;
+	bottom: 36% !important;
+	border-radius: 0px 10px 10px 0px;
+}
+
+.icon-sm-new{
+	width: 37px;
+	height: 37px;
+	font-size: 14px;
+	line-height: 37px !important;
+}
+
+.container {
+    max-width: 100% !important;
+}
