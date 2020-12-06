@@ -21,7 +21,9 @@ from home.views import home
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api-auth/', include('rest_framework.urls')),
-    path('', home, name='home')
+    path('', home, name='home'),
+    path('', include('products.urls')),
+    path('', include('orders.urls')),
 ]
 
 if settings.DEBUG:

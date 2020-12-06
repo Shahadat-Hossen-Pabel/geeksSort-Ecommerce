@@ -906,7 +906,7 @@ a[class*=card]:hover .title {
   opacity: 1;
 }
 .card-product-grid:hover {
-  box-shadow: 0 4px 15px rgba(153, 153, 153, 0.3);
+  box-shadow: 0 2px 4px rgba(153, 153, 153, 0.3);
   transition: 0.3s;
 }
 
