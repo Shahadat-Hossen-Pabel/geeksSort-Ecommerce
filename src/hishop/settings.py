@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'products',
+    'vendors'
 ]
 
 MIDDLEWARE = [
@@ -142,5 +143,5 @@ STATIC_ROOT = LOCAL_STATIC_CDN_PATH / "cdn/static"
 MEDIA_ROOT = LOCAL_STATIC_CDN_PATH / "cdn/media"
 
 
-LOGIN_URL= '/login/'
+LOGIN_URL= '/account/login/'
 LOGIN_REDIRECT_URL = "/"

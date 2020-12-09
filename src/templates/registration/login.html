@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="section-intro padding-y-sm" style="padding-top: 6%;
+padding-bottom: 10%;">
+  <div class="container">
+    <aside class="col-md-4" style="margin: 0 auto;">
+    <div class="card">
+        <div class="card-body">
+        <h4 class="card-title mb-4">Login</h4>
+
+          <center>
+              {% if form.errors %}
+                  {% for field in form %}
+                      {% for error in field.errors %}
+                          <div class="alert alert-danger">
+                              <strong style="color: #f00">{{ error|escape }}</strong>
+                          </div>
+                      {% endfor %}
+                  {% endfor %}
+                  {% for error in form.non_field_errors %}
+                      <div class="alert alert-danger">
+                          <strong style="color: #f00">{{ error|escape }}</strong>
+                      </div>
+                  {% endfor %}
+              {% endif %}
+          </center>
+
+        <form method="POST" action="">{% csrf_token %}
+            <div class="form-group">
+               <label>Email or username</label>
+               <input name="username" class="form-control" placeholder="ex. name@email.com or username" type="text">
+            </div>
+            <div class="form-group">
+              <a class="float-right" href="#">Forgot</a>
+              <label>Password</label>
+              <input class="form-control" name="password" placeholder="******" type="password">
+            </div>
+            <div class="form-group"> 
+              <label class="custom-control custom-checkbox"> <input type="checkbox" class="custom-control-input" name="remember_password" checked=""> <div class="custom-control-label"> Remember </div> </label>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-block"> Login  </button>
+            </div>  
+        </form>
+        </div>
+        <div class="card-footer text-center">Don't have an account? <a href="{% url 'register' %}">Sign up</a></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
+
+
+{% endblock %}
+
+

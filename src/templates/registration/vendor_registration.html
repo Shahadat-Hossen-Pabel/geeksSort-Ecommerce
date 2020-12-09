@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="section-intro padding-y-sm">
+  <div class="container">
+<aside class="col-md-6" style="margin: 0 auto;">
+
+<div class="card">
+<article class="card-body">
+<header class="mb-4">
+  <h4 class="card-title">Sign up</h4>
+</header>
+<center>
+    {% if form.errors %}
+        {% for field in form %}
+            {% for error in field.errors %}
+                <div class="alert alert-danger">
+                    <strong style="color: #f00">{{ error|escape }}</strong>
+                </div>
+            {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">
+                <strong style="color: #f00">{{ error|escape }}</strong>
+            </div>
+        {% endfor %}
+    {% endif %}
+</center>
+
+<form method="POST" action="">{% csrf_token %}
+  <div class="form-row">
+    <div class="col form-group">
+      <label>First name</label>
+        <input type="text" class="form-control" placeholder="">
+    </div>
+    <div class="col form-group">
+      <label>Middle name</label>
+        <input type="text" class="form-control" placeholder="">
+    </div>
+    <div class="col form-group">
+      <label>Last name</label>
+        <input type="text" class="form-control" placeholder="">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="col form-group">
+      <label>Phone</label>
+      <input type="text" class="form-control" placeholder="">
+    </div>
+    <div class="col form-group">
+      <label>Company Name</label>
+      <input type="text" class="form-control" placeholder="">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group col-md-6">
+      <label>City</label>
+      <input type="text" class="form-control">
+    </div>
+    <div class="form-group col-md-6">
+      <label>Country</label>
+      <select id="inputState" class="form-control">
+          <option selected="" value="United States">United States</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group col-md-6">
+      <label>Create password</label>
+        <input class="form-control" type="password">
+    </div>
+    <div class="form-group col-md-6">
+      <label>Repeat password</label>
+        <input class="form-control" type="password">
+    </div>
+  </div>
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary btn-block"> Register  </button>
+    </div>  
+    <p class="text-muted">By clicking the 'Sign Up' button, you confirm that you accept our Terms of use and Privacy Policy.</p>                                          
+</form>
+<hr>
+<p class="text-center">Have an account? <a href="">Log In</a></p>
+</article>
+</div>
+
+  </aside>
+</div>
+</section>
+
+
+
+
+{% endblock %}
+
+

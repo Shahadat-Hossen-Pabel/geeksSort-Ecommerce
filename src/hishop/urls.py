@@ -24,6 +24,7 @@ urlpatterns = [
     path('', home, name='home'),
     path('', include('products.urls')),
     path('', include('orders.urls')),
+    path('account/', include("auth.urls")),
 ]
 
 if settings.DEBUG:
