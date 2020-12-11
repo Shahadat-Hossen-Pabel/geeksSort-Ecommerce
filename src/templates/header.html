@@ -74,7 +74,7 @@
 		          	<i class="fa fa-user"></i> Register/Login</a>
 		          {% endif %}
 
-		          <a href="#" class="btn btn-outline-primary"><i class="fa fa-shopping-cart"></i> <span class="ml-2 badge badge-warning">4</span>
+		          <a href="{% url 'cart' %}" class="btn btn-outline-primary"><i class="fa fa-shopping-cart"></i> <span class="ml-2 badge badge-warning" id="cart_item_count">{{ cart_item }}</span>
 		          </a>  
 		        </div>
 			</div>
@@ -136,9 +136,9 @@
 	</li>
 	{% endfor %}
         <div class="widget-header" id="fixdNavbarCart" style="position: absolute;right: 2%; display: none;">
-			<a href="#" class="btn btn-outline-default" style="background-color: #352c2ded;">
+			<a href="{% url 'cart' %}" class="btn btn-outline-default" style="background-color: #352c2ded;">
 				<i class="fa fa-shopping-cart"></i> 
-				<span class="ml-2 badge badge-warning">4</span>
+				<span class="ml-2 badge badge-warning" id="cart_item_count">{{ cart_item }}</span>
 			</a>
 		</div>
       </ul>

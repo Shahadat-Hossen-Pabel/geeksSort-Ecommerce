@@ -6,9 +6,21 @@ from vendors.models import Vendor
 class Category(models.Model):
 	name = models.CharField(max_length=200)
 	slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
+	show_product_by_subcategory = models.BooleanField(default=False)
 
 	def __str__(self):
 		return self.name
+
+	def product_count(self):
+		return Product.objects.filter(category__sub_category__category=self).count()
+
+	def get_product(self):
+		product_group = []
+		products = Product.objects.filter(category__sub_category__category=self).order_by("?")
+		product_group.append(products[:6])
+		product_group.append(products[6:12])
+		product_group.append(products[12:18])
+		return product_group
 
 
 class SubCategory(models.Model):
@@ -17,8 +29,19 @@ class SubCategory(models.Model):
 	slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
 
 	def __str__(self):
-		return self.name
+		return "{} - {}".format(self.category.name, self.name)
 
+	def product_count(self):
+		return Product.objects.filter(category__sub_category=self).count()
+
+
+	def get_product(self):
+		product_group = []
+		products = Product.objects.filter(category__sub_category=self).order_by("?")
+		product_group.append(products[:6])
+		product_group.append(products[6:12])
+		product_group.append(products[12:18])
+		return product_group
 
 class ProductCategory(models.Model):
 	sub_category = models.ForeignKey(SubCategory, on_delete=models.CASCADE)
@@ -26,7 +49,7 @@ class ProductCategory(models.Model):
 	slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
 
 	def __str__(self):
-		return self.name
+		return "{} - {} - {}".format(self.sub_category.category.name,self.sub_category.name ,self.name)
 
 
 class ProductSize(models.Model):
@@ -36,6 +59,7 @@ class ProductSize(models.Model):
 
 class ProductColor(models.Model):
 	color = models.CharField(max_length=200)
+
 	def __str__(self):
 		return self.color
 
@@ -45,7 +69,7 @@ class Product(models.Model):
 	name = models.CharField(max_length=250)
 	slug = models.SlugField(max_length=250, unique=True, null=True, blank=True)
 	price = models.DecimalField(max_digits=19, decimal_places=2)
-	quantity = models.PositiveIntegerField(default=1)
+	image = models.ImageField(upload_to="product_image")
 	category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE)
 	short_description = models.TextField()
 	description = models.TextField()
@@ -53,6 +77,8 @@ class Product(models.Model):
 	color = models.ManyToManyField(ProductColor, blank=True)
 	is_show_size = models.BooleanField(default=False)
 	is_show_color = models.BooleanField(default=False)
+	out_of_stock = models.BooleanField(default=False)
+	deactivate = models.BooleanField(default=False)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 

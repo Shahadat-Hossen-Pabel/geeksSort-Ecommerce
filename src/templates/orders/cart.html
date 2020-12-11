@@ -1,96 +1,64 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block js %}
+<script>
+	
+function addQuantity(self){
+	var qty = $($(self).attr("target_id")).val()
+	var qty_int = parseInt(qty, 10) + 1
+	$($(self).attr("target_id")).val(qty_int)
+}
+
+function subQuantity(self){
+	var qty = $($(self).attr("target_id")).val()
+	var qty_int = parseInt(qty, 10)
+	if (qty_int != 1) {
+		qty_int = qty_int - 1
+	}
+	$($(self).attr("target_id")).val(qty_int)
+}
+
+
+</script>
+{% endblock %}
+
 {% block content %}
 <section class="section-content padding-y">
 <div class="container">
+{% if cart_obj %}
 <div class="card" style="border-radius: 0px;border: none;">
 <div class="row no-gutters">
 	<aside class="col-md-9">
-			<article class="card-body border-bottom">
-					<div class="row">
-						<div class="col-md-7">
-							<figure class="itemside">
-								<div class="aside"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/1.jpg" class="border img-sm"></div>
-								<figcaption class="info">
-									<a href="#" class="title">Some name of item goes here nice </a>
-									<strong class="">$128.00</strong>
-									<div>
-										<a href="#" class="btn-link mr-2">Save for later</a> 
-										<a href="#" class="btn-link text-danger"> Delete</a>
-									</div>
-								</figcaption>
-							</figure> 
-						</div> 
-						<div class="col-md-5 text-md-right text-right"> 
-							<div class="input-group input-spinner">
-							  <div class="input-group-prepend">
-							    <button class="btn btn-light" type="button" id="button-plus"> <i class="fa fa-plus"></i> </button>
-							  </div>
-							  <input type="text" class="form-control" value="1">
-							  <div class="input-group-append">
-							    <button class="btn btn-light" type="button" id="button-minus"> <i class="fa fa-minus"></i> </button>
-							  </div>
+		{% for product in cart_obj.cartproduct_set.all %}
+		<article class="card-body border-bottom">
+			<div class="row">
+				<div class="col-md-7">
+					<figure class="itemside">
+						<div class="aside"><img src="{{ product.product.image.url }}" class="border img-sm"></div>
+						<figcaption class="info">
+							<a href="{% url 'product_details' product.product.slug %}" target="_blank" class="title">{{ product.product.name }}</a>
+							<strong class="">{{ product.product_price }} x {{ product.quantity }} = ${{ product.get_price }}</strong>
+							<div>
+								<a href="#" class="btn-link text-danger"> Delete</a>
 							</div>
-						</div>
+						</figcaption>
+					</figure> 
+				</div> 
+				<div class="col-md-5 text-md-right text-right"> 
+					<div class="input-group input-spinner">
+					  <div class="input-group-prepend">
+					    <button class="btn btn-light" type="button" onclick="subQuantity(this)" target_id="#product_qty_{{product.product.id}}"> <i class="fa fa-minus"></i> </button>
+					  </div>
+					  <input type="text" class="form-control" value="{{ product.quantity }}" id="product_qty_{{product.product.id}}">
+					  <div class="input-group-append">
+					    <button class="btn btn-light" type="button" onclick="addQuantity(this)" target_id="#product_qty_{{product.product.id}}"> <i class="fa fa-plus"></i> </button>
+					  </div>
 					</div>
-			</article>
-			<article class="card-body border-bottom">
-					<div class="row">
-						<div class="col-md-7">
-							<figure class="itemside">
-								<div class="aside"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/2.jpg" class="border img-sm"></div>
-								<figcaption class="info">
-									<a href="#" class="title">Product name goes here nice </a>
-									<strong class="">$128.00</strong>
-									<div>
-										<a href="#" class="btn-link mr-2">Save for later</a> 
-										<a href="#" class="btn-link text-danger"> Delete</a>
-									</div>
-								</figcaption>
-							</figure> 
-						</div> 
-						<div class="col-md-5 text-md-right text-right"> 
-							<div class="input-group input-spinner">
-							  <div class="input-group-prepend">
-							    <button class="btn btn-light" type="button" id="button-plus"> <i class="fa fa-plus"></i> </button>
-							  </div>
-							  <input type="text" class="form-control" value="1">
-							  <div class="input-group-append">
-							    <button class="btn btn-light" type="button" id="button-minus"> <i class="fa fa-minus"></i> </button>
-							  </div>
-							</div>
-						</div>
-					</div>
-			</article>
-			<article class="card-body border-bottom">
-					<div class="row">
-						<div class="col-md-7">
-							<figure class="itemside">
-								<div class="aside"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/3.jpg" class="border img-sm"></div>
-								<figcaption class="info">
-									<a href="#" class="title">Another name of some product goes just </a>
-									<strong class="">$98.50</strong>
-									<div>
-										<a href="#" class="btn-link mr-2">Save for later</a> 
-										<a href="#" class="btn-link text-danger"> Delete</a>
-									</div>
-								</figcaption>
-							</figure> 
-						</div> 
-						<div class="col-md-5 text-md-right text-right"> 
-							<div class="input-group input-spinner">
-							  <div class="input-group-prepend">
-							    <button class="btn btn-light" type="button" id="button-plus"> <i class="fa fa-plus"></i> </button>
-							  </div>
-							  <input type="text" class="form-control" value="1">
-							  <div class="input-group-append">
-							    <button class="btn btn-light" type="button" id="button-minus"> <i class="fa fa-minus"></i> </button>
-							  </div>
-							</div>
-						</div>
-					</div>
-			</article>
+				</div>
+			</div>
+		</article>
+		{% endfor %}
 	</aside> 
 	<aside class="col-md-3 border-left">
 		<div class="card-body">
@@ -108,11 +76,12 @@
 			</dl>
 			<hr>
 			<a href="#" class="btn btn-primary btn-block"> Make Purchase </a>
-			<a href="#" class="btn btn-light btn-block">Continue Shopping</a>
+			<a href="/" class="btn btn-light btn-block">Continue Shopping</a>
 		</div>
 	</aside>
 </div>
 </div>
+{% endif %}
 </div>
 </section>
 {% endblock %}

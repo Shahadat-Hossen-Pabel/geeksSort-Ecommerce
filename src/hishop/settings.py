@@ -24,7 +24,7 @@ SECRET_KEY = 'n5q#5!t8exev7i2*3%+4s)dr$&p%pwhr09(p372)u8!xjom+24'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'products',
+    'orders',
     'vendors'
 ]
 
@@ -65,6 +66,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'products.context_processors.categories',
+                'orders.context_processors.cart_processores',
+
             ],
         },
     },
