@@ -2,12 +2,16 @@
 {% load static %}
 
 {% block js %}
-<script type="text/javascript" src="https://res.cloudinary.com/dxfq3iotg/raw/upload/v1565190285/Scripts/xzoom.min.js"></script>
-
+<script type="text/javascript" src="{% static 'js/xzoom.min.js' %}"></script>
 <script type='text/javascript'>
 
 $(document).ready(function() {
-	$('.xzoom, .xzoom-gallery').xzoom({zoomWidth: 400, title: true, tint: '#333', Xoffset: 15});
+	$('.xzoom, .xzoom-gallery').xzoom({
+		zoomWidth: 400, 
+		title: true, 
+		tint: '#333', 
+		Xoffset: 15
+	});
 });
 
 
@@ -21,7 +25,9 @@ function addToCart(self){
   	      success:function(data){
   	      	$('[id="cart_item_count"]').text(data.cart_item)
   	      	$('#add_remove_cart_btn').html("")
-  	      	$('#add_remove_cart_btn').html('<button class="btn btn-outline-primary" onclick="removeFromCart(this)"><span class="text">Remove from cart</span> <i class="fas fa-shopping-cart"></i></button>')
+  	      	$('#add_remove_cart_btn').html('<button class="btn btn-outline-primary remove-from-cart-btn" onclick="removeFromCart(this)"><span class="text">Remove from cart</span> <i class="fas fa-shopping-cart"></i></button>')
+			$("#alert_messages").text("Added To Cart")
+		    $("#alert_messages").fadeTo(2000, 500).slideUp(500);
   	      }
   	    });
 }
@@ -39,6 +45,9 @@ function removeFromCart(self){
   	      	if (data.cart_found == true) {
   	      		$('[id="cart_item_count"]').text(data.cart_item)
 				$('#add_remove_cart_btn').html('<button class="btn btn-outline-primary" onclick="addToCart(this)"><span class="text">Add to cart</span> <i class="fas fa-shopping-cart"></i></button>')
+
+				$("#alert_messages").text("Removed From Cart")
+			    $("#alert_messages").fadeTo(2000, 500).slideUp(500);
   	      	}
   	      	
   	      }
@@ -76,12 +85,12 @@ function subQuantity(self){
 		<aside class="col-md-6">
 			<article class="gallery-wrap"> 
 				<div class="img-big-wrap">
-				   <a href="javascript:;"><img class="xzoom" id="xzoom-default" src="{{ product.image.url }}"></a>
+				   <a href="javascript:;"><img class="xzoom" id="xzoom-default" src="{{ product.image.url }}" xoriginal="{{ product.image.url }}"></a>
 				</div>
 				<div class="thumbs-wrap">
-				  <a href="#" class="item-thumb"> <img class="xzoom-gallery" src="{{ product.image.url }}"></a>
+				  <a href="{{ product.image.url }}" class="item-thumb"> <img class="xzoom-gallery" src="{{ product.image.url }}" xpreview="{{ product.image.url }}"></a>
 				  {% for image in product.productimage_set.all %}
-				  <a href="javascript:;" class="item-thumb"> <img class="xzoom-gallery" src="{{ image.image.url }}"></a>
+				  <a href="{{ image.image.url }}" class="item-thumb"> <img class="xzoom-gallery" src="{{ image.image.url }}"></a>
 				  {% endfor %}
 
 				</div>
@@ -160,7 +169,7 @@ function subQuantity(self){
 				<a href="#" class="btn btn-primary"> Buy now </a>
 				<span id="add_remove_cart_btn">
 					{% if this_product_exists %}
-					<button class="btn btn-outline-primary" onclick="removeFromCart(this)"> 
+					<button class="btn btn-outline-primary remove-from-cart-btn" onclick="removeFromCart(this)"> 
 						<span class="text">Remove from cart</span> <i class="fas fa-shopping-cart"></i>
 					</button>
 					{% else %}
@@ -250,13 +259,15 @@ function subQuantity(self){
 </div>
 
 <div class="container" style="padding-top: 50px;">
+	{% if product.get_releted_products.count > 0 %}
 	<p>Releted Products</p>
 	<div class="row">
+		{% for r_product in product.get_releted_products %}
 		<div class="col-md-2">
 			<div href="#" class="card card-product-grid">
-				<a href="#" class="img-wrap"> <img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/1.jpg"> </a>
+				<a href="{% url 'product_details' r_product.slug %}" class="img-wrap"> <img src="{{ r_product.image.url }}"> </a>
 				<figcaption class="info-wrap">
-					<a href="#" class="title">Just another product name</a>
+					<a href="{% url 'product_details' r_product.slug %}" class="title">{{ r_product.name }}</a>
 					
 					<div class="rating-wrap">
 						<ul class="rating-stars">
@@ -269,116 +280,13 @@ function subQuantity(self){
 						</ul>
 						<span class="label-rating text-muted"> 34 reviws</span>
 					</div>
-					<div class="price mt-1">$179.00</div> <!-- price-wrap.// -->
-				</figcaption>
-			</div>
-		</div> <!-- col.// -->
-		<div class="col-md-2">
-			<div href="#" class="card card-product-grid">
-				<a href="#" class="img-wrap"> <img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/2.jpg"> </a>
-				<figcaption class="info-wrap">
-					<a href="#" class="title">Some item name here</a>
-					
-					<div class="rating-wrap">
-						<ul class="rating-stars">
-							<li style="width:80%" class="stars-active"> 
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
-							</li>
-							<li>
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i> 
-							</li>
-						</ul>
-						<span class="label-rating text-muted"> 34 reviws</span>
-					</div>
-					<div class="price mt-1">$280.00</div> <!-- price-wrap.// -->
-				</figcaption>
-			</div>
-		</div> <!-- col.// -->
-		<div class="col-md-2">
-			<div href="#" class="card card-product-grid">
-				<a href="#" class="img-wrap"> <img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/2.jpg"> </a>
-				<figcaption class="info-wrap">
-					<a href="#" class="title">Some item name here</a>
-					
-					<div class="rating-wrap">
-						<ul class="rating-stars">
-							<li style="width:80%" class="stars-active"> 
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
-							</li>
-							<li>
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i> 
-							</li>
-						</ul>
-						<span class="label-rating text-muted"> 34 reviws</span>
-					</div>
-					<div class="price mt-1">$280.00</div> <!-- price-wrap.// -->
-				</figcaption>
-			</div>
-		</div> <!-- col.// -->
-		<div class="col-md-2">
-			<div href="#" class="card card-product-grid">
-				<a href="#" class="img-wrap"> <img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/3.jpg"> </a>
-				<figcaption class="info-wrap">
-					<a href="#" class="title">Great product name here</a>
-					
-					<div class="rating-wrap">
-						<ul class="rating-stars">
-							<li style="width:80%" class="stars-active"> 
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
-							</li>
-							<li>
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i> 
-							</li>
-						</ul>
-						<span class="label-rating text-muted"> 34 reviws</span>
-					</div>
-					<div class="price mt-1">$56.00</div> <!-- price-wrap.// -->
-				</figcaption>
-			</div>
-		</div> <!-- col.// -->
-		<div class="col-md-2">
-			<div href="#" class="card card-product-grid">
-				<a href="#" class="img-wrap"> <img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/4.jpg"> </a>
-				<figcaption class="info-wrap">
-					<a href="#" class="title">Just another product name</a>
-					
-					<div class="rating-wrap">
-						<ul class="rating-stars">
-							<li style="width:80%" class="stars-active"> 
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
-							</li>
-							<li>
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i> 
-							</li>
-						</ul>
-						<span class="label-rating text-muted"> 34 reviws</span>
-					</div>
-					<div class="price mt-1">$179.00</div> <!-- price-wrap.// -->
+					<div class="price mt-1">${{ r_product.price }}</div>
 				</figcaption>
 			</div>
 		</div>
-		<div class="col-md-2">
-			<div href="#" class="card card-product-grid">
-				<a href="#" class="img-wrap"> <img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/4.jpg"> </a>
-				<figcaption class="info-wrap">
-					<a href="#" class="title">Just another product name</a>
-					
-					<div class="rating-wrap">
-						<ul class="rating-stars">
-							<li style="width:80%" class="stars-active"> 
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
-							</li>
-							<li>
-								<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i> 
-							</li>
-						</ul>
-						<span class="label-rating text-muted"> 34 reviws</span>
-					</div>
-					<div class="price mt-1">$179.00</div> <!-- price-wrap.// -->
-				</figcaption>
-			</div>
-		</div>
+		{% endfor %}
 	</div>
+	{% endif %}
 </div>
 
 

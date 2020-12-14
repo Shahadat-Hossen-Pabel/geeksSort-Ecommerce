@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .models import Product
+from .models import Product, Category, SubCategory, ProductCategory
 from orders.models import Cart
 # Create your views here.
 
@@ -27,5 +27,52 @@ def product_details(request, slug):
 		"this_product_exists":this_product_exists,
 	}
 	return render(request, template_name,context)
+
+def category_details(request, slug):
+	template_name = "products/product_category_view.html"
+	products = []
+	try:
+		category = Category.objects.get(slug=slug)
+	except Exception as e:
+		category = None
+
+	if category:
+		products = Product.objects.filter(category__sub_category__category=category)
+
+	context= {
+		"products":products,
+	}
+	return render(request, template_name,context)
+
+def sub_category_details(request, slug):
+	template_name = "products/product_category_view.html"
+	products = []
+	try:
+		category = SubCategory.objects.get(slug=slug)
+	except Exception as e:
+		category = None
+
+	if category:
+		products = Product.objects.filter(category__sub_category=category)
+
+	context= {
+		"products":products,
+	}
+	return render(request, template_name,context)
+
+def product_category_details(request, slug):
+	template_name = "products/product_category_view.html"
+	try:
+		products = Product.objects.filter(category__slug=slug)
+	except Exception as e:
+		products = []
+	
+	context= {
+		"products":products,
+	}
+	return render(request, template_name,context)
+
+
+
 
 

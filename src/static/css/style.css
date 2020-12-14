@@ -61,3 +61,28 @@
 		display: block;
 	}
 }
+
+.remove-from-cart-btn{
+	background-color: #e15e5e;
+	color: #fff;
+	border-color: #fff;
+}
+
+.remove-from-cart-btn:hover{
+	background-color: #e15e5e;
+	border-color: #e15e5e;
+}
+
+.remove-from-cart-btn:not(:disabled):not(.disabled):active, 
+.remove-from-cart-btn:not(:disabled):not(.disabled).active, .show > 
+.remove-from-cart-btn.dropdown-toggle {
+    color: #fff;
+    background-color: #3167eb;
+    border-color: #3167eb;
+}
+
+
+.xzoom-preview{
+	z-index: 9999;
+}
+

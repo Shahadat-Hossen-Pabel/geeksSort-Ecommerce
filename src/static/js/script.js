@@ -56,7 +56,7 @@ if ($(window).width() > 992) {
   $(window).scroll(function(){  
      if ($(this).scrollTop() > 115) {
         $('#navbar_top').addClass("fixed-top");
-        $('#navbar_top').css("background-color", "#e15e5e");
+        $('#navbar_top').css("background-color", "#65cda6");
 
         $("#fixdNavbarCart").show()
         // add padding top to show content behind navbar

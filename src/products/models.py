@@ -1,5 +1,6 @@
 from django.db import models
 from vendors.models import Vendor
+from django.contrib.auth.models import User
 # Create your models here.
 
 
@@ -94,6 +95,10 @@ class Product(models.Model):
 		return self.name
 
 
+	def get_releted_products(self):
+		return self.category.product_set.exclude(id=self.id).order_by("?")[:6]
+
+
 class ProductImage(models.Model):
 	product = models.ForeignKey(Product, on_delete=models.CASCADE)
 	image = models.ImageField(upload_to="product_image")
@@ -109,5 +114,19 @@ class ProductReview(models.Model):
 
 	def __str__(self):
 		return self.product.name
+
+
+class ProductWishList(models.Model):
+	user = models.ForeignKey(User, on_delete=models.CASCADE)
+	product = models.ForeignKey(Product, on_delete=models.CASCADE)
+
+	def __str__(self):
+		return self.product.name
+
+
+
+
+
+
 
 

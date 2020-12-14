@@ -1,0 +1,12 @@
+{% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-success" id="alert_freamwork" style="position: absolute;bottom: 0;z-index: 1100000000;left: 10px;background-color: #EA3223 !important;">
+        {{ message }}
+      </div>
+    {% endfor %}
+    <script>
+      $("#alert_freamwork").fadeTo(2000, 500).slideUp(500);
+    </script>
+{% endif %}
+
+<div class="alert alert-primary" id="alert_messages" role="alert" style="position: fixed;z-index: 999;right: 10px;bottom: 0;background-color: #e15e5e;color: #fff;display: none;"></div>
