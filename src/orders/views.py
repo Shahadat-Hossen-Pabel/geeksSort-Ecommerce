@@ -71,9 +71,55 @@ def cart(request):
 	}
 	return render(request, template_name,context)
 
+def update_cart_qty(request):
+	data = dict()
+	if request.method == "POST":
+		state = request.POST.get("state")
+		product = request.POST.get("product")
+		if state == "add":
+			try:
+				get_cart_session_id = request.session['cart_id']
+				cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+				cart_product = cart_obj.cartproduct_set.get(product__id=int(product))
+				cart_product.quantity = cart_product.quantity + 1
+				cart_product.save()
+			except Exception as e:
+				pass
+		if state == "sub":
+			try:
+				get_cart_session_id = request.session['cart_id']
+				cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+				cart_product = cart_obj.cartproduct_set.get(product__id=product)
+				if cart_product.quantity > 1:
+					cart_product.quantity = cart_product.quantity - 1
+					cart_product.save()
+			except Exception as e:
+				pass
+
+		try:
+			data['cart_product_total'] = cart_product.get_price()
+			data['cart_total'] = float(cart_obj.cart_total_anount())
+			print(float(cart_obj.cart_total_anount()))
+		except Exception as e:
+			data['cart_product_total'] = "0"
+			data['cart_total'] = "0"
+
+		return JsonResponse(data)
+
+
 
 def review_cart(request):
 	template_name = "orders/review_cart.html"
-	context= {}
+	try:
+		get_cart_session_id = request.session['cart_id']
+		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+	except Exception as e:
+		cart_obj = None
+
+	context= {
+		"cart_obj":cart_obj,
+	}
 	return render(request, template_name,context)
+
+
 

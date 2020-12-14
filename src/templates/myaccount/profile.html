@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block css %}
+<style>
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="section-content padding-y bg">
+<div class="container">
+ 
+<div class="row">
+	{% include 'myaccount/sidebar.html' %}
+	<main class="col-md-9">
+		<article class="card">
+
+		<div class="card-body myaccount">
+			<div class="row"> 
+				<div class="col-md-8">
+					<h6 class="text-muted">Personal Info</h6>
+					<p>Username: {{ request.user.username }}<br>
+					Email: {{ request.user.email }}</p>
+				</div>
+			</div>
+			<div class="row"> 
+				<div class="col-md-8">
+					<h6 class="text-muted">Personal Info</h6>
+					<p>Username: {{ request.user.username }}<br>
+					Email: {{ request.user.email }}</p>
+				</div>
+				<div class="col-md-4">
+					<h6 class="text-muted">Payment</h6>
+					<span class="text-success">
+						<i class="fab fa-lg fa-cc-visa"></i>
+					    Visa  **** 4216  
+					</span>
+					<p>Subtotal: $356 <br>
+					 Shipping fee:  $56 <br> 
+					 <span class="b">Total:  $456 </span>
+					</p>
+				</div>
+			</div>
+		</div>
+		</article>
+	</main>
+</div>
+
+<br><br>
+
+</div>
+</section>
+
+{% endblock %}

@@ -22,6 +22,9 @@ class Category(models.Model):
 		product_group.append(products[12:18])
 		return product_group
 
+	def get_product_list(self):
+		return Product.objects.filter(category__sub_category__category=self).order_by("?")[:18]
+
 
 class SubCategory(models.Model):
 	category = models.ForeignKey(Category, on_delete=models.CASCADE)
@@ -42,6 +45,11 @@ class SubCategory(models.Model):
 		product_group.append(products[6:12])
 		product_group.append(products[12:18])
 		return product_group
+
+	def get_product_list(self):
+		return Product.objects.filter(category__sub_category=self).order_by("?")[:18]
+
+
 
 class ProductCategory(models.Model):
 	sub_category = models.ForeignKey(SubCategory, on_delete=models.CASCADE)

@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block content %}
+	<main class="col-md-10">
+		<article class="card">
+		<header class="card-header">
+			<strong class="d-inline-block mr-3">Vendors List</strong>
+		</header>
+		<div class="table-responsive">
+		<table class="table table-hover">
+			<tbody>
+				{% for vendor in vendors %}
+					<tr>
+						<td> 
+							<p class="title mb-0">{{ vendor.get_name }} </p>
+							<var class="price text-muted">Company: {{ vendor.company_name }}</var>
+						</td>
+						<td> Phone <br> {{ vendor.phone }} </td>
+						<td width="250"> 
+							<a href="#" class="btn btn-light"> Details </a> 
+							<a href="#" class="btn btn-light"> Vew Shop </a> 
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		</div>
+		</article>
+
+<nav aria-label="Page navigation example">
+<ul class="pagination justify-content-end">
+
+{% if vendors.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ vendors.previous_page_number }}"><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></li>
+{% else %}
+    <li class="page-item disabled"><span><a class="page-link" href=""><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></span></li>
+{% endif %}
+
+{% if vendors.number|add:'-4' > 1 %}
+    <li class="page-item"><a class="page-link" href="?page={{ vendors.number|add:'-5' }}">&hellip;</a></li>
+{% endif %}
+
+{% for i in vendors.paginator.page_range %}
+    {% if vendors.number == i %}
+        <li class="page-item active"><span><a class="page-link" href="javascript:;">{{ i }}</a> <span class="sr-only">(current)</span></span></li>
+    {% elif i > vendors.number|add:'-5' and i < vendors.number|add:'5' %}
+        <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+    {% endif %}
+{% endfor %}
+
+{% if vendors.paginator.num_pages > vendors.number|add:'4' %}
+    <li class="page-item"><a class="page-link" href="?page={{ vendors.number|add:'5' }}">&hellip;</a></li>
+{% endif %}
+
+{% if vendors.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ vendors.next_page_number }}">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
+{% else %}
+    <li class="page-item disabled"><span><a class="page-link" href="">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></span></li>
+{% endif %}
+
+</ul>
+</nav>
+
+
+	</main>
+
+
+<br><br>
+{% endblock %}

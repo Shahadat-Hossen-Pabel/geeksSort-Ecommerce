@@ -4,15 +4,15 @@
 {% block content %}
 <section class="section-content padding-y">
 <div class="container">
-
-<aside class="col-sm-12">
+<div class="row">
+<aside class="col-sm-6">
 <div class="card mb-3">
 	<article class="card-body">
 		<header class="mb-4">
 			<h4 class="card-title">Review cart</h4>
 		</header>
 			<div class="row">
-				<div class="col-md-6">
+				<div class="col-md-12">
 					<figure class="itemside  mb-3">
 						<div class="aside"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/1.jpg" class="border img-xs"></div>
 						<figcaption class="info">
@@ -21,7 +21,7 @@
 						</figcaption>
 					</figure>
 				</div>
-				<div class="col-md-6">
+				<div class="col-md-12">
 					<figure class="itemside  mb-3">
 						<div class="aside"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/2.jpg" class="border img-xs"></div>
 						<figcaption class="info">
@@ -30,7 +30,7 @@
 						</figcaption>
 					</figure>
 				</div>
-				<div class="col-md-6">
+				<div class="col-md-12">
 					<figure class="itemside mb-3">
 						<div class="aside"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/3.jpg" class="border img-xs"></div>
 						<figcaption class="info">
@@ -39,15 +39,7 @@
 						</figcaption>
 					</figure>
 				</div>
-				<div class="col-md-6">
-					<figure class="itemside  mb-3">
-						<div class="aside"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/items/4.jpg" class="border img-xs"></div>
-						<figcaption class="info">
-							<p>Name of the product goes here or title </p>
-							<span>4x $290 = Total: $430 </span>
-						</figcaption>
-					</figure>
-				</div> 
+ 
 			</div>
 	</article>
 	<article class="card-body border-top">
@@ -73,6 +65,49 @@
 </div>
 	</aside>
 
+<aside class="col-sm-6">
+<div class="card">
+  <div class="card-body">
+		<header class="mb-4">
+			<h4 class="card-title">Delivery info</h4>
+		</header>
+
+<div class="row">
+			<div class="form-group col-sm-6">
+				<label class="js-check box active">
+					<input type="radio" name="dostavka" value="option1" checked="">
+					<h6 class="title">Shaid Hasan Shawon</h6>
+					<p class="text-muted">Sector#10, Road#10, House#10</p>
+					<p class="text-muted">Uttara Dhaka</p>
+					<p class="text-muted">+880186374003</p>
+				</label>
+			</div>
+			<div class="form-group col-sm-6">
+				<label class="js-check box">
+					<input type="radio" name="dostavka" value="option1">
+					<h6 class="title">Pick-up</h6>
+					<p class="text-muted">Come to our office to somewhere </p>
+				</label>
+			</div>
+		</div>
+
+    <a href="#" class="btn btn-primary">Add new</a>
+  </div>
+</div>
+<div class="card" style="margin-top: 10px;">
+  <div class="card-body">
+		<header class="mb-4">
+			<h4 class="card-title">Payment and Conform your Order</h4>
+		</header>
+			<p class="text-center text-muted">Connect your PayPal account and use it to pay your bills. You'll be redirected to PayPal to add your billing information.</p>
+			<p class="text-center">
+				<a href="#"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/misc/btn-paypal.png" height="32"></a>
+				<br><br>
+			</p>
+  </div>
+</div>
+</aside>
+</div>
 </div>
 </section>
 {% endblock %}

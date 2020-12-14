@@ -67,7 +67,7 @@
 		          	<i class="fa fa-heart"></i> Wishlist</a>
 		          <!-- <a href="#" class="btn btn-outline-primary">My Account</a> -->
 		          {% if request.user.is_authenticated %}
-		          <a href="" class="btn btn-outline-primary">
+		          <a href="{% url 'myaccount' %}" class="btn btn-outline-primary">
 		          	<i class="fa fa-user"></i> My Account</a>
 		          {% else %}
 		          <a href="{% url 'login' %}" class="btn btn-outline-primary">

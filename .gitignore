@@ -11,7 +11,7 @@ cdn/
 
 .env
 .DS_Store
-db.sqlite3
+
 
 .vscode/
 *.mo

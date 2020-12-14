@@ -8,6 +8,14 @@ CART_STATUS = (
 	("ordered","ordered"),
 )
 
+ORDER_STATUS = (
+	("pending","pending"),
+	("confirm","confirm"),
+	("shipment","shipment"),
+	("delivered","delivered"),
+	("cancel","cancel"),
+)
+
 
 class Cart(models.Model):
 	user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
@@ -17,6 +25,10 @@ class Cart(models.Model):
 
 	def __str__(self):
 		return str(self.id)
+
+	def cart_total_anount(self):
+		return self.cartproduct_set.aggregate(
+			total=models.Sum(models.F('product_price') * models.F('quantity'), output_field=models.FloatField()))['total']
 
 
 class CartProduct(models.Model):
@@ -32,3 +44,23 @@ class CartProduct(models.Model):
 
 	def get_price(self):
 		return self.quantity * self.product_price
+
+
+class Order(models.Model):
+	id_no = models.CharField(max_length=200, unique=True)
+	cart = models.ForeignKey(Cart, on_delete=models.CASCADE)
+	order_status = models.CharField(max_length=200, choices=ORDER_STATUS, default='pending')
+	created_at = models.DateTimeField(auto_now_add=True)
+
+	def __str__(self):
+		return str(self.id)
+
+
+
+
+
+
+
+
+
+

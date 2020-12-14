@@ -27,3 +27,5 @@ def product_details(request, slug):
 		"this_product_exists":this_product_exists,
 	}
 	return render(request, template_name,context)
+
+

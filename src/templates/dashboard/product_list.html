@@ -1,0 +1,73 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block content %}
+	<main class="col-md-10">
+		<article class="card">
+		<header class="card-header">
+			<strong class="d-inline-block mr-3">Product List</strong>
+		</header>
+		<div class="table-responsive">
+		<table class="table table-hover">
+			<tbody>
+				{% for product in products %}
+					<tr>
+						<td width="55">
+							<img src="{{ product.image.url }}" class="img-xs border">
+						</td>
+						<td> 
+							<p class="title mb-0">{{ product.name }} </p>
+							<var class="price text-muted">${{ product.price }}</var>
+						</td>
+						<td> Vendor <br> {{ product.vendor }} </td>
+						<td width="250"> 
+							<a href="#" class="btn btn-light"> Details </a> 
+							<!-- <a href="#" class="btn btn-light"> Deactive </a>  -->
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		</div>
+		</article>
+
+<nav aria-label="Page navigation example">
+<ul class="pagination justify-content-end">
+
+{% if products.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}"><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></li>
+{% else %}
+    <li class="page-item disabled"><span><a class="page-link" href=""><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></span></li>
+{% endif %}
+
+{% if products.number|add:'-4' > 1 %}
+    <li class="page-item"><a class="page-link" href="?page={{ products.number|add:'-5' }}">&hellip;</a></li>
+{% endif %}
+
+{% for i in products.paginator.page_range %}
+    {% if products.number == i %}
+        <li class="page-item active"><span><a class="page-link" href="javascript:;">{{ i }}</a> <span class="sr-only">(current)</span></span></li>
+    {% elif i > products.number|add:'-5' and i < products.number|add:'5' %}
+        <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+    {% endif %}
+{% endfor %}
+
+{% if products.paginator.num_pages > products.number|add:'4' %}
+    <li class="page-item"><a class="page-link" href="?page={{ products.number|add:'5' }}">&hellip;</a></li>
+{% endif %}
+
+{% if products.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
+{% else %}
+    <li class="page-item disabled"><span><a class="page-link" href="">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></span></li>
+{% endif %}
+
+</ul>
+</nav>
+
+
+	</main>
+
+
+<br><br>
+{% endblock %}
