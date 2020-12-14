@@ -15,6 +15,6 @@
 
 9. runserver : python manage.py runserver 0.0.0.0:8000
 
-then check check your computer ip:8000
+  then check your computer ip:8000
 
-to check your computer ip : open terminal and type $ ifconfig
+  to get your computer ip : open terminal and type $ ifconfig
