@@ -9,3 +9,12 @@
 7. for staticfile : python manage.py collectstatic
 8. create superuser : python manage.py createsuperuser
 9. runserver : python manage.py runserver
+
+
+# For running api on mobile application
+
+9. runserver : python manage.py runserver 0.0.0.0:8000
+
+then check check your computer ip:8000
+
+to check your computer ip : open terminal and type $ ifconfig
