@@ -20,13 +20,13 @@ from home.views import home
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('ckeditor/', include('ckeditor_uploader.urls')),
     path('api-auth/', include('rest_framework.urls')),
     path('api/v1/', include('products.api.urls')),
     path('', home, name='home'),
     path('', include('products.urls')),
     path('', include('orders.urls')),
-    path('vendor/', include('dashboard.urls')),
-    path('owner/', include('dashboard.urls')),
+    path('', include('dashboard.urls')),
     path('', include('myaccount.urls')),
     path('account/', include("auth.urls")),
 ]

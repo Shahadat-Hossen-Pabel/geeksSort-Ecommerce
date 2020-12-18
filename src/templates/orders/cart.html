@@ -97,10 +97,10 @@ function subQuantity(self){
 		<div class="card-body">
 			<dl class="dlist-align">
 			  <dt>Total:</dt>
-			  <dd class="text-right text-dark b"><strong>$<span id="cardTotal">{{ cart_obj.cart_total_anount|floatformat:2 }}</span></strong></dd>
+			  <dd class="text-right text-dark b"><strong>$<span id="cardTotal">{{ cart_obj.cart_subtotal_amount|floatformat:2 }}</span></strong></dd>
 			</dl>
 			<hr>
-			<a href="{% url 'review_cart' %}" class="btn btn-primary btn-block"> Make Purchase </a>
+			<a href="{% url 'delivery_info' %}" class="btn btn-primary btn-block"> Make Purchase </a>
 			<a href="/" class="btn btn-light btn-block">Continue Shopping</a>
 		</div>
 	</aside>

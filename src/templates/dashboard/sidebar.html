@@ -1,11 +1,18 @@
-<aside class="col-md-2">
+<aside class="col-md-3">
 	<ul class="list-group">
+		<a class="list-group-item">Seller Panel</a>
+		<a class="list-group-item" href="{% url 'dashboard_home' %}">Home</a>
+		<a class="list-group-item" href="{% url 'my_pending_orders' %}"> Pending Orders </a>
+		<a class="list-group-item" id="myorderbtn"  href="#"> All Orders </a>
+		<a class="list-group-item" id="myproductbtn" href="{% url 'my_products' %}">My Products</a>
+		<a class="list-group-item" href="#">Profile</a>
+
+		<a class="list-group-item">Super User Panel</a>
 		<a class="list-group-item" href="#"> Pending Orders </a>
 		<a class="list-group-item" href="#"> All Orders </a>
 		<a class="list-group-item" href="{% url 'product_list' %}"> All Product </a>
-		<!-- <a class="list-group-item" href="{% url 'product_list' %}"> Your Product </a> -->
 		<a class="list-group-item" href="#"> Categorys </a>
-		<a class="list-group-item" href="{% url 'vendor_list' %}"> Vendors </a>
+		<a class="list-group-item" href="{% url 'vendor_list' %}"> Sellers </a>
 		<a class="list-group-item" href="{% url 'user_list' %}"> Users </a>
 		<a class="list-group-item" href="#"> Chnange Password </a>
 	</ul>

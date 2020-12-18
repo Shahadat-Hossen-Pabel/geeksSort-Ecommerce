@@ -1,8 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
 from django.http import JsonResponse
-from .models import Cart, CartProduct
+from .models import Cart, CartProduct, DeliveryAddress
 from products.models import Product
+
+from .forms import DeliveryAddressForm
 
 # Create your views here.
 
@@ -108,18 +110,62 @@ def update_cart_qty(request):
 
 
 
-def review_cart(request):
-	template_name = "orders/review_cart.html"
+def delivery_info(request):
+	template_name = "orders/delivery_info.html"
 	try:
 		get_cart_session_id = request.session['cart_id']
 		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
 	except Exception as e:
 		cart_obj = None
 
+	# DeliveryAddressForm
+	try:
+		delivery_info = DeliveryAddress.objects.get(user=request.user)
+		form = DeliveryAddressForm(instance=delivery_info)
+	except Exception as e:
+		delivery_info = None
+		form = DeliveryAddressForm()
+
 	context= {
+		"delivery_info":delivery_info,
+		"form":form,
 		"cart_obj":cart_obj,
 	}
 	return render(request, template_name,context)
 
+
+def create_or_update_delivery_address_to_payment(request):
+	if request.method == "POST":
+		try:
+			delivery_info = DeliveryAddress.objects.get(user=request.user)
+			form = DeliveryAddressForm(request.POST, instance=delivery_info)
+		except Exception as e:
+			form = DeliveryAddressForm(request.POST)
+
+		if form.is_valid():
+			print("valid form")
+			form = form.save()
+			form.user = request.user
+			form.save()
+		else:
+			print(form.errors)
+
+	return redirect("/order/order-summery-and-payment-confirmation/")
+
+
+def order_summery_and_payment(request):
+	template_name = "orders/order_summery_and_payment.html"
+	try:
+		get_cart_session_id = request.session['cart_id']
+		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+	except Exception as e:
+		cart_obj = None
+
+	delivery_info = DeliveryAddress.objects.get(user=request.user)
+	context= {
+		"cart_obj":cart_obj,
+		"delivery_info":delivery_info,
+	}
+	return render(request, template_name,context)
 
 

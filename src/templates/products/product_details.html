@@ -138,11 +138,11 @@ function subQuantity(self){
 						</div>
 					</div>
 
-					{% if product.is_show_size %}
+					{% if product.is_size %}
 					<div class="form-group col-md">
 						<label>Select size</label>
 						<div class="mt-2">
-							<select class="form-control"  name="size">
+							<select class="form-control"  name="size" required="">
 								<option value=""> Size </option>
 								{% for size in product.size.all %}
 									<option value="{{ size.size }}"> {{ size.size }} </option>
@@ -151,11 +151,11 @@ function subQuantity(self){
 						</div>
 					</div>
 					{% endif %}
-					{% if product.is_show_color %}
+					{% if product.is_color %}
 					<div class="form-group col-md">
 						<label>Select Color</label>
 						<div class="mt-2">
-							<select class="form-control" name="color">
+							<select class="form-control" name="color" required="">
 								<option value=""> Color </option>
 								{% for color in product.color.all %}
 									<option value="{{ color.color }}"> {{ color.color }} </option>

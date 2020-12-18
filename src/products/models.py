@@ -1,6 +1,8 @@
 from django.db import models
 from vendors.models import Vendor
 from django.contrib.auth.models import User
+from django.utils.text import slugify
+from ckeditor_uploader.fields import RichTextUploadingField
 # Create your models here.
 
 
@@ -77,26 +79,40 @@ class Product(models.Model):
 	vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
 	name = models.CharField(max_length=250)
 	slug = models.SlugField(max_length=250, unique=True, null=True, blank=True)
-	price = models.DecimalField(max_digits=19, decimal_places=2)
+	price = models.DecimalField(max_digits=19, decimal_places=2, default=0.00)
 	image = models.ImageField(upload_to="product_image")
 	category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE)
 	short_description = models.TextField()
-	description = models.TextField()
+	description = RichTextUploadingField()
 	size = models.ManyToManyField(ProductSize, blank=True)
 	color = models.ManyToManyField(ProductColor, blank=True)
-	is_show_size = models.BooleanField(default=False)
-	is_show_color = models.BooleanField(default=False)
 	out_of_stock = models.BooleanField(default=False)
 	deactivate = models.BooleanField(default=False)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 
+	def save(self, *args, **kwargs):
+		self.slug = slugify(self.name)
+		super().save(*args, **kwargs)
+
+
 	def __str__(self):
 		return self.name
 
+	def is_size(self):
+		return True if self.size.count() > 0 else False
+
+	def is_color(self):
+		return True if self.color.count() > 0 else False
 
 	def get_releted_products(self):
 		return self.category.product_set.exclude(id=self.id).order_by("?")[:6]
+
+	def get_size_list(self):
+		return self.size.values_list('size', flat=True)
+
+	def get_color_list(self):
+		return self.color.values_list('color', flat=True)
 
 
 class ProductImage(models.Model):

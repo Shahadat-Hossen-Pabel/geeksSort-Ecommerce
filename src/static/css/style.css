@@ -86,3 +86,10 @@
 	z-index: 9999;
 }
 
+
+.django-ckeditor-widget{
+	width: 100% !important;
+}
+#cke_id_description{
+	width: 100% !important;
+}

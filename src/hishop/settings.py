@@ -39,6 +39,10 @@ INSTALLED_APPS = [
     'rest_framework',
     "sslserver",
     'corsheaders',
+    'widget_tweaks',
+    'ckeditor',
+    'ckeditor_uploader',
+    #my app
     'products',
     'orders',
     'vendors'
@@ -155,7 +159,7 @@ LOGIN_REDIRECT_URL = "/"
 
 CORS_ALLOW_ALL_ORIGINS = True
 
-
+CKEDITOR_UPLOAD_PATH = "product_dec_images/"
 
 
 

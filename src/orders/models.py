@@ -1,6 +1,7 @@
 from django.db import models
 from products.models import Product
 from django.contrib.auth.models import User
+from vendors.models import STATE_LIST_CHOICES, COUNTRY_CHOICES
 # Create your models here.
 
 CART_STATUS = (
@@ -26,9 +27,23 @@ class Cart(models.Model):
 	def __str__(self):
 		return str(self.id)
 
-	def cart_total_anount(self):
+	def cart_subtotal_amount(self):
 		return self.cartproduct_set.aggregate(
 			total=models.Sum(models.F('product_price') * models.F('quantity'), output_field=models.FloatField()))['total']
+
+	def cart_total_qty(self):
+		return self.cartproduct_set.aggregate(
+			qty=models.Sum(models.F('quantity'), output_field=models.IntegerField()))['qty']
+
+	def get_tax_total(self):
+		return self.cart_subtotal_amount() * 8.87 / 100
+
+	def get_delivery_total(self):
+		return 50.0
+
+	def get_cart_total(self):
+		return self.cart_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
+
 
 
 class CartProduct(models.Model):
@@ -48,19 +63,41 @@ class CartProduct(models.Model):
 
 class Order(models.Model):
 	id_no = models.CharField(max_length=200, unique=True)
-	cart = models.ForeignKey(Cart, on_delete=models.CASCADE)
+	cart = models.OneToOneField(Cart, on_delete=models.CASCADE)
 	order_status = models.CharField(max_length=200, choices=ORDER_STATUS, default='pending')
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	def __str__(self):
 		return str(self.id)
 
+class OrderDeliveryInfo(models.Model):
+	order = models.OneToOneField(Order, on_delete=models.CASCADE)
+	address = models.TextField()
+	created_at = models.DateTimeField(auto_now_add=True)
+
+	def __str__(self):
+		return str(self.order.id_no)
 
 
+class DeliveryAddress(models.Model):
+	user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+	first_name = models.CharField(max_length=200)
+	last_name = models.CharField(max_length=200)
+	email = models.EmailField()
+	phone = models.CharField(max_length=200)
+	country = models.CharField(max_length=200, choices=COUNTRY_CHOICES, default="United States")
+	state = models.CharField(max_length=200, choices=STATE_LIST_CHOICES)
+	city = models.CharField(max_length=200)
+	address = models.TextField()
+	zipcode = models.CharField(max_length=200)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
 
+	def __str__(self):
+		return "{} {}".format(self.first_name, self.last_name)
 
-
-
+	def get_name(self):
+		return "{} {}".format(self.first_name, self.first_name)
 
 
 
