@@ -71,9 +71,12 @@ function subQuantity(self){
 						<div class="aside"><img src="{{ product.product.image.url }}" class="border img-sm"></div>
 						<figcaption class="info">
 							<a href="{% url 'product_details' product.product.slug %}" target="_blank" class="title">{{ product.product.name }}</a>
+							<span>
+							Brand: <a target="_blank" href="{% url 'vendor_details' product.product.vendor.id %}">{{ product.product.vendor.company_name }}</a>
+							</span><br>
 							<strong class="">{{ product.product_price }} x <span id="qty{{ product.product.id }}">{{ product.quantity }}</span> = $<span id="pprice{{product.product.id}}">{{ product.get_price }}</span></strong>
 							<div>
-								<a href="#" class="btn-link text-danger"> Delete</a>
+								<a href="{% url 'remove_form_cart_by_id' product.product.id %}" class="btn-link text-danger"> Delete</a>
 							</div>
 						</figcaption>
 					</figure> 
@@ -100,7 +103,7 @@ function subQuantity(self){
 			  <dd class="text-right text-dark b"><strong>$<span id="cardTotal">{{ cart_obj.cart_subtotal_amount|floatformat:2 }}</span></strong></dd>
 			</dl>
 			<hr>
-			<a href="{% url 'delivery_info' %}" class="btn btn-primary btn-block"> Make Purchase </a>
+			<a href="{% url 'delivery_info' %}" class="btn btn-primary btn-block">Checkout</a>
 			<a href="/" class="btn btn-light btn-block">Continue Shopping</a>
 		</div>
 	</aside>

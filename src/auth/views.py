@@ -57,8 +57,12 @@ def login_view(request):
         password = form.cleaned_data.get('password')
         user = authenticate(username=username, password=password)
         login(request, user)
-        if user.vendor:
-            return redirect("/vendor/dashboard/")
+        try:
+            is_vendor = user.vendor
+        except Exception as e:
+            is_vendor = False
+        if is_vendor:
+            return redirect("/dashboard/")
         return redirect("/")
     context = {
         "form": form,
@@ -73,8 +77,12 @@ def vendor_login_view(request):
         password = form.cleaned_data.get('password')
         user = authenticate(username=username, password=password)
         login(request, user)
-        if user.vendor:
-            return redirect("/vendor/dashboard/")
+        try:
+            is_vendor = user.vendor
+        except Exception as e:
+            is_vendor = False
+        if is_vendor:
+            return redirect("/dashboard/")
         return redirect("/")
     context = {
         "form": form,
@@ -92,10 +100,11 @@ def vendor_register_view(request):
         user.save()
         vendor = vendor_form.save(commit=False)
         vendor.user = user
+        vendor.active = True
         vendor.save()
         new_user = authenticate(username=user.username, password=password)
         login(request, new_user)
-        return redirect("/vendor/dashboard/")
+        return redirect("/dashboard/")
 
     context = {
         "form": form,

@@ -114,6 +114,12 @@ class Product(models.Model):
 	def get_color_list(self):
 		return self.color.values_list('color', flat=True)
 
+	def total_order(self):
+		return self.vendororderproduct_set.count()
+
+	def total_review(self):
+		return 0
+
 
 class ProductImage(models.Model):
 	product = models.ForeignKey(Product, on_delete=models.CASCADE)

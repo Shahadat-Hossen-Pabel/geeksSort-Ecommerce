@@ -13,36 +13,38 @@
 				<h4 class="card-title">Order Summery</h4>
 			</header>
 				<div class="row">
-					{% for product in cart_obj.cartproduct_set.all %}
-					<div class="col-md-12">
-						<figure class="itemside  mb-3">
-							<div class="aside"><img src="{{ product.product.image.url }}" class="border img-xs"></div>
-							<figcaption class="info">
-								<p>{{ product.product.name }}</p>
-								<span>{{ product.quantity }}x ${{ product.product_price }} = Total: ${{ product.get_price }} </span>
-							</figcaption>
-						</figure>
-					</div>
+					{% for vendor in order.vendororder_set.all %}
+						{% for product in vendor.vendororderproduct_set.all %}
+						<div class="col-md-12">
+							<figure class="itemside  mb-3">
+								<div class="aside"><img src="{{ product.product.image.url }}" class="border img-xs"></div>
+								<figcaption class="info">
+									<p>{{ product.product.name }}</p>
+									<span>{{ product.quantity }}x ${{ product.product_price }} = Total: ${{ product.get_price }} </span>
+								</figcaption>
+							</figure>
+						</div>
+						{% endfor %}
 					{% endfor %}
 				</div>
 		</article>
 		<article class="card-body border-top">
 
 			<dl class="row">
-			  <dt class="col-sm-10">Subtotal: <span class="float-right text-muted">{{ cart_obj.cart_total_qty }} items</span></dt>
-			  <dd class="col-sm-2 text-right"><strong>${{ cart_obj.cart_subtotal_amount|floatformat:2 }}</strong></dd>
+			  <dt class="col-sm-10">Subtotal: <span class="float-right text-muted">{{ order.order_total_qty }} items</span></dt>
+			  <dd class="col-sm-2 text-right"><strong>${{ order.order_subtotal_amount|floatformat:2 }}</strong></dd>
 
 	<!-- 		  <dt class="col-sm-10">Discount: <span class="float-right text-muted">10% offer</span></dt> -->
 			  <!-- <dd class="col-sm-2 text-danger text-right"><strong>$29</strong></dd> -->
 
 			  <dt class="col-sm-10">Delivery charge: <span class="float-right text-muted">Express delivery</span></dt>
-			  <dd class="col-sm-2 text-right"><strong>${{ cart_obj.get_delivery_total|floatformat:2 }}</strong></dd>
+			  <dd class="col-sm-2 text-right"><strong>${{ order.get_delivery_total|floatformat:2 }}</strong></dd>
 
 			  <dt class="col-sm-10">Tax: <span class="float-right text-muted">8.87%</span></dt>
-			  <dd class="col-sm-2 text-right text-success"><strong>${{ cart_obj.get_tax_total|floatformat:2 }}</strong></dd>
+			  <dd class="col-sm-2 text-right text-success"><strong>${{ order.get_tax_total|floatformat:2 }}</strong></dd>
 
 			  <dt class="col-sm-10">Total:</dt>
-			  <dd class="col-sm-2 text-right"><strong class="h5 text-dark">${{ cart_obj.get_cart_total|floatformat:2 }}</strong></dd>
+			  <dd class="col-sm-2 text-right"><strong class="h5 text-dark">${{ order.get_order_total|floatformat:2 }}</strong></dd>
 			</dl>
 
 		</article>
@@ -55,14 +57,15 @@
   <h4 class="card-title mb-4">Delivery info</h4>
 	  <div class="row">
 	  <div class="col">
-		  <p>
+	  	{{ delivery_info.address|linebreaks|safe }}
+<!-- 		  <p>
 		  	First Name: {{ delivery_info.first_name }}<br>
 		  	Last Name: {{ delivery_info.last_name }}<br>
 		  	Email: {{ delivery_info.email }}<br>
 		  	Phone: {{ delivery_info.phone }}<br>
-		  </p>
+		  </p> -->
 	  </div>
-	  <div class="col">
+<!-- 	  <div class="col">
 	  	<p>
 	  		Address: {{ delivery_info.address }}<br>
 	  		City: {{ delivery_info.city }}<br>
@@ -70,7 +73,7 @@
 	  		Country: {{ delivery_info.country }}<br>
 	  		Zip: {{ delivery_info.zipcode }}<br>
 	  	</p>
-	  </div>
+	  </div> -->
 	  </div>
   </div>
 </div>
@@ -81,7 +84,7 @@
 	</header>
 		<p class="text-center text-muted">Connect your PayPal account and use it to pay your bills. You'll be redirected to PayPal to add your billing information.</p>
 		<p class="text-center">
-			<a href="#"><img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/misc/btn-paypal.png" height="32"></a>
+			{{ form.render }}
 			<br><br>
 		</p>
   </div>

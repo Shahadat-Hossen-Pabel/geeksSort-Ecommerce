@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="section-content padding-y bg">
+<div class="container">
+ 
+<div class="row">
+	{% include 'myaccount/sidebar.html' %}
+
+<main class="col-md-9">
+<article class="card mb-3">
+<header class="card-header">
+	<strong class="d-inline-block mr-3">#ID: {{ order.id_no }}</strong>
+	<div style="float:right;">
+		{% if not order.is_paid %}
+		Status: Unpaid
+		{% else %}
+		Status: Paid
+		{% endif %}
+	</div>
+</header>
+<aside class="col-sm-12" style="margin-top: 10px;">
+	<div class="card mb-3">
+		<article class="card-body">
+			<header class="mb-4">
+				<h4 class="card-title">Order Details</h4>
+			</header>
+				<div class="row">
+					{% for vendor in order.vendororder_set.all %}
+						{% for product in vendor.vendororderproduct_set.all %}
+						<div class="col-md-12">
+							<figure class="itemside  mb-3">
+								<div class="aside"><img src="{{ product.product.image.url }}" class="border img-xs"></div>
+								<figcaption class="info">
+									<p>{{ product.product.name }}</p>
+									<span>{{ product.quantity }}x ${{ product.product_price }} = Total: ${{ product.get_price }} </span>
+								</figcaption>
+							</figure>
+						</div>
+						{% endfor %}
+					{% endfor %}
+				</div>
+		</article>
+		<article class="card-body border-top">
+
+			<dl class="row">
+			  <dt class="col-sm-10">Subtotal: <span class="float-right text-muted">{{ order.order_total_qty }} items</span></dt>
+			  <dd class="col-sm-2 text-right"><strong>${{ order.order_subtotal_amount|floatformat:2 }}</strong></dd>
+
+	<!-- 		  <dt class="col-sm-10">Discount: <span class="float-right text-muted">10% offer</span></dt> -->
+			  <!-- <dd class="col-sm-2 text-danger text-right"><strong>$29</strong></dd> -->
+
+			  <dt class="col-sm-10">Delivery charge: <span class="float-right text-muted">Express delivery</span></dt>
+			  <dd class="col-sm-2 text-right"><strong>${{ order.get_delivery_total|floatformat:2 }}</strong></dd>
+
+			  <dt class="col-sm-10">Tax: <span class="float-right text-muted">8.87%</span></dt>
+			  <dd class="col-sm-2 text-right text-success"><strong>${{ order.get_tax_total|floatformat:2 }}</strong></dd>
+
+			  <dt class="col-sm-10">Total:</dt>
+			  <dd class="col-sm-2 text-right"><strong class="h5 text-dark">${{ order.get_order_total|floatformat:2 }}</strong></dd>
+			</dl>
+
+		</article>
+	</div>
+</aside>
+
+<aside class="col-sm-12" style="margin-top: 10px;">
+
+				{% if not order.is_paid %}
+					<p>Please pay for this order to confirm</p>
+					{{ form.render }}
+
+					{% endif %}
+				</aside>
+
+</article>
+</main>
+
+</div>
+</div>
+</section>
+{% endblock %}

@@ -15,6 +15,35 @@ $(document).ready(function() {
 });
 
 
+
+function addToWishlist(self){
+  	var url = $(self).attr('data-url')
+  	$.ajax({
+  	      type:'GET',
+  	      url:url,
+  	      success:function(data){
+  	      	$('#add_remove_wiahlist_btn').html("")
+  	      	$('#add_remove_wiahlist_btn').html('<button onclick="removeFromWishlist(this)" data-url="{% url "remove_from_wishlist" product.id %}" class="btn btn-primary" type="button">Remove from wishlist</button>')
+			$("#alert_messages").text("Added To wishlist")
+		    $("#alert_messages").fadeTo(2000, 500).slideUp(500);
+  	      }
+  	    });
+}
+
+function removeFromWishlist(self){
+  	var url = $(self).attr('data-url')
+  	$.ajax({
+  	      type:'GET',
+  	      url:url,
+  	      success:function(data){
+			$('#add_remove_wiahlist_btn').html('<button onclick="addToWishlist(this)" data-url="{% url "add_to_wishlist" product.id %}" class="btn btn-primary" type="button">Add to wishlist</button>')
+			$("#alert_messages").text("Removed From wishlist")
+		    $("#alert_messages").fadeTo(2000, 500).slideUp(500);
+  	      	
+  	      }
+  	    });
+}
+
 function addToCart(self){
 	var form = $("#productForm");
   	var url = "{% url 'add_to_cart' %}";
@@ -45,7 +74,6 @@ function removeFromCart(self){
   	      	if (data.cart_found == true) {
   	      		$('[id="cart_item_count"]').text(data.cart_item)
 				$('#add_remove_cart_btn').html('<button class="btn btn-outline-primary" onclick="addToCart(this)"><span class="text">Add to cart</span> <i class="fas fa-shopping-cart"></i></button>')
-
 				$("#alert_messages").text("Removed From Cart")
 			    $("#alert_messages").fadeTo(2000, 500).slideUp(500);
   	      	}
@@ -100,18 +128,18 @@ function subQuantity(self){
 			<article class="content-body">
 
 			<h2 class="title">{{ product.name }}</h2>
+			<p>
+				Brand: <a href="{% url 'vendor_details' product.vendor.id %}">{{ product.vendor.company_name }}</a>
+			</p>
 
 			<div class="rating-wrap my-3">
 				<ul class="rating-stars">
-					<li style="width:80%" class="stars-active">
-						<img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/icons/stars-active.svg" alt="">
-					</li>
 					<li>
 						<img src="https://bootstrap-ecommerce.com/bootstrap-ecommerce-html/images/icons/starts-disable.svg" alt="">
 					</li>
 				</ul>
-				<small class="label-rating text-muted">132 reviews</small>
-				<small class="label-rating text-success"> <i class="fa fa-clipboard-check"></i> 154 orders </small>
+				<small class="label-rating text-muted">{{ product.total_review }} reviews</small>
+				<small class="label-rating text-success"> <i class="fa fa-clipboard-check"></i> {{ product.total_order }} orders </small>
 			</div>
 
 			<div class="mb-3"> 
@@ -166,6 +194,15 @@ function subQuantity(self){
 					{% endif %}
 				</div>
 				</form>
+				{% if request.user.is_authenticated %}
+				<span id="add_remove_wiahlist_btn">
+				{% if in_wish_list %}
+					<button onclick="removeFromWishlist(this)" data-url="{% url 'remove_from_wishlist' product.id %}" class="btn btn-primary" type="button">Remove from wishlist</button>
+				{% else %}
+					<button onclick="addToWishlist(this)" data-url="{% url 'add_to_wishlist' product.id %}" class="btn btn-primary" type="button">Add to wishlist</button>
+				{% endif %}
+				</span>
+				{% endif %}
 				<a href="#" class="btn btn-primary"> Buy now </a>
 				<span id="add_remove_cart_btn">
 					{% if this_product_exists %}

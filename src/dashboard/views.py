@@ -1,35 +1,61 @@
 from django.shortcuts import render, redirect
-from products.models import Product
+from products.models import Product, Category, SubCategory, ProductCategory
 from products.forms import ProductForm, get_product_image_formset
 
 from vendors.models import Vendor
-from orders.models import Order
+from orders.models import Order, VendorOrder
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+
+
 # Create your views here.
 
+@login_required(login_url='/account/vendor/login/')
 def dashboard_home(request):
 	template_name = "dashboard/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
 # FOR VENDOR/SELLER
+@login_required(login_url='/account/vendor/login/')
 def my_pending_orders(request):
 	template_name = "dashboard/seller/my_pending_order.html"
-	orders = Order.objects.filter(cart__user=request.user, order_status="pending")
+	orders = VendorOrder.objects.filter(
+		vendor__user=request.user, 
+		is_complete=False,
+		main_order__is_paid=True
+		)
 	context = {
 		"orders":orders,
 	}
 	return render(request, template_name, context)
 
-
+@login_required(login_url='/account/vendor/login/')
 def my_orders(request):
-	template_name = "dashboard/dashboard_home.html"
-	context = {}
+	template_name = "dashboard/seller/my_orders.html"
+	orders = VendorOrder.objects.filter(
+		vendor__user=request.user, 
+		is_complete=True,
+		main_order__is_paid=True
+		)
+	context = {
+		"orders":orders,
+	}
+	return render(request, template_name, context)
+
+@login_required(login_url='/account/vendor/login/')
+def my_orders_details(request, id):
+	template_name = "dashboard/seller/my_orders_drtails.html"
+	order = VendorOrder.objects.get(id=id)
+	context = {
+		"order":order,
+	}
 	return render(request, template_name, context)
 
 
+@login_required(login_url='/account/vendor/login/')
 def my_products(request):
 	template_name = "dashboard/seller/my_products.html"
 	page_number = request.GET.get('page')
@@ -41,6 +67,7 @@ def my_products(request):
 	}
 	return render(request, template_name, context)
 
+@login_required(login_url='/account/vendor/login/')
 def create_my_product(request):
 	template_name = "dashboard/seller/create_my_product.html"
 	if request.method == "POST":
@@ -67,6 +94,7 @@ def create_my_product(request):
 	}
 	return render(request, template_name, context)
 
+@login_required(login_url='/account/vendor/login/')
 def update_my_product(request, id):
 	template_name = "dashboard/seller/create_my_product.html"
 	product = Product.objects.get(id=id)
@@ -98,60 +126,69 @@ def update_my_product(request, id):
 
 
 # CATEGORY
+@login_required(login_url='/account/vendor/login/')
 def category_list(request):
-	template_name = "dashboard/dashboard_home.html"
-	context = {}
+	template_name = "dashboard/owner/category_list.html"
+	categorys = Category.objects.all().order_by("-id")
+	context = {
+		"categorys":categorys,
+	}
 	return render(request, template_name, context)
 
-
+@login_required(login_url='/account/vendor/login/')
 def category_create(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
+@login_required(login_url='/account/vendor/login/')
 def category_update(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
 # SUB CATEGORY
-
+@login_required(login_url='/account/vendor/login/')
 def sub_category_list(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
-
+@login_required(login_url='/account/vendor/login/')
 def sub_category_create(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
+@login_required(login_url='/account/vendor/login/')
 def sub_category_update(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
 # PRODUCT CATEGORY
-
+@login_required(login_url='/account/vendor/login/')
 def product_category_list(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
 
+@login_required(login_url='/account/vendor/login/')
 def product_category_create(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
+@login_required(login_url='/account/vendor/login/')
 def product_category_update(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
 
 # PRODUCTS
+@login_required(login_url='/account/vendor/login/')
 def product_list(request):
 	template_name = "dashboard/product_list.html"
 	page_number = request.GET.get('page')
@@ -164,11 +201,14 @@ def product_list(request):
 	return render(request, template_name, context)
 
 
+@login_required(login_url='/account/vendor/login/')
 def product_create(request):
 	template_name = "dashboard/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
+
+@login_required(login_url='/account/vendor/login/')
 def product_update(request):
 	template_name = "dashboard/dashboard_home.html"
 	context = {}
@@ -176,9 +216,9 @@ def product_update(request):
 
 
 # VENDOR
-
+@login_required(login_url='/account/vendor/login/')
 def vendor_list(request):
-	template_name = "dashboard/vendor_list.html"
+	template_name = "dashboard/owner/vendor_list.html"
 	page_number = request.GET.get('page')
 	all_vendors = Vendor.objects.all().order_by("-id")
 	paginator = Paginator(all_vendors, 20)
@@ -188,15 +228,17 @@ def vendor_list(request):
 	}
 	return render(request, template_name, context)
 
+
+@login_required(login_url='/account/vendor/login/')
 def vendor_details(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
 # USERS
-
+@login_required(login_url='/account/vendor/login/')
 def user_list(request):
-	template_name = "dashboard/user_list.html"
+	template_name = "dashboard/owner/user_list.html"
 	page_number = request.GET.get('page')
 	all_users = User.objects.all().order_by("-id")
 	paginator = Paginator(all_users, 20)
@@ -206,20 +248,24 @@ def user_list(request):
 	}
 	return render(request, template_name, context)
 
+
+@login_required(login_url='/account/vendor/login/')
 def user_details(request):
-	template_name = "dashboard/dashboard_home.html"
+	template_name = "dashboard/owner/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
 
 # ORDERS
-
+@login_required(login_url='/account/vendor/login/')
 def orders_list(request):
 	template_name = "dashboard/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)
 
-def orders_details(request):
+
+@login_required(login_url='/account/vendor/login/')
+def orders_details(request, id):
 	template_name = "dashboard/dashboard_home.html"
 	context = {}
 	return render(request, template_name, context)

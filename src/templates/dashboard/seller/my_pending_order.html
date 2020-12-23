@@ -5,51 +5,39 @@
 	<main class="col-md-9">
 		<article class="card">
 		<header class="card-header">
-			<strong class="d-inline-block mr-3" style="font-size: 20px;">Pending Order List</strong>
-			<div style="width: 200px;float:right;">
-				<input type="text" class="form-control" name="" >
-				<button type="button" class="btn btn-sm btn-primary">Find</button>
-			</div>
+			<strong class="d-inline-block mr-3">Pending Order List</strong>
 		</header>
 		<div class="table-responsive">
 		<table class="table table-hover">
 		  <thead>
 		    <tr>
-		      <th scope="col">#ORDER ID</th>
+		      <th scope="col">ORDER ID</th>
 		      <th scope="col">ORDER BY</th>
-		      <th scope="col">TOTAL PRODUCT</th>
-		      <th scope="col">ORDER AMOUNT</th>
+		      <th scope="col">ORDER TOTAL</th>
+		      <th scope="col">ORDER AT</th>
+		      <th scope="col">ORDER STATUS</th>
 		      <th scope="col">ACTION</th>
 		    </tr>
 		  </thead>
 			<tbody>
+				{% for order in orders %}
 					<tr>
-						<td width="300">121212121</td>
-						<td>Shaid Hasan Shawon</td>
-						<td>2</td>
-						<td>$100.00</td>
+						<td>{{ order.main_order.id_no }}</td>
+						<td>{{ order.main_order.user }}</td>
+						<td>${{ order.get_order_total|floatformat:2 }}</td>
+						<td>{{ order.main_order.created_at }}</td>
+						<td>-</td>
 						<td width="250"> 
-							<a href="#" class="btn btn-sm btn-light"> Details </a> 
-							<a href="#" class="btn btn-sm btn-light"> Done </a> 
+							<a href="{% url 'my_orders_details' order.id %}" class="btn btn-light btn-sm"> Details </a> 
 						</td>
 					</tr>
-					<tr>
-						<td width="300">121212121</td>
-						<td>Shaid Hasan Shawon</td>
-						<td>2</td>
-						<td>$200.00</td>
-						<td width="250"> 
-							<a href="#" class="btn btn-sm btn-light"> Details </a> 
-							<a href="#" class="btn btn-sm btn-light"> Details </a> 
-						</td>
-					</tr>
+				{% endfor %}
 			</tbody>
 		</table>
 		</div>
 		</article>
 
-
-<nav aria-label="Page navigation example">
+<nav aria-label="Page navigation example" style="margin-top: 20px;">
 <ul class="pagination justify-content-end">
 
 {% if products.has_previous %}

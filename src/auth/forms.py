@@ -20,8 +20,7 @@ class CreateVendor(forms.ModelForm):
             'state',
             'city',
             'address',
-            'zipcode',
-            'active'
+            'zipcode'
         ]
 
 

@@ -1,7 +1,7 @@
 from django.db import models
 from products.models import Product
 from django.contrib.auth.models import User
-from vendors.models import STATE_LIST_CHOICES, COUNTRY_CHOICES
+from vendors.models import STATE_LIST_CHOICES, COUNTRY_CHOICES, Vendor
 # Create your models here.
 
 CART_STATUS = (
@@ -61,14 +61,89 @@ class CartProduct(models.Model):
 		return self.quantity * self.product_price
 
 
+
 class Order(models.Model):
 	id_no = models.CharField(max_length=200, unique=True)
-	cart = models.OneToOneField(Cart, on_delete=models.CASCADE)
-	order_status = models.CharField(max_length=200, choices=ORDER_STATUS, default='pending')
+	user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
+	is_paid = models.BooleanField(default=False)
 
 	def __str__(self):
 		return str(self.id)
+
+	def payment_status(self):
+		if self.is_paid:
+			return "Paid"
+		else:
+			return "Unpaid"
+
+	def order_subtotal_amount(self):
+		total = 0.0
+		for order in self.vendororder_set.all():
+			total = total + order.vendororderproduct_set.aggregate(
+				total=models.Sum(models.F('product_price') * models.F('quantity'), output_field=models.FloatField()))['total']
+
+		return total
+
+	def order_total_qty(self):
+		total = 0
+		for order in self.vendororder_set.all():
+			total = total + order.vendororderproduct_set.aggregate(
+			qty=models.Sum(models.F('quantity'), output_field=models.IntegerField()))['qty']
+
+		return total
+
+	def get_tax_total(self):
+		return self.order_subtotal_amount() * 8.87 / 100
+
+	def get_delivery_total(self):
+		return 50.0
+
+	def get_order_total(self):
+		return self.order_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
+		
+
+class VendorOrder(models.Model):
+	main_order = models.ForeignKey(Order, on_delete=models.CASCADE)
+	vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
+	is_complete = models.BooleanField(default=False)
+
+	def __str__(self):
+		return str(self.id)
+
+	def order_subtotal_amount(self):
+		return self.vendororderproduct_set.aggregate(
+			total=models.Sum(models.F('product_price') * models.F('quantity'), output_field=models.FloatField()))['total']
+
+	def order_total_qty(self):
+		return self.vendororderproduct_set.aggregate(
+			qty=models.Sum(models.F('quantity'), output_field=models.IntegerField()))['qty']
+
+	def get_tax_total(self):
+		return self.order_subtotal_amount() * 8.87 / 100
+
+	def get_delivery_total(self):
+		return 50.0
+
+	def get_order_total(self):
+		return self.order_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
+
+
+class VendorOrderProduct(models.Model):
+	vendor_order = models.ForeignKey(VendorOrder, on_delete=models.CASCADE)
+	product = models.ForeignKey(Product, on_delete=models.CASCADE)
+	product_price = models.DecimalField(max_digits=19, decimal_places=2)
+	quantity = models.PositiveIntegerField()
+	color = models.CharField(max_length=200, null=True, blank=True)
+	size = models.CharField(max_length=200, null=True, blank=True)
+	delivery_status = models.CharField(max_length=200, choices=ORDER_STATUS, default='pending')
+
+	def __str__(self):
+		return str(self.id)
+
+	def get_price(self):
+		return self.quantity * self.product_price
+
 
 class OrderDeliveryInfo(models.Model):
 	order = models.OneToOneField(Order, on_delete=models.CASCADE)

@@ -1,7 +1,35 @@
 from django.shortcuts import render
-from .models import Product, Category, SubCategory, ProductCategory
+from .models import Product, Category, SubCategory, ProductCategory, ProductWishList
 from orders.models import Cart
+from django.http import JsonResponse
+from django.core.paginator import Paginator
+from django.db.models import Q
 # Create your views here.
+
+def search_product(request):
+	template_name = "products/search_products.html"
+	page_number = request.GET.get('page')
+	search_q = request.GET.get('q')
+	if search_q:
+		all_products = Product.objects.filter(
+			Q(name__icontains=search_q)|
+			Q(short_description__icontains=search_q)|
+			Q(description__icontains=search_q)|
+			Q(vendor__first_name__icontains=search_q)|
+			Q(vendor__middle_name__icontains=search_q)|
+			Q(vendor__last_name__icontains=search_q)|
+			Q(vendor__company_name__icontains=search_q)
+			).distinct().order_by("?")
+	else:
+		all_products = Product.objects.all().order_by("?")
+
+	paginator = Paginator(all_products, 20)
+	products = paginator.get_page(page_number)
+	context = {
+		"products":products,
+		"search_q":search_q,
+	}
+	return render(request, template_name, context)
 
 
 def product_details(request, slug):
@@ -21,58 +49,120 @@ def product_details(request, slug):
 	else:
 		this_product_exists = False
 
+	try:
+		in_wish_list = ProductWishList.objects.get(user=request.user, product=product)
+		in_wish_list = True
+	except Exception as e:
+		in_wish_list = False
 
 	context= {
 		"product":product,
 		"this_product_exists":this_product_exists,
+		"in_wish_list":in_wish_list,
 	}
 	return render(request, template_name,context)
 
 def category_details(request, slug):
 	template_name = "products/product_category_view.html"
+	page_number = request.GET.get('page')
 	products = []
+	category_name = ""
 	try:
 		category = Category.objects.get(slug=slug)
 	except Exception as e:
 		category = None
 
 	if category:
-		products = Product.objects.filter(category__sub_category__category=category)
-
-	context= {
+		all_products = Product.objects.filter(category__sub_category__category=category)
+		paginator = Paginator(all_products, 20)
+		products = paginator.get_page(page_number)
+		category_name = category.name
+	
+	context = {
 		"products":products,
+		"category_name":category_name,
 	}
+
 	return render(request, template_name,context)
 
 def sub_category_details(request, slug):
 	template_name = "products/product_category_view.html"
+	page_number = request.GET.get('page')
 	products = []
+	category_name = ""
 	try:
 		category = SubCategory.objects.get(slug=slug)
 	except Exception as e:
 		category = None
 
 	if category:
-		products = Product.objects.filter(category__sub_category=category)
-
-	context= {
+		all_products = Product.objects.filter(category__sub_category=category)
+		paginator = Paginator(all_products, 20)
+		products = paginator.get_page(page_number)
+		category_name = category.name
+	
+	context = {
 		"products":products,
+		"category_name":category_name,
 	}
+
 	return render(request, template_name,context)
 
 def product_category_details(request, slug):
 	template_name = "products/product_category_view.html"
+	page_number = request.GET.get('page')
+	products = []
+	category_name = ""
 	try:
-		products = Product.objects.filter(category__slug=slug)
+		category = ProductCategory.objects.get(slug=slug)
 	except Exception as e:
-		products = []
+		category = None
+	print(category)
+	if category:
+		all_products = Product.objects.filter(category=category)
+		paginator = Paginator(all_products, 20)
+		products = paginator.get_page(page_number)
+		category_name = category.name
 	
+	context = {
+		"products":products,
+		"category_name":category_name,
+	}
+	return render(request, template_name,context)
+
+
+def product_wish_list(request):
+	template_name = "products/product_wishlist_view.html"
+	products = ProductWishList.objects.filter(user=request.user)
 	context= {
 		"products":products,
 	}
 	return render(request, template_name,context)
 
 
+def add_to_wishlist(request, id):
+	data = dict()
+	try:
+		product = Product.objects.get(id=id)
+		ProductWishList.objects.create(
+			user=request.user,
+			product=product
+			)
+		data['status'] = "ok"
+	except Exception as e:
+		data['status'] = "not_ok"
+	return JsonResponse(data)
 
 
+def remove_from_wishlist(request, id):
+	data = dict()
+	try:
+		ProductWishList.objects.get(
+			user=request.user,
+			product__id=id
+			).delete()
+		data['status'] = "ok"
+	except Exception as e:
+		data['status'] = "not_ok"
+	return JsonResponse(data)
 

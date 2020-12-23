@@ -1,0 +1,66 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block content %}
+	<main class="col-md-9">
+		<article class="card">
+		<header class="card-header">
+			<strong class="d-inline-block mr-3">Order ID: {{ order.main_order.id_no }}</strong>
+			<div style="float:right;">
+				<div class="input-group">
+				  <div class="input-group-append">
+				    <button class="btn btn-primary" type="button">Mark As Done</button>
+				  </div>
+				</div>
+			</div>
+		</header>
+		</article>
+<aside class="col-sm-12">
+	<div class="card mb-3 mt-3">
+		<article class="card-body">
+			<header class="mb-4">
+				<h4 class="card-title">Order Summery</h4>
+			</header>
+				<div class="row">
+					{% for product in order.vendororderproduct_set.all %}
+					<div class="col-md-12">
+						<figure class="itemside  mb-3">
+							<div class="aside"><img src="{{ product.product.image.url }}" class="border img-xs"></div>
+							<figcaption class="info">
+								<p>{{ product.product.name }}</p>
+								<span>{{ product.quantity }}x ${{ product.product_price }} = Total: ${{ product.get_price }} </span>
+							</figcaption>
+						</figure>
+					</div>
+					{% endfor %}
+				</div>
+		</article>
+		<article class="card-body border-top">
+
+			<dl class="row">
+			  <dt class="col-sm-10">Subtotal: <span class="float-right text-muted">{{ order.order_total_qty }} items</span></dt>
+			  <dd class="col-sm-2 text-right"><strong>${{ order.order_subtotal_amount|floatformat:2 }}</strong></dd>
+
+	<!-- 		  <dt class="col-sm-10">Discount: <span class="float-right text-muted">10% offer</span></dt> -->
+			  <!-- <dd class="col-sm-2 text-danger text-right"><strong>$29</strong></dd> -->
+
+			  <dt class="col-sm-10">Delivery charge: <span class="float-right text-muted">Express delivery</span></dt>
+			  <dd class="col-sm-2 text-right"><strong>${{ order.get_delivery_total|floatformat:2 }}</strong></dd>
+
+			  <dt class="col-sm-10">Tax: <span class="float-right text-muted">8.87%</span></dt>
+			  <dd class="col-sm-2 text-right text-success"><strong>${{ order.get_tax_total|floatformat:2 }}</strong></dd>
+
+			  <dt class="col-sm-10">Total:</dt>
+			  <dd class="col-sm-2 text-right"><strong class="h5 text-dark">${{ order.get_order_total|floatformat:2 }}</strong></dd>
+			</dl>
+
+		</article>
+	</div>
+</aside>
+
+
+	</main>
+
+
+<br><br>
+{% endblock %}

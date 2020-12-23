@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<section class="section-content padding-y">
+<div class="container">
+	<p>Payment Done</p>
+	<a href="{% url 'order_details' order.id %}" class="btn btn-primary">View Order Details</a>
+</div>
+</section>
+{% endblock %}

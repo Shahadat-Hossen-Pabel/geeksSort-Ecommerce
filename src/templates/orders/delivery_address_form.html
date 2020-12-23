@@ -1,6 +1,6 @@
 {% load widget_tweaks %}
 
-<form action="{% url 'create_or_update_delivery_address_to_payment' %}" method="POST">{% csrf_token %}
+<form action="{% url 'create_order_to_payment' %}" method="POST">{% csrf_token %}
 	<div class="form-row">
 		<div class="col form-group">
 			<label>First name</label>
@@ -47,7 +47,7 @@
 	</div>
 
     <div class="form-group">
-        <button type="submit" class="btn btn-primary btn-block"> Continue To Payment </button>
+        <button type="submit" class="btn btn-primary btn-block">Create Order and Continue To Payment</button>
     </div>
                                      
 </form>

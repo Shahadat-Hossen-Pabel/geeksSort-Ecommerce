@@ -17,31 +17,34 @@
 	{% include 'myaccount/sidebar.html' %}
 	<main class="col-md-9">
 		<article class="card">
-
 		<div class="card-body myaccount">
 			<div class="row"> 
-				<div class="col-md-8">
-					<h6 class="text-muted">Personal Info</h6>
-					<p>Username: {{ request.user.username }}<br>
-					Email: {{ request.user.email }}</p>
-				</div>
-			</div>
-			<div class="row"> 
-				<div class="col-md-8">
-					<h6 class="text-muted">Personal Info</h6>
-					<p>Username: {{ request.user.username }}<br>
-					Email: {{ request.user.email }}</p>
-				</div>
 				<div class="col-md-4">
-					<h6 class="text-muted">Payment</h6>
-					<span class="text-success">
-						<i class="fab fa-lg fa-cc-visa"></i>
-					    Visa  **** 4216  
-					</span>
-					<p>Subtotal: $356 <br>
-					 Shipping fee:  $56 <br> 
-					 <span class="b">Total:  $456 </span>
-					</p>
+					<h6 class="text-muted">Personal Info</h6>
+					<p>Username: {{ request.user.username }}<br>
+					Email: {{ request.user.email }}</p>
+				</div>
+				<div class="col-md-8">
+					<h6 class="text-muted">Delivery Address</h6>
+	  <div class="row">
+	  <div class="col">
+		  <p>
+		  	First Name: {{ delivery_info.first_name }}<br>
+		  	Last Name: {{ delivery_info.last_name }}<br>
+		  	Email: {{ delivery_info.email }}<br>
+		  	Phone: {{ delivery_info.phone }}<br>
+		  </p>
+	  </div>
+	  <div class="col">
+	  	<p>
+	  		Address: {{ delivery_info.address }}<br>
+	  		City: {{ delivery_info.city }}<br>
+	  		State: {{ delivery_info.state }}<br>
+	  		Country: {{ delivery_info.country }}<br>
+	  		Zip: {{ delivery_info.zipcode }}<br>
+	  	</p>
+	  </div>
+	  </div>
 				</div>
 			</div>
 		</div>

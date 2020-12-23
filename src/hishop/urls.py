@@ -28,7 +28,9 @@ urlpatterns = [
     path('', include('orders.urls')),
     path('', include('dashboard.urls')),
     path('', include('myaccount.urls')),
+    path('', include('vendors.urls')),
     path('account/', include("auth.urls")),
+    path('paypal/', include('paypal.standard.ipn.urls')),
 ]
 
 if settings.DEBUG:

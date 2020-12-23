@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="section-content padding-y bg">
+<div class="container">
+ 
+<div class="row">
+	{% include 'myaccount/sidebar.html' %}
+
+<main class="col-md-9">
+<article class="card mb-3">
+<header class="card-header">
+	<strong class="d-inline-block mr-3">Order List</strong>
+</header>
+<div class="table-responsive">
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th scope="col">ID</th>
+      <th scope="col">ORDER DATE</th>
+      <th scope="col">PAYMENT STATUS</th>
+      <th scope="col">ACTION</th>
+    </tr>
+  </thead>
+	<tbody>
+		{% for order in orders %}
+		<tr>
+			<td>{{ order.id_no }}</td>
+			<td>{{ order.created_at }}</td>
+			<td>{{ order.payment_status }}</td>
+			<td width="150"> 
+				<a href="{% url 'order_details' order.id %}" class="btn btn-sm btn-light">View</a> 
+			</td>
+		</tr>
+		{% endfor %}
+	</tbody>
+</table>
+</div>
+
+</article>
+</main>
+
+</div>
+</div>
+</section>
+{% endblock %}

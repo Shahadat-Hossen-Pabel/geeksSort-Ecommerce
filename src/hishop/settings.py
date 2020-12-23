@@ -42,10 +42,12 @@ INSTALLED_APPS = [
     'widget_tweaks',
     'ckeditor',
     'ckeditor_uploader',
+    'paypal.standard.ipn',
     #my app
     'products',
     'orders',
-    'vendors'
+    'vendors',
+
 ]
 
 MIDDLEWARE = [
@@ -161,6 +163,6 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 CKEDITOR_UPLOAD_PATH = "product_dec_images/"
 
+PAYPAL_TEST = True
 
-
-
+PAYPAL_PAYMENT_ACCOUNT = "rasel.laravel-facilitator@gmail.com"
