@@ -1,30 +1,34 @@
-<section class="section-intro padding-y-sm" style="padding-top: 10px;">
-	<div class="container">
-		<div class="intro-banner-wrap">
-			<div id="carouselExampleSlidesOnly" class="carousel slide" data-ride="carousel">
-			  <ol class="carousel-indicators">
-			    <li data-target="#carouselExampleSlidesOnly" data-slide-to="0" class="active"></li>
-			    <li data-target="#carouselExampleSlidesOnly" data-slide-to="1"></li>
-			    <li data-target="#carouselExampleSlidesOnly" data-slide-to="2"></li>
-			  </ol>
-			  <div class="carousel-inner">
-			    <div class="carousel-item active">
-			      <a href="/">
-			      	<img class="d-block w-100" src="https://www.goldmansachs.com/insights/technology-driving-innovation/internet-of-things-meets/banner-1200x250-image-option.jpg" alt="First slide">
-			      </a>
-			    </div>
-			    <div class="carousel-item">
-			      <a href="/">
-			      	<img class="d-block w-100" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaPKXZa7vjDvuIJlygnA9ucPTntnasKb-5qg&usqp=CAU" alt="Second slide">
-			      </a>
-			    </div>
-			    <div class="carousel-item">
-			      <a href="/">
-			      	<img class="d-block w-100" src="https://fakeimg.pl/1200x250/?text=Slide 3" alt="Third slide">
-			      </a>
-			    </div>
-			  </div>
-			</div>
-		</div>
-	</div>
-</section>
+    {% load static %}
+    <section class="py-4 pt-md-5" style="background-color: #e8e8e8 !important;">
+      <div class="container py-xl-2">
+        <div class="row">
+          <!-- Slider     -->
+          <div class="col-xl-12 pt-xl-4 order-xl-2">
+            <div class="cz-carousel">
+              <div class="cz-carousel-inner" data-carousel-options="{
+              &quot;items&quot;: 1, 
+              &quot;controls&quot;: true,
+              &quot;autoHeight&quot;: false,
+              &quot;loop&quot;: false}">
+              {% for slide in sliders %}
+                <div>
+                  <div class="row align-items-center">
+                    <div class="col-md-6 order-md-2">
+                      <img class="d-block mx-auto" style="width: 20rem;" src="{{ slide.image.url }}" alt="{{ slide.title }}"></div>
+                    <div class="col-lg-5 col-md-6 offset-lg-1 order-md-1 pt-4 pb-md-4 text-center text-md-left">
+                      <h1 class="display-4 from-bottom delay-1">{{ slide.title }}</h1>
+
+                      <h5 class="font-weight-light pb-3 from-bottom delay-2">{{ slide.description|default:"" }}</h5>
+                      {% if not slide.hide_button %}
+                      <a class="btn btn-primary btn-shadow scale-up delay-4" href="{{ slide.button_link }}">{{ slide.button_name }}<i class="czi-arrow-right ml-2 mr-n1"></i></a>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>

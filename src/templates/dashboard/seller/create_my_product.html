@@ -2,17 +2,43 @@
 {% load static %}
 {% load widget_tweaks %}
 
+{% block bodyjs %}
+<script>
+$(document).ready(function() {
+    $('#id_size').select2({placeholder: 'Select Size'});
+    $('#id_color').select2({placeholder: 'Select Color'});
+});
+</script>
+{% endblock %}
+
+{% block css %}
+<style>
+	.django-ckeditor-widget{
+		width: 100% !important;
+	}
+	#cke_id_description{
+		width: 100% !important;
+	}
+</style>
+{% endblock %}
+
 {% block content %}
-	<main class="col-md-9">
-		<article class="card mb-3">
-		<header class="card-header">
-			<strong class="d-inline-block mr-3" style="font-size: 23px;">Product Create</strong>
-		</header>
-		{{ form.media }}
-		<div style="padding: 2rem;">
+
+<div class="container-fluid">
+    <ol class="breadcrumb mb-4 mt-2">
+        <li class="breadcrumb-item active">Dashboard / Product create</li>
+    </ol>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-box-open mr-1"></i>
+        Product Create
+    </div>
+    <div class="card-body">
+    		{{ form.media }}
 			<form action="" method="POST" enctype="multipart/form-data">{% csrf_token %}
 				<div class="form-row">
-					<div class="col-9 form-group">
+					<div class="col-8 form-group">
 						<label>Product Name</label>
 					  	{% render_field form.name class="form-control" %}
 					</div>
@@ -20,6 +46,10 @@
 						<label>Price</label>
 					  	{% render_field form.price class="form-control" %}
 					</div> 
+					<div class="col form-group">
+						<label>Stock</label>
+					  	{% render_field form.stock class="form-control" %}
+					</div>
 				</div>
 				<div class="form-row">
 					<div class="col form-group">
@@ -45,12 +75,12 @@
 				</div>
 				<div class="form-row">
 					<div class="col form-group">
-						<label>Short Description</label>
-						{% render_field form.short_description rows="3" class="form-control" %}
+						<label>Short Description <small> (Optional)</small></label>
+						{% render_field form.short_description rows="2" class="form-control" %}
 					</div>   
 				</div>
 				<div class="form-row">
-					<div class="col form-group">
+					<div class="col-sm-12">
 						<label>Long Description</label>
 						{% render_field form.description class="form-control" %}
 					</div>   
@@ -83,14 +113,12 @@
 			{% endfor %}
 			    <div class="form-group mt-3">
 			    	<button type="submit" class="btn btn-primary" style="float: right;">Save</button>
-			        <button type="submit" class="btn btn-primary" style="float: right;margin-right: 10px;">Cancel</button>
 			    </div>                                          
 			</form>
+    </div>
+</div>
 
-		</div>
-		</article>
-	</main>
-
+</div>
 
 <br><br>
 {% endblock %}

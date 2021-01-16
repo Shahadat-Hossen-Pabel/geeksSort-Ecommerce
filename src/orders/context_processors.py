@@ -2,6 +2,7 @@ from .models import Cart
 
 def cart_processores(request):
 	cart_item = 0
+	cart_obj = None
 	if request.user.is_authenticated:
 		try:
 			cart_obj = Cart.objects.get(
@@ -41,4 +42,5 @@ def cart_processores(request):
 	return {
 		'cart_session_id':get_cart_session_id,
 		'cart_item':cart_item,
+		'global_cart_obj':cart_obj,
 	}

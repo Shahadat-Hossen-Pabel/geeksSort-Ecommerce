@@ -1,27 +1,73 @@
-<aside class="col-md-3">
-	{% if request.user.is_authenticated and request.user.vendor %}
-	<ul class="list-group">
-		<a class="list-group-item">Seller Panel</a>
-		<a class="list-group-item" href="{% url 'dashboard_home' %}">Home</a>
-		<a class="list-group-item" href="{% url 'my_pending_orders' %}"> Pending Orders </a>
-		<a class="list-group-item" id="myorderbtn"  href="{% url 'my_orders' %}"> My Orders </a>
-		<a class="list-group-item" id="myproductbtn" href="{% url 'my_products' %}">My Products</a>
-		<a class="list-group-item" href="#">Change Password</a>
-	</ul>
-	{% endif %}
-	{% if request.user.is_authenticated and request.user.is_superuser %}
-	<ul class="list-group" style="margin-top: 10px;">
-		<a class="list-group-item">Super User Panel</a>
-		<a class="list-group-item" href="#"> All Orders </a>
-		<a class="list-group-item" href="{% url 'product_list' %}"> All Product </a>
-		<a class="list-group-item" href="{% url 'category_list' %}"> Categorys </a>
-		<a class="list-group-item" href="{% url 'category_list' %}"> Color & Size </a>
-		<a class="list-group-item" href="{% url 'vendor_list' %}"> Sellers </a>
-		<a class="list-group-item" href="{% url 'user_list' %}"> Users </a>
-		<a class="list-group-item" href="{% url 'category_list' %}"> Settings </a>
+            <div id="layoutSidenav_nav">
+                <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                    <div class="sb-sidenav-menu">
+                        <div class="nav">
+                            <!-- <div class="sb-sidenav-menu-heading"></div> -->
+                            <a class="nav-link" href="/dashboard/">
+                                <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                                Dashboard
+                            </a>
+                            <div class="sb-sidenav-menu-heading">Products</div>
+                            <a class="nav-link" href="{% url 'my_products' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Product List
+                            </a>
+                            <a class="nav-link" href="{% url 'create_my_product' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
+                                Create Product
+                            </a>
 
-	</ul>
-	{% endif %}
-	<br>
-	<a class="btn btn-light btn-block" href="{% url 'logout' %}"> <i class="fa fa-power-off"></i> <span class="text">Log out</span> </a> 
-</aside>
+                            <div class="sb-sidenav-menu-heading">Orders</div>
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Order List
+                            </a>
+
+<!--                             <div class="sb-sidenav-menu-heading">Earning</div>
+                            <a class="nav-link" href="/dashboard/">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Order List
+                            </a> -->
+                            <div class="sb-sidenav-menu-heading">SUPER USER</div>
+
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon">
+                                    <i class="fas fa-box"></i></div>
+                                Vendor List
+                            </a>
+
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon">
+                                    <i class="fas fa-box"></i></div>
+                                Payments 
+                            </a>
+
+                            <a class="nav-link" href="{% url 'dashboard_settings' %}">
+                                <div class="sb-nav-link-icon">
+                                    <i class="fas fa-box"></i></div>
+                                Settings 
+                            </a>
+
+
+<!--                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                                Settings
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="#">Shipping Method</a>
+                                    <a class="nav-link" href="#">Vendor Payment</a>
+                                </nav>
+                            </div> -->
+
+
+
+                        </div>
+                    </div>
+                    <div class="sb-sidenav-footer">
+                        <div class="small">Logged in as:</div>
+                        {{ request.user }}
+                    </div>
+                </nav>
+            </div>

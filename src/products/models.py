@@ -2,6 +2,9 @@ from django.db import models
 from vendors.models import Vendor
 from django.contrib.auth.models import User
 from django.utils.text import slugify
+from PIL import Image
+from io import BytesIO
+from django.core.files import File
 from ckeditor_uploader.fields import RichTextUploadingField
 # Create your models here.
 
@@ -17,14 +20,6 @@ class Category(models.Model):
 	def product_count(self):
 		return Product.objects.filter(category__sub_category__category=self).count()
 
-	def get_product(self):
-		product_group = []
-		products = Product.objects.filter(category__sub_category__category=self).order_by("?")
-		product_group.append(products[:6])
-		product_group.append(products[6:12])
-		product_group.append(products[12:18])
-		return product_group
-
 	def get_product_list(self):
 		return Product.objects.filter(category__sub_category__category=self).order_by("?")[:18]
 
@@ -39,15 +34,6 @@ class SubCategory(models.Model):
 
 	def product_count(self):
 		return Product.objects.filter(category__sub_category=self).count()
-
-
-	def get_product(self):
-		product_group = []
-		products = Product.objects.filter(category__sub_category=self).order_by("?")
-		product_group.append(products[:6])
-		product_group.append(products[6:12])
-		product_group.append(products[12:18])
-		return product_group
 
 	def get_product_list(self):
 		return Product.objects.filter(category__sub_category=self).order_by("?")[:18]
@@ -81,20 +67,21 @@ class Product(models.Model):
 	slug = models.SlugField(max_length=250, unique=True, null=True, blank=True)
 	price = models.DecimalField(max_digits=19, decimal_places=2, default=0.00)
 	image = models.ImageField(upload_to="product_image")
+	image_sm = models.ImageField(upload_to='product_image', null=True, blank=True)
 	category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE)
-	short_description = models.TextField()
+	short_description = models.TextField(null=True, blank=True)
 	description = RichTextUploadingField()
 	size = models.ManyToManyField(ProductSize, blank=True)
 	color = models.ManyToManyField(ProductColor, blank=True)
+	stock = models.PositiveIntegerField(default=100)
 	out_of_stock = models.BooleanField(default=False)
 	deactivate = models.BooleanField(default=False)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 
-	def save(self, *args, **kwargs):
-		self.slug = slugify(self.name)
-		super().save(*args, **kwargs)
-
+	def __init__(self, *args, **kwargs):
+		super(Product, self).__init__(*args, **kwargs)
+		self.old_image = self.image
 
 	def __str__(self):
 		return self.name
@@ -119,6 +106,59 @@ class Product(models.Model):
 
 	def total_review(self):
 		return 0
+
+
+	def image_compression(self,image):
+		sm_size = 480, 480
+		# new_image_name = image.name.split("/")[-1].split(".")[0]
+		new_image_name = slugify(image.name.split(".")[0])
+
+		base_image = Image.open(image)
+
+		fill_color = '#ffffff'
+		if base_image.mode in ('RGBA', 'LA'):
+			background = Image.new(base_image.mode[:-1], base_image.size, fill_color)
+			background.paste(base_image, base_image.split()[-1])
+			base_image = background
+
+		im2 = base_image.copy()
+
+		im_lg = BytesIO()
+		im_sm = BytesIO()
+
+		base_image.save(im_lg, format="webp", optimize=True, quality=75)
+
+		im2.thumbnail(sm_size)
+		im2.save(im_sm, format="webp", quality=85)
+
+		new_name_lg = "{}_l.webp".format(new_image_name)
+		new_name_sm = "{}_m.webp".format(new_image_name)
+
+		base_img = File(im_lg, name=new_name_lg)
+		sm_image = File(im_sm, name=new_name_sm)
+
+		return base_img, sm_image
+
+	def save(self, *args, **kwargs):
+		self.slug = slugify(self.name)
+		if not self.pk:
+			base_img, sm_image = self.image_compression(self.image)
+			self.image = base_img
+			self.image_sm = sm_image
+		else:
+			if not self.old_image == self.image:
+				base_img, sm_image = self.image_compression(self.image)
+				self.image = base_img
+				self.image_sm = sm_image
+			else:
+				print("yesss same")
+
+		super().save(*args, **kwargs)
+
+
+
+
+
 
 
 class ProductImage(models.Model):

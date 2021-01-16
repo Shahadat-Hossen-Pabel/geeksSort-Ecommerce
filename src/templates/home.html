@@ -1,6 +1,72 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block css %}
+<style>
+	.container{
+		/*max-width: 95% !important;*/
+	}
+	.cz-carousel.cz-controls-outside [data-controls="next"]{
+		margin-right: -1rem;
+	}
+	.cz-carousel.cz-controls-outside [data-controls="prev"]{
+		margin-left: -1rem;
+	}
+	.cz-carousel.cz-controls-outside {
+	    padding: 0rem;
+	}
+
+	.custom-card-image{
+		height: 200px;
+		width: 100%;
+	}
+
+</style>
+{% endblock %}
+
+{% block bodyjs %}
+	<script>
+var matchHeight = function () {
+  
+  function init() {
+    eventListeners();
+    matchHeight();
+  }
+  
+  function eventListeners(){
+    $(window).on('resize', function() {
+      matchHeight();
+    });
+  }
+  
+  function matchHeight(){
+    var groupName = $('.card');
+    var groupHeights = [];
+    
+    groupName.css('min-height', 'auto');
+    
+    groupName.each(function() {
+      groupHeights.push($(this).outerHeight());
+    });
+    
+    var maxHeight = Math.max.apply(null, groupHeights);
+    groupName.css('min-height', maxHeight);
+  };
+  
+  return {
+    init: init
+  };
+  
+} ();
+
+$(document).ready(function() {
+  matchHeight.init();
+});
+
+
+	</script>
+{% endblock %}
+
 {% block content %}
 {% include 'slider.html' %}
 
@@ -8,125 +74,108 @@
 	{% if category.show_product_by_subcategory %}
 		{% for subcategory in category.subcategory_set.all %}
 		{% if subcategory.product_count > 0 %}
-		<section class="section-intro padding-y-sm">
-			<div class="container">
-			<header class="section-heading" style="margin: 0px;">
-				<h3 class="section-title">{{ subcategory.name }}</h3>
-			</header>
-				<div class="intro-banner-wrap">
-					<div id="{{ subcategory.slug }}" class="carousel slide" data-ride="carousel" data-interval="false">
-					  <div class="carousel-inner">
-
-					  	{% for product_group in subcategory.get_product %}
-					  	{% if  product_group.count > 0 %}
-					    <div class="carousel-item {% if forloop.first %} active {% endif %}">
-							<div class="row">
-								{% for product in product_group %}
-								<div class="col-md-2">
-									<div href="#" class="card card-product-grid">
-										<a href="{% url 'product_details' product.slug %}" class="img-wrap"> <img src="{{ product.image.url }}"> </a>
-										<figcaption class="info-wrap">
-											<a href="{% url 'product_details' product.slug %}" class="title">{{ product.name }}</a>
-											
-											<div class="rating-wrap">
-												<ul class="rating-stars">
-	<!-- 												<li style="width:80%" class="stars-active"> 
-														<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
-													</li> -->
-													<li>
-														<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i> 
-													</li>
-												</ul>
-												<span class="label-rating text-muted"> {{ product.total_review }} reviws</span>
-											</div>
-											<div class="price mt-1">${{ product.price }}</div>
-										</figcaption>
-									</div>
-								</div> 
-								{% endfor %}
-							</div>
+			<section class="bg-secondary">
+				<div class="container py-xl-2">
+					<div class="d-flex flex-wrap justify-content-between align-items-center pt-1 border-bottom pb-3 mb-3">
+					  <h2 class="h3 mb-0 pt-3 mr-3">{{ subcategory.name }}</h2>
+					  <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="grocery-catalog.html">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
+					</div>
+					<div class="cz-carousel cz-controls-static cz-controls-outside cz-dots-enabled pt-2">
+					  <div class="cz-carousel-inner" data-carousel-options="{
+					  &quot;items&quot;: 1,
+					   &quot;gutter&quot;: 16, 
+					   &quot;controls&quot;: true, 
+					   &quot;autoHeight&quot;: false, 
+					   &quot;responsive&quot;: {
+					   	&quot;0&quot;:{&quot;items&quot;:1}, 
+					   	&quot;480&quot;:{&quot;items&quot;:2}, 
+					   	&quot;720&quot;:{&quot;items&quot;:3}, 
+					   	&quot;991&quot;:{&quot;items&quot;:2}, 
+					   	&quot;1140&quot;:{&quot;items&quot;:3}, 
+					   	&quot;1300&quot;:{&quot;items&quot;:4}, 
+					   	&quot;1500&quot;:{&quot;items&quot;:5}
+					   	}
+					   	}">
+					    <!-- Product-->
+					    {% for product in subcategory.get_product_list %}
+					    <div class="">
+					      <div class="card product-card card-static pb-3">
+					        <button class="btn-wishlist btn-sm" type="button" data-toggle="tooltip" data-placement="left" title="Add to wishlist"><i class="czi-heart"></i></button>
+					        <a class="card-img-top d-block overflow-hidden" href="{% url 'product_details' product.slug %}">
+					        	<img class="custom-card-image" src="{% if product.image_sm %}{{ product.image_sm.url }}{% else %}{{ product.image.url }}{% endif %}" alt="Product" style="padding: 0.6rem;">
+					        </a>
+					        <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="#">{{ product.category.name }}</a>
+					          <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
+					          <div class="product-price" style="margin-bottom: 0.3rem;">
+					          	<span class="text-accent">${{ product.price }}
+					          </div>
+					          <div class="product-button" style="margin-bottom: 0.3rem;">
+					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 0.5rem;">Buy Now</button>
+					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 1.3rem;">Add to Cart</button>
+					          </div>
+					        </div>
+					      </div>
 					    </div>
-					    {% endif %}
 					    {% endfor %}
-					    {% if subcategory.product_count >= 6 %}
-						  <a class="carousel-control-prev product-slider-prev" href="#{{ subcategory.slug }}" role="button" data-slide="prev">
-						    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-						    <span class="sr-only">Previous</span>
-						  </a>
-						  <a class="carousel-control-next product-slider-next" href="#{{ subcategory.slug }}" role="button" data-slide="next">
-						    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-						    <span class="sr-only">Next</span>
-						  </a>
-						  {% endif %}
 					  </div>
 					</div>
-					
-				</div>
 			</div>
-		</section>
+			</section>
 		{% endif %}
 
 		{% endfor %}
 	{% else %}
 		{% if category.product_count > 0 %}
-		<section class="section-intro padding-y-sm">
-			<div class="container">
-			<header class="section-heading" style="margin: 0px;">
-				<h3 class="section-title">{{ category.name }}</h3>
-			</header>
-				<div class="intro-banner-wrap">
-					<div id="{{ category.slug }}" class="carousel slide" data-ride="carousel" data-interval="false">
-					  <div class="carousel-inner">
-
-					  	{% for product_group in category.get_product %}
-					  	{% if  product_group.count > 0 %}
-					    <div class="carousel-item {% if forloop.first %} active {% endif %}">
-							<div class="row">
-								{% for product in product_group %}
-								<div class="col-md-2">
-									<div href="#" class="card card-product-grid">
-										<a href="{% url 'product_details' product.slug %}" class="img-wrap"> <img src="{{ product.image.url }}"> </a>
-										<figcaption class="info-wrap">
-											<a href="{% url 'product_details' product.slug %}" class="title">{{ product.name }}</a>
-											
-											<div class="rating-wrap">
-												<ul class="rating-stars">
-													<!-- <li style="width:80%" class="stars-active"> 
-														<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
-													</li> -->
-													<li>
-														<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i> 
-													</li>
-												</ul>
-												<span class="label-rating text-muted"> {{ product.total_review }} reviws</span>
-											</div>
-											<div class="price mt-1">${{ product.price }}</div>
-										</figcaption>
-									</div>
-								</div> 
-								{% endfor %}
-							</div>
+			<section class="bg-secondary">
+				<div class="container py-xl-2">
+					<div class="d-flex flex-wrap justify-content-between align-items-center pt-1 border-bottom pb-3 mb-3">
+					  <h2 class="h3 mb-0 pt-3 mr-3">{{ category.name }}</h2>
+					  <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="grocery-catalog.html">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
+					</div>
+					<div class="cz-carousel cz-controls-static cz-controls-outside cz-dots-enabled pt-2">
+					  <div class="cz-carousel-inner" data-carousel-options="{
+					  &quot;items&quot;: 1,
+					   &quot;gutter&quot;: 16, 
+					   &quot;controls&quot;: true, 
+					   &quot;autoHeight&quot;: false, 
+					   &quot;responsive&quot;: {
+					   	&quot;0&quot;:{&quot;items&quot;:1}, 
+					   	&quot;480&quot;:{&quot;items&quot;:2}, 
+					   	&quot;720&quot;:{&quot;items&quot;:3}, 
+					   	&quot;991&quot;:{&quot;items&quot;:2}, 
+					   	&quot;1140&quot;:{&quot;items&quot;:3}, 
+					   	&quot;1300&quot;:{&quot;items&quot;:4}, 
+					   	&quot;1500&quot;:{&quot;items&quot;:6}
+					   	}
+					   	}">
+					    <!-- Product-->
+					    {% for product in category.get_product_list %}
+					    <div class="">
+					      <div class="card product-card card-static pb-3">
+					        <button class="btn-wishlist btn-sm" type="button" data-toggle="tooltip" data-placement="left" title="Add to wishlist"><i class="czi-heart"></i></button>
+					        <a class="card-img-top d-block overflow-hidden" href="{% url 'product_details' product.slug %}">
+					        	<img class="custom-card-image" src="{% if product.image_sm %}{{ product.image_sm.url }}{% else %}{{ product.image.url }}{% endif %}" alt="Product" style="padding: 0.6rem;">
+					        </a>
+					        <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="#">{{ product.category.name }}</a>
+					          <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
+					          <div class="product-price" style="margin-bottom: 0.3rem;">
+					          	<span class="text-accent">${{ product.price }}
+					          </div>
+					          <div class="product-button" style="margin-bottom: 0.3rem;">
+					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 0.5rem;">Buy Now</button>
+					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 1.3rem;">Add to Cart</button>
+					          </div>
+					        </div>
+					      </div>
 					    </div>
-					    {% endif %}
-					    {% endfor %}
-					    {% if category.product_count >= 6 %}
-						  <a class="carousel-control-prev product-slider-prev" href="#{{ category.slug }}" role="button" data-slide="prev">
-						    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-						    <span class="sr-only">Previous</span>
-						  </a>
-						  <a class="carousel-control-next product-slider-next" href="#{{ category.slug }}" role="button" data-slide="next">
-						    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-						    <span class="sr-only">Next</span>
-						  </a>
-						  {% endif %}
+					     {% endfor %}
 					  </div>
 					</div>
-					
-				</div>
 			</div>
-		</section>
+			</section>
 		{% endif %}
-	{% endif %}
+	{% endif %}	
 {% endfor %}
+
 
 {% endblock %}

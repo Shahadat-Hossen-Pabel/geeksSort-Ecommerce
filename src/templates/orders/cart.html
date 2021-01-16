@@ -1,115 +1,122 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block js %}
+{% block bodyjs %}
 <script>
 
-function addQuantity(self){
-	var qty = $($(self).attr("target_id")).val()
-	var qty_int = parseInt(qty, 10) + 1
-	$($(self).attr("target_id")).val(qty_int)
-	$($(self).attr("target_id2")).text(qty_int)
-  	var url = "{% url 'update_cart_qty' %}";
-  	$.ajax({
-	      type:'POST',
-	      url:url,
-	      data:{
-	      	state:"add",
-	      	product:$(self).attr("product_id"),
-	      	csrfmiddlewaretoken:"{{ csrf_token }}"
-	      },
-	      success:function(data){
-	      	$("#cardTotal").text(data.cart_total.toFixed(2))
-	      	$($(self).attr("target_id3")).text(data.cart_product_total)
-	      }
-	    });
-}
-
-function subQuantity(self){
-	var qty = $($(self).attr("target_id")).val()
-	var qty_int = parseInt(qty, 10)
-	if (qty_int != 1) {
-		qty_int = qty_int - 1
+	function manageQuantity(self){
+		var qty = $(self).val()
+		var url = "{% url 'update_cart_qty' %}";
+		$.ajax({
+		  type:'POST',
+		  url:url,
+		  data:{
+		  	qty:qty,
+		  	product:$(self).attr("product_id"),
+		  	csrfmiddlewaretoken:"{{ csrf_token }}"
+		  },
+		  success:function(data){
+		  	$("#cardTotal").text(data.cart_total.toFixed(2))
+		  }
+		});
 	}
-	$($(self).attr("target_id")).val(qty_int)
-	$($(self).attr("target_id2")).text(qty_int)
-
-  	var url = "{% url 'update_cart_qty' %}";
-  	$.ajax({
-	      type:'POST',
-	      url:url,
-	      data:{
-	      	state:"sub",
-	      	product:$(self).attr("product_id"),
-	      	csrfmiddlewaretoken:"{{ csrf_token }}"
-	      },
-	      success:function(data){
-	      	$("#cardTotal").text(data.cart_total.toFixed(2))
-	      	$($(self).attr("target_id3")).text(data.cart_product_total)
-
-	      }
-	    });
-
-}
 
 
 </script>
 {% endblock %}
 
 {% block content %}
-<section class="section-content padding-y">
-<div class="container">
-{% if cart_obj %}
-<div class="card" style="border-radius: 0px;border: none;">
-<div class="row no-gutters">
-	<aside class="col-md-9">
-		{% for product in cart_obj.cartproduct_set.all %}
-		<article class="card-body border-bottom">
-			<div class="row">
-				<div class="col-md-7">
-					<figure class="itemside">
-						<div class="aside"><img src="{{ product.product.image.url }}" class="border img-sm"></div>
-						<figcaption class="info">
-							<a href="{% url 'product_details' product.product.slug %}" target="_blank" class="title">{{ product.product.name }}</a>
-							<span>
-							Brand: <a target="_blank" href="{% url 'vendor_details' product.product.vendor.id %}">{{ product.product.vendor.company_name }}</a>
-							</span><br>
-							<strong class="">{{ product.product_price }} x <span id="qty{{ product.product.id }}">{{ product.quantity }}</span> = $<span id="pprice{{product.product.id}}">{{ product.get_price }}</span></strong>
-							<div>
-								<a href="{% url 'remove_form_cart_by_id' product.product.id %}" class="btn-link text-danger"> Delete</a>
-							</div>
-						</figcaption>
-					</figure> 
-				</div> 
-				<div class="col-md-5 text-md-right text-right"> 
-					<div class="input-group input-spinner">
-					  <div class="input-group-prepend">
-					    <button class="btn btn-light" type="button" onclick="subQuantity(this)" target_id="#product_qty_{{product.product.id}}" target_id2="#qty{{product.product.id}}" product_id="{{product.product.id}}" target_id3="#pprice{{product.product.id}}"> <i class="fa fa-minus"></i> </button>
-					  </div>
-					  <input type="text" class="form-control" value="{{ product.quantity }}" id="product_qty_{{product.product.id}}">
-					  <div class="input-group-append">
-					    <button class="btn btn-light" type="button" onclick="addQuantity(this)" target_id="#product_qty_{{product.product.id}}" target_id2="#qty{{product.product.id}}" product_id="{{product.product.id}}" target_id3="#pprice{{product.product.id}}"> <i class="fa fa-plus"></i> </button>
-					  </div>
-					</div>
-				</div>
-			</div>
-		</article>
-		{% endfor %}
-	</aside> 
-	<aside class="col-md-3 border-left">
-		<div class="card-body">
-			<dl class="dlist-align">
-			  <dt>Total:</dt>
-			  <dd class="text-right text-dark b"><strong>$<span id="cardTotal">{{ cart_obj.cart_subtotal_amount|floatformat:2 }}</span></strong></dd>
-			</dl>
-			<hr>
-			<a href="{% url 'delivery_info' %}" class="btn btn-primary btn-block">Checkout</a>
-			<a href="/" class="btn btn-light btn-block">Continue Shopping</a>
-		</div>
-	</aside>
-</div>
-</div>
-{% endif %}
-</div>
-</section>
+
+    <div class="page-title-overlap bg-dark pt-4">
+      <div class="container d-lg-flex justify-content-between py-2 py-lg-3">
+        <div class="order-lg-1 pr-lg-4 text-center text-lg-left">
+          <h1 class="h3 text-light mb-0">Your cart {% if not cart_obj %} is Empty {% endif %}</h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="container pb-5 mb-2 mb-md-4">
+      <div class="row">
+        <!-- List of items-->
+        <section class="col-lg-9">
+        <div class="steps steps-light pt-2 pb-3 mb-5">
+
+          	<a class="step-item active current" href="shop-cart.html">
+              <div class="step-progress"><span class="step-count">1</span></div>
+              <div class="step-label"><i class="czi-cart"></i>Cart</div>
+          	</a>
+
+            <a class="step-item" href="checkout-details.html">
+              <div class="step-progress"><span class="step-count">2</span></div>
+              <div class="step-label"><i class="czi-user-circle"></i>Your details</div>
+          	</a>
+
+            <a class="step-item" href="checkout-shipping.html">
+              <div class="step-progress"><span class="step-count">3</span></div>
+              <div class="step-label"><i class="czi-package"></i>Shipping</div>
+          	</a>
+
+            <a class="step-item" href="checkout-payment.html">
+              <div class="step-progress"><span class="step-count">4</span></div>
+              <div class="step-label"><i class="czi-card"></i>Payment</div>
+          	</a>
+
+            <a class="step-item" href="checkout-review.html">
+              <div class="step-progress"><span class="step-count">5</span></div>
+              <div class="step-label"><i class="czi-check-circle"></i>Review</div>
+          	</a>
+        </div>
+
+          {% for product in cart_obj.cartproduct_set.all %}
+          <div class="d-sm-flex justify-content-between align-items-center my-4 pb-3 border-bottom">
+            <div class="media media-ie-fix d-block d-sm-flex align-items-center text-center text-sm-left"><a class="d-inline-block mx-auto mr-sm-4" href="shop-single-v1.html" style="width: 6rem;"><img src="{% if product.product.image_sm %}{{ product.product.image_sm.url }}{% else %}{{ product.product.image.url }}{% endif %}" alt="Product"></a>
+              <div class="media-body pt-2">
+                <h3 class="product-title font-size-base mb-2"><a href="{% url 'product_details' product.product.slug %}" target="_blank">{{ product.product.name }}</a></h3>
+                <div class="font-size-sm"><span class="text-muted mr-2">Brand:</span>{{ product.product.vendor.company_name }}</div>
+                <div class="font-size-sm">
+                	<span>
+                		<span class="text-muted mr-2">Color:</span> {{ product.color|default:"-" }}
+                	</span>
+                	<span style="margin-left: 20px;">
+                		<span class="text-muted mr-2">Size:</span> {{ product.size|default:"-" }}
+                	</span>
+                </div>
+                <div class="font-size-lg text-accent pt-2">${{ product.product.price }}</div>
+              </div>
+            </div>
+            <div class="pt-2 pt-sm-0 pl-sm-3 mx-auto mx-sm-0 text-center text-sm-left" style="max-width: 9rem;">
+
+              <div class="form-group mb-0">
+                <label class="font-weight-medium" for="quantity2">Quantity</label>
+                <input class="form-control" type="number" value="{{ product.quantity|default:1 }}" product_id="{{product.product.id}}" onchange="manageQuantity(this);" min="1">
+              </div>
+              <a href="{% url 'remove_form_cart_by_id' product.product.id %}">
+              <button class="btn btn-link px-0 text-danger" type="button"><i class="czi-close-circle mr-2"></i><span class="font-size-sm">Remove</span></button>
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </section>
+        <!-- Sidebar-->
+        <aside class="col-lg-3 pt-4 pt-lg-0">
+          <div class="cz-sidebar-static rounded-lg box-shadow-lg ml-lg-auto">
+            <div class="text-center mb-4 pb-3 border-bottom">
+              <h2 class="h6 mb-3 pb-1">Subtotal</h2>
+              <h3 class="font-weight-normal">$<span id="cardTotal">{{ cart_obj.cart_subtotal_amount|floatformat:2 }}</span></h3>
+            </div>
+            <div class="accordion" id="order-options">
+              <form class="needs-validation" method="post" novalidate="">
+              <div class="form-group">
+                <input class="form-control" type="text" placeholder="Promo code" required="">
+                <div class="invalid-feedback">Please provide promo code.</div>
+              </div>
+              <button class="btn btn-outline-primary btn-block" type="submit">Apply promo code</button>
+            </form>
+            </div>
+            <a class="btn btn-primary btn-shadow btn-block mt-4" href="{% url 'delivery_info' %}"><i class="czi-card font-size-lg mr-2"></i>Proceed to Checkout</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
 {% endblock %}

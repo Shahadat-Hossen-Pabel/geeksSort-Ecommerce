@@ -12,13 +12,17 @@ from .models import (
 	Order, 
 	VendorOrder,
 	VendorOrderProduct,
-	OrderDeliveryInfo
+	OrderDeliveryInfo,
+	OrderDeliveryMethod
 	)
 from products.models import Product
 import random
 import string
 from .forms import DeliveryAddressForm
 from vendors.models import Vendor
+
+from dashboard.models import FreeShippingSettings, GlossaryShippingSettings
+
 # Create your views here.
 
 def add_to_cart(request):
@@ -99,27 +103,16 @@ def cart(request):
 def update_cart_qty(request):
 	data = dict()
 	if request.method == "POST":
-		state = request.POST.get("state")
+		qty = request.POST.get("qty")
 		product = request.POST.get("product")
-		if state == "add":
-			try:
-				get_cart_session_id = request.session['cart_id']
-				cart_obj = Cart.objects.get(id=int(get_cart_session_id))
-				cart_product = cart_obj.cartproduct_set.get(product__id=int(product))
-				cart_product.quantity = cart_product.quantity + 1
-				cart_product.save()
-			except Exception as e:
-				pass
-		if state == "sub":
-			try:
-				get_cart_session_id = request.session['cart_id']
-				cart_obj = Cart.objects.get(id=int(get_cart_session_id))
-				cart_product = cart_obj.cartproduct_set.get(product__id=product)
-				if cart_product.quantity > 1:
-					cart_product.quantity = cart_product.quantity - 1
-					cart_product.save()
-			except Exception as e:
-				pass
+		try:
+			get_cart_session_id = request.session['cart_id']
+			cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+			cart_product = cart_obj.cartproduct_set.get(product__id=int(product))
+			cart_product.quantity = int(qty)
+			cart_product.save()
+		except Exception as e:
+			pass
 
 		try:
 			data['cart_product_total'] = cart_product.get_price()
@@ -178,7 +171,7 @@ Zip: {}
 '''.strip()
 
 @login_required
-def create_order_to_payment(request):
+def create_shipping_details(request):
 	try:
 		get_cart_session_id = request.session['cart_id']
 		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
@@ -200,11 +193,54 @@ def create_order_to_payment(request):
 		else:
 			print(form.errors)
 
+	return redirect("/order/shipping-method/")
+
+@login_required
+def shipping_method(request):
+	template_name = "orders/shipping_method.html"
+	free_shipping = False
+	try:
+		get_cart_session_id = request.session['cart_id']
+		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+	except Exception as e:
+		return redirect("/")
+
+	free_shipping_settings = FreeShippingSettings.objects.last()
+
+	if cart_obj.cart_subtotal_amount() >= free_shipping_settings.amount:
+		free_shipping = True
+
+
+	context= {
+		"cart_obj":cart_obj,
+		"free_shipping":free_shipping,
+		"free_shipping_settings":free_shipping_settings,
+	}
+	return render(request, template_name,context)
+
+@login_required
+def add_shipping_method_and_create_order(request):
+	try:
+		get_cart_session_id = request.session['cart_id']
+		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+	except Exception as e:
+		return redirect("/")
+
+	if request.method == "POST":
+		delivery_info = DeliveryAddress.objects.get(user=request.user)
+		
 		order = Order.objects.create(
 			id_no = get_random_string(),
 			user = request.user,
 			is_paid = False,
 			)
+
+		OrderDeliveryMethod.objects.create(
+			order = order,
+			shipping_method = "Express shipping (Free Shipping)",
+			delivery_time = "8 - 10 days",
+			handling_fee = 0
+		)
 
 		OrderDeliveryInfo.objects.create(
 			order = order,
@@ -241,9 +277,10 @@ def create_order_to_payment(request):
 
 		cart_obj.status = "ordered"
 		cart_obj.save()
-		del request.session['cart_id']
+		# del request.session['cart_id']
 
-	return redirect("/order/{}/payment-and-order-confirmation/".format(order.id))
+		return redirect("/order/{}/payment-and-order-confirmation/".format(order.id))
+
 
 @login_required
 def order_summery_and_payment(request, id):

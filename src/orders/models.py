@@ -42,8 +42,7 @@ class Cart(models.Model):
 		return 50.0
 
 	def get_cart_total(self):
-		return self.cart_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
-
+		return self.cart_subtotal_amount() + self.get_tax_total()
 
 
 class CartProduct(models.Model):
@@ -100,7 +99,7 @@ class Order(models.Model):
 		return 50.0
 
 	def get_order_total(self):
-		return self.order_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
+		return self.order_subtotal_amount() + self.get_tax_total()
 		
 
 class VendorOrder(models.Model):
@@ -112,21 +111,30 @@ class VendorOrder(models.Model):
 		return str(self.id)
 
 	def order_subtotal_amount(self):
-		return self.vendororderproduct_set.aggregate(
+		try:
+			return self.vendororderproduct_set.aggregate(
 			total=models.Sum(models.F('product_price') * models.F('quantity'), output_field=models.FloatField()))['total']
+		except Exception as e:
+			return 0
 
 	def order_total_qty(self):
 		return self.vendororderproduct_set.aggregate(
 			qty=models.Sum(models.F('quantity'), output_field=models.IntegerField()))['qty']
 
 	def get_tax_total(self):
-		return self.order_subtotal_amount() * 8.87 / 100
+		try:
+			return self.order_subtotal_amount() * 8.87 / 100
+		except Exception as e:
+			return 0
 
 	def get_delivery_total(self):
 		return 50.0
 
 	def get_order_total(self):
-		return self.order_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
+		try:
+			return self.order_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
+		except Exception as e:
+			return 0
 
 
 class VendorOrderProduct(models.Model):
@@ -144,6 +152,14 @@ class VendorOrderProduct(models.Model):
 	def get_price(self):
 		return self.quantity * self.product_price
 
+class OrderDeliveryMethod(models.Model):
+	order = models.OneToOneField(Order, on_delete=models.CASCADE)
+	shipping_method = models.CharField(max_length=200)
+	delivery_time = models.CharField(max_length=200)
+	handling_fee = models.DecimalField(max_digits=19, decimal_places=2)
+
+	def __str__(self):
+		return str(self.order.id_no)
 
 class OrderDeliveryInfo(models.Model):
 	order = models.OneToOneField(Order, on_delete=models.CASCADE)

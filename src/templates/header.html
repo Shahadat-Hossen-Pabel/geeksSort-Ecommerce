@@ -1,176 +1,163 @@
 {% load static %}
-<header class="section-header">
-	<nav class="navbar navbar-dark navbar-expand p-0 bg-primary" style="background-color: #65cda6 !important;">
-		<div class="container">
-		    <ul class="navbar-nav d-none d-md-flex mr-auto"></ul>
-		    <ul class="navbar-nav">
-				<li class="nav-item"><a class="nav-link" href="#">Help</a></li>
-				<li class="nav-item"><a class="nav-link" href="{% url 'vendor_login' %}">Vendor</a></li>
-			</ul>
-		</div>
-	</nav>
 
-	<section class="header-main border-bottom" style="border-bottom: 1px solid #e4e4e447 !important;">
-		<div class="container">
-			<div class="row align-items-center">
-				<div class="col-lg-2 col-6">
-					<a href="/" class="brand-wrap">
-						<!-- <span style="font-size: 32px;">HiShop</span> -->
-						<img class="logo" src="{% static 'img/logo.png' %}">
-					</a>
-				</div>
-				<div class="col-lg-2 col-6">
-				    <div class="" id="">
-				      <ul class="navbar-nav">
+    <header class="box-shadow-sm">
+      <!-- Topbar-->
+      <div class="topbar topbar-dark bg-dark">
+        <div class="container">
+          <div></div>
+          <div class="topbar-text dropdown d-md-none ml-auto"><a class="topbar-link dropdown-toggle" href="#" data-toggle="dropdown">Wishlist / Track / Vendor</a>
+            <ul class="dropdown-menu dropdown-menu-right">
+              <li><a class="dropdown-item" href="account-wishlist.html"><i class="czi-heart text-muted mr-2"></i>Wishlist</a></li>
+              <li><a class="dropdown-item" href="comparison.html"><i class="czi-location mt-n1"></i> Order tracking</a></li>
+              <li><a class="dropdown-item" href="order-tracking.html"><i class="czi-location text-muted mr-2"></i>Vendor</a></li>
+            </ul>
+          </div>
+          <div class="d-none d-md-block ml-3 text-nowrap">
+          	<a class="topbar-link d-none d-md-inline-block" href="account-wishlist.html"><i class="czi-heart mt-n1"></i>Wishlist (3)</a>
+          	<a class="topbar-link ml-3 pl-3 border-left border-light d-none d-md-inline-block" href="comparison.html"><i class="czi-location mt-n1"></i>Order tracking</a>
+          	<a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="order-tracking.html"><i class="czi-location mt-n1"></i>Vendor</a></div>
+        </div>
+      </div>
+      <!-- Remove "navbar-sticky" class to make navigation bar scrollable with the page.-->
+      <div class="navbar-sticky bg-light">
+        <div class="navbar navbar-expand-lg navbar-light">
+          <div class="container">
+          	<a class="navbar-brand d-none d-sm-block mr-3 flex-shrink-0" href="/" style="min-width: 7rem;">
+          		<img width="142" src="{% static 'img/logo.png' %}" alt="HISHOP"/>
+          	</a>
+          	<a class="navbar-brand d-sm-none mr-2" href="index.html" style="min-width: 4.625rem;"><img width="74" src="{% static 'img/logo.png' %}" alt="HISHOP"/></a>
+            <!-- Search-->
+            <div class="input-group-overlay d-none d-lg-block mx-4">
+              <div class="input-group-prepend-overlay"><span class="input-group-text"><i class="czi-search"></i></span></div>
+              <form action="{% url 'product_global_filter' %}" method="GET">
+                <input class="form-control prepended-form-control appended-form-control" name="q" value='{{ search_q|default:"" }}' type="text" placeholder="Search for products, vendors and other">
+                <div class="input-group-append-overlay">
+                  <button type="submit" class="btn btn-primary" style="border-radius: 0px 5px 5px 0px;">Search</button>
+                </div>
+              </form>
+            </div>
+            <!-- Toolbar-->
+            <div class="navbar-toolbar d-flex flex-shrink-0 align-items-center">
+              <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse"><span class="navbar-toggler-icon"></span></button><a class="navbar-tool navbar-stuck-toggler" href="#"><span class="navbar-tool-tooltip">Expand menu</span>
+                <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-menu"></i></div></a><a class="navbar-tool ml-1 ml-lg-0 mr-n1 mr-lg-2" href="#signin-modal" data-toggle="modal">
+                <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-user"></i></div>
+                <div class="navbar-tool-text ml-n3"><small>Hello, Sign in</small>My Account</div></a>
+              
+              <div class="navbar-tool dropdown ml-3">
+                <a class="navbar-tool-icon-box bg-secondary dropdown-toggle" href="{% url 'cart' %}">
+                  <span class="navbar-tool-label">{{ cart_item }}</span>
+                  <i class="navbar-tool-icon czi-cart"></i>
+                </a>
+                <a class="navbar-tool-text" href="{% url 'cart' %}"><small>My Cart</small>$
+                {% if global_cart_obj %}{{ global_cart_obj.cart_subtotal_amount|floatformat:2 }}{% else %}0.00{% endif %}
+                </a>
 
-
-					<li class="nav-item dropdown">
-						<a class="btn btn-secondary dropdown-toggle" role="button" href="#" data-toggle="dropdown"><i class="fa fa-bars"></i> Shop By Category  </a>
-					    <ul class="dropdown-menu" style="min-width: 20rem;min-height: 15rem;border-radius: 0px 0px 5px 5px;">
-					    	{% for category in categories %}
-							  <li>
-							  	<a class="dropdown-item" href="{% url 'category_details' category.slug %}">
-							  		{{ category.name }} <span style="float: right;">&raquo </span>
-							  	</a>
-							  	 <ul class="submenu dropdown-menu" style="min-width: 50rem;">
-
-						            <div class="row" style="padding: 10px">
-							            	{% for subcategory in category.subcategory_set.all %}
-							                <div class="col-md-4">
-							                    <div class="col-megamenu">
-							                    	<h6 class="title">
-							                    	<a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a>
-							                    	</h6>
-							                        <ul class="list-unstyled">
-							                        	{% for productcategory in subcategory.productcategory_set.all %}
-							                            <li><a href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
-							                            {% endfor %}
-							                        </ul>
-							                    </div>
-							                </div>
-							                {% endfor %}
-						            </div>
-
-								 </ul>
-							  </li>
-					    	{% endfor %}
-					    </ul>
-					</li>
-				</ul>
-				</div>
-				</div>
-				<div class="col-lg-4 col-12 col-sm-12">
-					<form action="{% url 'search_product' %}" class="search" method="GET">
-						<div class="input-group w-100">
-						    <input type="text" required="" name="q" value='{{ search_q|default:"" }}' class="form-control" placeholder="Search">
-						    <div class="input-group-append">
-						      <button class="btn btn-primary" type="submit">
-						        <i class="fa fa-search"></i>
-						      </button>
-						    </div>
-					    </div>
-					</form> <!-- search-wrap .end// -->
-				</div> <!-- col.// -->
-				<div class="col-lg-4 col-sm-6 col-12">
-					<div class="widgets-wrap float-md-right">
-						<div>
-				          <a href="{% url 'product_wish_list' %}" class="btn btn-outline-primary">
-				          	<i class="fa fa-heart"></i> Wishlist</a>
-				          <!-- <a href="#" class="btn btn-outline-primary">My Account</a> -->
-				          {% if request.user.is_authenticated %}
-				          <a href="{% url 'myaccount' %}" class="btn btn-outline-primary">
-				          	<i class="fa fa-user"></i> My Account</a>
-				          {% else %}
-				          <a href="{% url 'login' %}" class="btn btn-outline-primary">
-				          	<i class="fa fa-user"></i> Register/Login</a>
-				          {% endif %}
-				          {% if request.user.is_authenticated and request.user.vendor %}
-				          <a href="{% url 'dashboard_home' %}" class="btn btn-outline-primary">
-				          	<i class="fa fa-user"></i> Dashboard</a>
-				          {% endif %}
-
-				          <a href="{% url 'cart' %}" class="btn btn-outline-primary"><i class="fa fa-shopping-cart"></i> <span class="ml-2 badge badge-warning" id="cart_item_count">{{ cart_item }}</span>
-				          </a>  
-				        </div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-
-
-<nav class="navbar navbar-main navbar-expand-lg navbar-light border-bottom" id="navbar_top" style="background-color: #fff;border-bottom: 1px solid #f2f2f2 !important;">
-  <!-- <div class="container"> -->
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main_nav" aria-controls="main_nav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <div class="collapse navbar-collapse" id="main_nav" style="margin-left: 15px !important;">
-      <ul class="navbar-nav">
-
-		<li class="nav-item dropdown">
-			<a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"><strong> <i class="fa fa-bars"></i> &nbsp  All category</strong></a>
-		    <ul class="dropdown-menu" style="min-width: 20rem;min-height: 15rem;border-radius: 0px 0px 5px 5px;">
-		    	{% for category in categories %}
-				  <li>
-				  	<a class="dropdown-item" href="{% url 'category_details' category.slug %}">
-				  		{{ category.name }} <span style="float: right;">&raquo </span>
-				  	</a>
-				  	 <ul class="submenu dropdown-menu" style="min-width: 50rem;">
-
-			            <div class="row" style="padding: 10px">
-				            	{% for subcategory in category.subcategory_set.all %}
-				                <div class="col-md-4">
-				                    <div class="col-megamenu">
-				                    	<h6 class="title">
-				                    		<a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a>
-				                    	</h6>
-				                        <ul class="list-unstyled">
-				                        	{% for productcategory in subcategory.productcategory_set.all %}
-				                            <li><a href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
-				                            {% endfor %}
-				                        </ul>
-				                    </div>
-				                </div>
-				                {% endfor %}
-			            </div>
-
-					 </ul>
-				  </li>
-		    	{% endfor %}
-		    </ul>
-		</li>
-		{% for category in categories %}
-		<li class="nav-item dropdown has-megamenu">
-			<a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">{{ category.name }}</a>
-		    <div class="dropdown-menu megamenu" role="menu" style="border-top: none;border-radius: 0px;border-left: none;border-right: none;">
-	            <div class="row">
-	            	{% for subcategory in category.subcategory_set.all %}
-	                <div class="col-md-2">
-	                    <div class="col-megamenu">
-	                    	<h6 class="title">
-	                    		<a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a>
-	                    	</h6>
-	                        <ul class="list-unstyled">
-	                        	{% for productcategory in subcategory.productcategory_set.all %}
-	                            <li><a href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
-	                            {% endfor %}
-	                        </ul>
-	                    </div>
-	                </div>
-	                {% endfor %}
-	            </div>
-	        </div>
-		</li>
-		{% endfor %}
-        <div class="widget-header" id="fixdNavbarCart" style="position: absolute;right: 2%; display: none;top: 15%;">
-			<a href="{% url 'cart' %}" class="btn btn-outline-default" style="background-color: #352c2ded;">
-				<i class="fa fa-shopping-cart"></i> 
-				<span class="ml-2 badge badge-warning" id="cart_item_count">{{ cart_item }}</span>
-			</a>
-		</div>
-      </ul>
-    </div>
-  <!-- </div> -->
-</nav>
-</header>
+                <div class="dropdown-menu dropdown-menu-right" style="width: 20rem;">
+                  <div class="widget widget-cart px-3 pt-2 pb-3">
+                    <div style="height: 15rem;" data-simplebar data-simplebar-auto-hide="false">
+                    {% for product in global_cart_obj.cartproduct_set.all %}
+                      <div class="widget-cart-item py-2 border-bottom">
+                        <a href="{% url 'remove_form_cart_by_id' product.product.id %}">
+                        <button class="close text-danger" type="button" aria-label="Remove">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                        </a>
+                        <div class="media align-items-center">
+                          <a class="d-block mr-2" href="shop-single-v2.html">
+                            <img width="64" src="{% if product.product.image_sm %}{{ product.product.image_sm.url }}{% else %}{{ product.product.image.url }}{% endif %}" alt="Product"/></a>
+                          <div class="media-body">
+                            <h6 class="widget-product-title">
+                              <a href="shop-single-v2.html">{{ product.product.name }}</a></h6>
+                            <div class="widget-product-meta">
+                              <span class="text-accent mr-2">${{ product.product.price }}</span>
+                              <span class="text-muted">x {{ product.quantity }}</span></div>
+                          </div>
+                        </div>
+                      </div>
+                      {% endfor %}
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center py-3">
+                      <div class="font-size-sm mr-2 py-2" >
+                        <span class="text-muted">Subtotal:</span>
+                        <span class="text-accent font-size-base ml-1">$
+                {% if global_cart_obj %}{{ global_cart_obj.cart_subtotal_amount|floatformat:2 }}{% else %}0.00{% endif %}</span>
+                      </div>
+                    </div>
+                    <a class="btn btn-primary btn-sm btn-block" href="{% url 'cart' %}">
+                      <i class="czi-card mr-2 font-size-base align-middle"></i>Checkout</a>
+                    <a class="btn btn-primary btn-sm btn-block" href="{% url 'cart' %}">
+                      <i class="czi-card mr-2 font-size-base align-middle"></i>View Cart</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="navbar navbar-expand-lg navbar-light navbar-stuck-menu mt-n2 pt-0 pb-2">
+          <div class="container">
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+              <!-- Search-->
+              <div class="input-group-overlay d-lg-none my-3">
+                <div class="input-group-prepend-overlay"><span class="input-group-text"><i class="czi-search"></i></span></div>
+                <input class="form-control prepended-form-control" type="text" placeholder="Search for products">
+              </div>
+              <!-- Departments menu-->
+              <ul class="navbar-nav mega-nav pr-lg-2 mr-lg-2">
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle pl-0" href="#" data-toggle="dropdown"><i class="czi-menu align-middle mt-n1 mr-2"></i>All Category</a>
+                  <ul class="dropdown-menu">
+                  	{% for category in categories %}
+                    <li class="dropdown mega-dropdown">
+                      <a class="dropdown-item dropdown-toggle" href="{% url 'category_details' category.slug %}" >
+                        <i class="czi-laptop opacity-60 font-size-lg mt-n1 mr-2"></i>{{ category.name }}</a>
+                      <div class="dropdown-menu p-0">
+                        <div class="d-flex flex-wrap flex-md-nowrap px-2">
+                          {% for subcategory in category.subcategory_set.all %}
+                          <div class="mega-dropdown-column py-4 px-3">
+                            <div class="widget widget-links">
+                              <h6 class="font-size-base mb-3">
+                                <a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a>
+                              </h6>
+                              <ul class="widget-list">
+                                {% for productcategory in subcategory.productcategory_set.all %}
+                                <li class="widget-list-item pb-1"><a class="widget-list-link" href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
+                                {% endfor %}
+                              </ul>
+                            </div>
+                          </div>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    </li>
+                    {% endfor %}
+                  </ul>
+                </li>
+              </ul>
+              <!-- Primary menu-->
+              <ul class="navbar-nav">
+                {% for category in categories %}
+                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="{% url 'category_details' category.slug %}">{{ category.name }}</a>
+                  <div class="dropdown-menu p-0">
+                    <div class="d-flex flex-wrap flex-md-nowrap px-2">
+                      {% for subcategory in category.subcategory_set.all %}
+                      <div class="mega-dropdown-column py-4 px-3">
+                        <div class="widget widget-links">
+                          <h6 class="font-size-base mb-3"><a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a></h6>
+                          <ul class="widget-list">
+                            {% for productcategory in subcategory.productcategory_set.all %}
+                            <li class="widget-list-item pb-1"><a class="widget-list-link" href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>

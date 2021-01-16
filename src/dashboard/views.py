@@ -1,22 +1,48 @@
 from django.shortcuts import render, redirect
 from products.models import Product, Category, SubCategory, ProductCategory
 from products.forms import ProductForm, get_product_image_formset
-
+from django.utils import timezone
 from vendors.models import Vendor
 from orders.models import Order, VendorOrder
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
-
+from django.db.models import Sum
 
 # Create your views here.
 
 @login_required(login_url='/account/vendor/login/')
 def dashboard_home(request):
 	template_name = "dashboard/dashboard_home.html"
-	context = {}
+	orders = VendorOrder.objects.filter(vendor__user=request.user)
+	orders_total = VendorOrder.objects.filter(is_complete=True)
+	orders_today = orders_total.filter(main_order__created_at=timezone.now())
+	orders_sell = sum([item.order_subtotal_amount() for item in orders_total])
+	orders_today_sell = sum([item.order_subtotal_amount() for item in orders_today])
+
+	pending_orders = orders.filter(is_complete=False, main_order__is_paid=True)
+	print(pending_orders)
+	context = {
+		"orders_total":orders_total.count(),
+		"orders_sell":orders_sell,
+		"orders_today":orders_today.count(),
+		"orders_today_sell":orders_today_sell,
+		"pending_orders":pending_orders,
+	}
 	return render(request, template_name, context)
+
+@login_required(login_url='/account/vendor/login/')
+def dashboard_settings(request):
+	template_name = "dashboard/owner/dashboard_settings.html"
+
+	context = {
+
+	}
+	return render(request, template_name, context)
+
+
+
 
 # FOR VENDOR/SELLER
 @login_required(login_url='/account/vendor/login/')

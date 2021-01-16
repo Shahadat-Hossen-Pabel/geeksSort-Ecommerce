@@ -12,7 +12,8 @@ class ProductForm(forms.ModelForm):
 class ProductImageForm(forms.ModelForm):
     class Meta:
         model = ProductImage
-        exclude = ['product']
+        exclude = ['product', 'image_sm']
+
 
 
 def get_product_image_formset(ext): 
