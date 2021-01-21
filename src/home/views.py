@@ -3,7 +3,7 @@ from dashboard.models import ProductSlider
 
 def home(request):
 	template_name = "home.html"
-	sliders = ProductSlider.objects.filter(hide_slider=False)
+	sliders = ProductSlider.objects.filter(show_slider=True)
 	context = {
 		"sliders":sliders,
 	}

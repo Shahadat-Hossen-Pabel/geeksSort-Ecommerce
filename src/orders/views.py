@@ -21,7 +21,7 @@ import string
 from .forms import DeliveryAddressForm
 from vendors.models import Vendor
 
-from dashboard.models import FreeShippingSettings, GlossaryShippingSettings
+from dashboard.models import FreeShippingSettings, GlossaryShippingArea
 
 # Create your views here.
 

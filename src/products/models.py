@@ -13,6 +13,7 @@ class Category(models.Model):
 	name = models.CharField(max_length=200)
 	slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
 	show_product_by_subcategory = models.BooleanField(default=False)
+	express_shipping = models.BooleanField(default=False)
 
 	def __str__(self):
 		return self.name
@@ -39,7 +40,6 @@ class SubCategory(models.Model):
 		return Product.objects.filter(category__sub_category=self).order_by("?")[:18]
 
 
-
 class ProductCategory(models.Model):
 	sub_category = models.ForeignKey(SubCategory, on_delete=models.CASCADE)
 	name = models.CharField(max_length=200)
@@ -48,11 +48,16 @@ class ProductCategory(models.Model):
 	def __str__(self):
 		return "{} - {} - {}".format(self.sub_category.category.name,self.sub_category.name ,self.name)
 
+	def product_count(self):
+		return Product.objects.filter(category=self).count()
+
 
 class ProductSize(models.Model):
 	size = models.CharField(max_length=200)
+	
 	def __str__(self):
 		return self.size
+
 
 class ProductColor(models.Model):
 	color = models.CharField(max_length=200)
@@ -66,6 +71,7 @@ class Product(models.Model):
 	name = models.CharField(max_length=250)
 	slug = models.SlugField(max_length=250, unique=True, null=True, blank=True)
 	price = models.DecimalField(max_digits=19, decimal_places=2, default=0.00)
+	discount_percentage = models.PositiveIntegerField(default=0)
 	image = models.ImageField(upload_to="product_image")
 	image_sm = models.ImageField(upload_to='product_image', null=True, blank=True)
 	category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE)
@@ -74,17 +80,32 @@ class Product(models.Model):
 	size = models.ManyToManyField(ProductSize, blank=True)
 	color = models.ManyToManyField(ProductColor, blank=True)
 	stock = models.PositiveIntegerField(default=100)
-	out_of_stock = models.BooleanField(default=False)
 	deactivate = models.BooleanField(default=False)
+
+	width  = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True) #cm
+	height  = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True) #cm
+	depth = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True) #cm
+	weight = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True) #ib
+
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
+
+	approved = models.BooleanField(default=False)
 
 	def __init__(self, *args, **kwargs):
 		super(Product, self).__init__(*args, **kwargs)
 		self.old_image = self.image
 
+	def get_price(self):
+		pass
+
 	def __str__(self):
 		return self.name
+
+	def get_sell_price(self):
+		price = self.price
+		discount_price = self.discount_percentage * self.price / 100
+		return price - discount_price
 
 	def is_size(self):
 		return True if self.size.count() > 0 else False
@@ -156,9 +177,12 @@ class Product(models.Model):
 		super().save(*args, **kwargs)
 
 
+class ProductCommissionPercentage(models.Model):
+	product = models.OneToOneField(Product, on_delete=models.CASCADE)
+	commission = models.DecimalField(max_digits=19, decimal_places=2, default=2.00)
 
-
-
+	def __str__(self):
+		return self.product.name
 
 
 class ProductImage(models.Model):

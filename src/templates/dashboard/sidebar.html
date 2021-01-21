@@ -1,16 +1,25 @@
             <div id="layoutSidenav_nav">
                 <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                     <div class="sb-sidenav-menu">
-                        <div class="nav">
-                            <!-- <div class="sb-sidenav-menu-heading"></div> -->
-                            <a class="nav-link" href="/dashboard/">
+                        <div class="nav" style="margin-bottom: 50px;">
+                           
+                            {% if vendor_menu and not admin_menu %}
+                            <a class="nav-link" href="/dashboard/vendor/" style="margin-top: 1rem;">
                                 <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
                                 Dashboard
                             </a>
                             <div class="sb-sidenav-menu-heading">Products</div>
                             <a class="nav-link" href="{% url 'my_products' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
-                                Product List
+                                Active Products
+                            </a>
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Unapproved Products
+                            </a>
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Inactive Products
                             </a>
                             <a class="nav-link" href="{% url 'create_my_product' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
@@ -18,56 +27,157 @@
                             </a>
 
                             <div class="sb-sidenav-menu-heading">Orders</div>
+                            <a class="nav-link" href="{% url 'my_orders' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                All Orders
+                            </a>
+                            <a class="nav-link" href="{% url 'my_pending_orders' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Pending Order
+                            </a>
+                            <a class="nav-link" href="{% url 'my_cancel_orders' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Cancel Order
+                            </a>
+                            <div class="sb-sidenav-menu-heading">Payemnts</div>
                             <a class="nav-link" href="#">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
-                                Order List
+                                Deu Payment
                             </a>
-
-<!--                             <div class="sb-sidenav-menu-heading">Earning</div>
-                            <a class="nav-link" href="/dashboard/">
+                            <a class="nav-link" href="#">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
-                                Order List
-                            </a> -->
-                            <div class="sb-sidenav-menu-heading">SUPER USER</div>
-
+                                Payment History
+                            </a>
+                            <div class="sb-sidenav-menu-heading">Settings</div>
                             <a class="nav-link" href="#">
-                                <div class="sb-nav-link-icon">
-                                    <i class="fas fa-box"></i></div>
-                                Vendor List
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Profile
                             </a>
-
                             <a class="nav-link" href="#">
-                                <div class="sb-nav-link-icon">
-                                    <i class="fas fa-box"></i></div>
-                                Payments 
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Change Password
+                            </a>
+                            {% endif %}
+
+
+                            {% if not vendor_menu and admin_menu %}
+                            <a class="nav-link" href="/dashboard/admin/" style="margin-top: 1rem;">
+                                <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                                Dashboard
+                            </a>
+                            <div class="sb-sidenav-menu-heading">Products</div>
+
+
+
+
+
+                            <a class="nav-link" href="{% url 'product_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                All Products
+                            </a>
+                            <a class="nav-link" href="{% url 'product_request' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
+                                Product Requests
+                            </a>
+                            <a class="nav-link" href="{% url 'declined_product_request' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
+                                Declined Product Requests
+                            </a>
+                            <a class="nav-link" href="{% url 'hidden_product_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
+                                All Hidden Products
                             </a>
 
-                            <a class="nav-link" href="{% url 'dashboard_settings' %}">
-                                <div class="sb-nav-link-icon">
-                                    <i class="fas fa-box"></i></div>
-                                Settings 
+
+                            <div class="sb-sidenav-menu-heading">Categorys</div>
+                            <a class="nav-link" href="{% url 'product_categorys' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Categorys
+                            </a>
+
+                            <div class="sb-sidenav-menu-heading">Size & Color</div>
+                            <a class="nav-link" href="{% url 'product_colors_and_sizes' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Size & Color
                             </a>
 
 
-<!--                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
-                                Settings
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="#">Shipping Method</a>
-                                    <a class="nav-link" href="#">Vendor Payment</a>
-                                </nav>
-                            </div> -->
 
+                            <div class="sb-sidenav-menu-heading">Vendors</div>
+                            <a class="nav-link" href="{% url 'vendor_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                All Vendors
+                            </a>
+                            <a class="nav-link" href="{% url 'deactivate_vendor_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Deactivate Vendors
+                            </a>
+                            <div class="sb-sidenav-menu-heading">Orders</div>
+                            <a class="nav-link" href="{% url 'orders_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                All Orders
+                            </a>
+                            <a class="nav-link" href="{% url 'pending_orders_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Pending Order
+                            </a>
+                            <a class="nav-link" href="{% url 'cancel_orders_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Cancel Order
+                            </a>
+
+                            <div class="sb-sidenav-menu-heading">Coupon code</div>
+                            <a class="nav-link" href="{% url 'coupons' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Coupons
+                            </a>
+
+
+                            <div class="sb-sidenav-menu-heading">Payemnts</div>
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Deu Payment
+                            </a>
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Payment History
+                            </a>
+
+                            <div class="sb-sidenav-menu-heading">Site Settings</div>
+                            <a class="nav-link" href="{% url 'dashboard_properties' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Properties
+                            </a>
+                            <a class="nav-link" href="{% url 'dashboard_slider' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Sliders
+                            </a>
+                            <a class="nav-link" href="{% url 'dashboard_shipping_method' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Shipping Method
+                            </a>
+
+                            <div class="sb-sidenav-menu-heading">Account Settings</div>
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Change Password
+                            </a>
+
+
+                            {% endif %}
 
 
                         </div>
                     </div>
-                    <div class="sb-sidenav-footer">
-                        <div class="small">Logged in as:</div>
-                        {{ request.user }}
+                    <div class="sb-sidenav-footer" style="background-color: #337880;color: #fff;font-weight: bold;text-align: center;margin: 0px;">
+                        <p style="margin: 0px;">
+                            {% if vendor_menu and not admin_menu %}
+                                VENDOR DASHBOARD
+                            {% endif %}
+                            {% if not vendor_menu and admin_menu %}
+                                ADMIN DASHBOARD
+                            {% endif %}
+                        </p>
                     </div>
                 </nav>
             </div>

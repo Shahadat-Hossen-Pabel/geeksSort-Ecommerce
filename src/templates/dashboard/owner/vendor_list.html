@@ -1,69 +1,80 @@
 {% extends "dashboard/base.html" %}
 {% load static %}
 
+{% block bodyjs %}
+<script>
+	$(document).ready(function() {
+        var table_url = "{% url 'vendor_list_dt' %}?active=True"
+        var table =  $('#shopDataTable').DataTable({
+            dom: 'Bfrtip',
+            order: [[ 0, "desc" ]],
+            paging: true,
+            pageLength: 20,
+            scrollX: true,
+            responsive: false,
+            fixedHeader: true,
+            orderCellsTop: true,
+            searching: true,
+            processing: true,
+            serverSide: true,
+            ajax: {
+                "url": table_url,
+                "type": "POST",
+                "headers": {'X-CSRFToken': '{{ csrf_token }}'}
+            }
+        });
+
+        $("#shopDataTable_filter").html("")
+        $("#shopDataTable_filter").append('<div class="col-sm-4" style="float: right;padding:0px;"><div class="input-group"><div class="input-group-prepend"><span class="input-group-text bg-info" style="color:#fff;"><i class="fa fa-search" aria-hidden="true"></i></span></div><input id="dataTableSearch" type="text" class="form-control" style="margin: 0px;"></div></div>')
+
+
+        $('#dataTableSearch').on( 'keyup', function () {
+            table.search(this.value).draw();
+        });
+
+
+
+	});
+</script>
+{% endblock %}
+
+
 {% block content %}
-	<main class="col-md-9">
-		<article class="card">
-		<header class="card-header">
-			<strong class="d-inline-block mr-3">Vendors List</strong>
-		</header>
-		<div class="table-responsive">
-		<table class="table table-hover">
-			<tbody>
-				{% for vendor in vendors %}
-					<tr>
-						<td> 
-							<p class="title mb-0">{{ vendor.get_name }} </p>
-							<var class="price text-muted">Company: {{ vendor.company_name }}</var>
-						</td>
-						<td> Phone <br> {{ vendor.phone }} </td>
-						<td width="250"> 
-							<a href="#" class="btn btn-light"> Details </a> 
-							<a href="#" class="btn btn-light"> Vew Shop </a> 
-						</td>
-					</tr>
-				{% endfor %}
-			</tbody>
-		</table>
-		</div>
-		</article>
-
-<nav aria-label="Page navigation example">
-<ul class="pagination justify-content-end">
-
-{% if vendors.has_previous %}
-    <li class="page-item"><a class="page-link" href="?page={{ vendors.previous_page_number }}"><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></li>
-{% else %}
-    <li class="page-item disabled"><span><a class="page-link" href=""><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></span></li>
-{% endif %}
-
-{% if vendors.number|add:'-4' > 1 %}
-    <li class="page-item"><a class="page-link" href="?page={{ vendors.number|add:'-5' }}">&hellip;</a></li>
-{% endif %}
-
-{% for i in vendors.paginator.page_range %}
-    {% if vendors.number == i %}
-        <li class="page-item active"><span><a class="page-link" href="javascript:;">{{ i }}</a> <span class="sr-only">(current)</span></span></li>
-    {% elif i > vendors.number|add:'-5' and i < vendors.number|add:'5' %}
-        <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
-    {% endif %}
-{% endfor %}
-
-{% if vendors.paginator.num_pages > vendors.number|add:'4' %}
-    <li class="page-item"><a class="page-link" href="?page={{ vendors.number|add:'5' }}">&hellip;</a></li>
-{% endif %}
-
-{% if vendors.has_next %}
-    <li class="page-item"><a class="page-link" href="?page={{ vendors.next_page_number }}">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
-{% else %}
-    <li class="page-item disabled"><span><a class="page-link" href="">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></span></li>
-{% endif %}
-
-</ul>
-</nav>
-
-
-	</main>
+<div class="container-fluid">
+    <ol class="breadcrumb mb-4 mt-2">
+        <li class="breadcrumb-item active">Dashboard / Vendors</li>
+    </ol>
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-box mr-1"></i>
+        Vendor List
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="shopDataTable" class="table table-bordered dt-responsive nowrap" style="width:100%; color: #7f7f7f !important;font-size: 14px;">
+                <thead>
+                    <tr class="dtable_header">
+				      <th scope="col">ID</th>
+				      <th scope="col">FIRST NAME</th>
+				      <th scope="col">LAST NAME</th>
+				      <th scope="col">COMPANY NAME</th>
+				      <th scope="col">EMAIL</th>
+				      <th scope="col">PHONE</th>
+				      <th scope="col">COUNTRY</th>
+				      <th scope="col">STATE</th>
+				      <th scope="col">CITY</th>
+				      <th scope="col">ZIP</th>
+				      <th scope="col">ADDRESS</th>
+				      <th scope="col">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
 
 
 <br><br>

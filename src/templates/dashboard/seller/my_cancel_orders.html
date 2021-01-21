@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <ol class="breadcrumb mb-4 mt-2">
+        <li class="breadcrumb-item active">Dashboard / Pending Orders</li>
+    </ol>
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-box mr-1"></i>
+        Pending Order List
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+			  <thead>
+			    <tr class="dtable_header">
+			      <th scope="col">ORDER ID</th>
+			      <th scope="col">ORDER BY</th>
+			      <th scope="col">ORDER TOTAL</th>
+			      <th scope="col">ORDER AT</th>
+			      <th scope="col">ORDER STATUS</th>
+			      <th scope="col">ACTION</th>
+			    </tr>
+			  </thead>
+				<tbody>
+					{% for order in orders %}
+						<tr>
+							<td>{{ order.main_order.id_no }}</td>
+							<td>{{ order.main_order.user }}</td>
+							<td>${{ order.get_order_total|floatformat:2 }}</td>
+							<td>{{ order.main_order.created_at }}</td>
+							<td>-</td>
+							<td width="250"> 
+								<a href="{% url 'my_orders_details' order.id %}" class="btn btn-light btn-sm"> Details </a> 
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+
+
+<br><br>
+{% endblock %}
