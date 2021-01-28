@@ -17,9 +17,10 @@
                       <img class="d-block mx-auto" style="width: 20rem;" src="{{ slide.image.url }}" alt="{{ slide.title }}"></div>
                     <div class="col-lg-5 col-md-6 offset-lg-1 order-md-1 pt-4 pb-md-4 text-center text-md-left">
                       <h1 class="display-4 from-bottom delay-1">{{ slide.title }}</h1>
-
+                      {% if slide.description %}
                       <h5 class="font-weight-light pb-3 from-bottom delay-2">{{ slide.description|default:"" }}</h5>
-                      {% if not slide.hide_button %}
+                      {% endif %}
+                      {% if slide.show_button %}
                       <a class="btn btn-primary btn-shadow scale-up delay-4" href="{{ slide.button_link }}">{{ slide.button_name }}<i class="czi-arrow-right ml-2 mr-n1"></i></a>
                       {% endif %}
                     </div>

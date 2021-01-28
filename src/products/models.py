@@ -72,6 +72,7 @@ class Product(models.Model):
 	slug = models.SlugField(max_length=250, unique=True, null=True, blank=True)
 	price = models.DecimalField(max_digits=19, decimal_places=2, default=0.00)
 	discount_percentage = models.PositiveIntegerField(default=0)
+	discount_price = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True)
 	image = models.ImageField(upload_to="product_image")
 	image_sm = models.ImageField(upload_to='product_image', null=True, blank=True)
 	category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE)
@@ -79,8 +80,8 @@ class Product(models.Model):
 	description = RichTextUploadingField()
 	size = models.ManyToManyField(ProductSize, blank=True)
 	color = models.ManyToManyField(ProductColor, blank=True)
-	stock = models.PositiveIntegerField(default=100)
-	deactivate = models.BooleanField(default=False)
+	stock = models.PositiveIntegerField(default=500)
+	
 
 	width  = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True) #cm
 	height  = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True) #cm
@@ -91,13 +92,18 @@ class Product(models.Model):
 	updated_at = models.DateTimeField(auto_now=True)
 
 	approved = models.BooleanField(default=False)
+	deactivate = models.BooleanField(default=False)
+	rejected = models.BooleanField(default=False)
 
 	def __init__(self, *args, **kwargs):
 		super(Product, self).__init__(*args, **kwargs)
 		self.old_image = self.image
 
 	def get_price(self):
-		pass
+		if self.is_discount_available():
+			return self.discount_price
+		else:
+			return self.price
 
 	def __str__(self):
 		return self.name
@@ -106,6 +112,13 @@ class Product(models.Model):
 		price = self.price
 		discount_price = self.discount_percentage * self.price / 100
 		return price - discount_price
+
+	def is_discount_available(self):
+		if self.discount_percentage > 0 and self.price > 0 and self.discount_price:
+			return True
+		else:
+			return False
+
 
 	def is_size(self):
 		return True if self.size.count() > 0 else False
@@ -162,6 +175,9 @@ class Product(models.Model):
 
 	def save(self, *args, **kwargs):
 		self.slug = slugify(self.name)
+		if self.discount_percentage > 0 and self.price > 0:
+			self.discount_price = self.get_sell_price()
+
 		if not self.pk:
 			base_img, sm_image = self.image_compression(self.image)
 			self.image = base_img

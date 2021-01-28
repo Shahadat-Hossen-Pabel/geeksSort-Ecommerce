@@ -5,17 +5,19 @@
       <div class="topbar topbar-dark bg-dark">
         <div class="container">
           <div></div>
-          <div class="topbar-text dropdown d-md-none ml-auto"><a class="topbar-link dropdown-toggle" href="#" data-toggle="dropdown">Wishlist / Track / Vendor</a>
+          <div class="topbar-text dropdown d-md-none ml-auto"><a class="topbar-link dropdown-toggle" href="#" data-toggle="dropdown">{% if request.user.is_authenticated %}Wishlist / {% endif %}Track / Vendor</a>
             <ul class="dropdown-menu dropdown-menu-right">
-              <li><a class="dropdown-item" href="account-wishlist.html"><i class="czi-heart text-muted mr-2"></i>Wishlist</a></li>
-              <li><a class="dropdown-item" href="comparison.html"><i class="czi-location mt-n1"></i> Order tracking</a></li>
+              <li><a class="dropdown-item" href="{% url 'product_wish_list' %}"><i class="czi-heart text-muted mr-2"></i>Wishlist</a></li>
+              <li><a class="dropdown-item" href="#"><i class="czi-location mt-n1"></i> Order tracking</a></li>
               <li><a class="dropdown-item" href="order-tracking.html"><i class="czi-location text-muted mr-2"></i>Vendor</a></li>
             </ul>
           </div>
           <div class="d-none d-md-block ml-3 text-nowrap">
-          	<a class="topbar-link d-none d-md-inline-block" href="account-wishlist.html"><i class="czi-heart mt-n1"></i>Wishlist (3)</a>
+            {% if request.user.is_authenticated %}
+          	<a class="topbar-link d-none d-md-inline-block" href="{% url 'product_wish_list' %}"><i class="czi-heart mt-n1"></i>Wishlist</a>
+            {% endif %}
           	<a class="topbar-link ml-3 pl-3 border-left border-light d-none d-md-inline-block" href="comparison.html"><i class="czi-location mt-n1"></i>Order tracking</a>
-          	<a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="order-tracking.html"><i class="czi-location mt-n1"></i>Vendor</a></div>
+          	<a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'vendor_login' %}"><i class="czi-location mt-n1"></i>Vendor</a></div>
         </div>
       </div>
       <!-- Remove "navbar-sticky" class to make navigation bar scrollable with the page.-->
@@ -23,9 +25,9 @@
         <div class="navbar navbar-expand-lg navbar-light">
           <div class="container">
           	<a class="navbar-brand d-none d-sm-block mr-3 flex-shrink-0" href="/" style="min-width: 7rem;">
-          		<img width="142" src="{% static 'img/logo.png' %}" alt="HISHOP"/>
+          		<img width="142" src="{{ site_title.logo.url }}" alt="{{ site_title.title }}"/>
           	</a>
-          	<a class="navbar-brand d-sm-none mr-2" href="index.html" style="min-width: 4.625rem;"><img width="74" src="{% static 'img/logo.png' %}" alt="HISHOP"/></a>
+          	<a class="navbar-brand d-sm-none mr-2" href="/" style="min-width: 4.625rem;"><img width="74" src="{{ site_title.logo.url }}" alt="{{ site_title.title }}"/></a>
             <!-- Search-->
             <div class="input-group-overlay d-none d-lg-block mx-4">
               <div class="input-group-prepend-overlay"><span class="input-group-text"><i class="czi-search"></i></span></div>
@@ -39,17 +41,30 @@
             <!-- Toolbar-->
             <div class="navbar-toolbar d-flex flex-shrink-0 align-items-center">
               <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse"><span class="navbar-toggler-icon"></span></button><a class="navbar-tool navbar-stuck-toggler" href="#"><span class="navbar-tool-tooltip">Expand menu</span>
-                <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-menu"></i></div></a><a class="navbar-tool ml-1 ml-lg-0 mr-n1 mr-lg-2" href="#signin-modal" data-toggle="modal">
+
+                <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-menu"></i></div></a>
+                {% if request.user.is_authenticated %}
+                <a class="navbar-tool ml-1 ml-lg-0 mr-n1 mr-lg-2" href="{% url 'myaccount' %}">
+                <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-user"></i></div>
+                <div class="navbar-tool-text ml-n3"><small>Hello, {{ request.user.username }}</small>My Account</div></a>
+                {% else %}
+                <a class="navbar-tool ml-1 ml-lg-0 mr-n1 mr-lg-2" href="#signin-modal" data-toggle="modal">
                 <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-user"></i></div>
                 <div class="navbar-tool-text ml-n3"><small>Hello, Sign in</small>My Account</div></a>
+                {% endif %}
+
               
               <div class="navbar-tool dropdown ml-3">
                 <a class="navbar-tool-icon-box bg-secondary dropdown-toggle" href="{% url 'cart' %}">
-                  <span class="navbar-tool-label">{{ cart_item }}</span>
+                  <span class="navbar-tool-label">
+                    <span id="cart_item_count">
+                    {{ cart_item }}
+                    </span>
+                </span>
                   <i class="navbar-tool-icon czi-cart"></i>
                 </a>
                 <a class="navbar-tool-text" href="{% url 'cart' %}"><small>My Cart</small>$
-                {% if global_cart_obj %}{{ global_cart_obj.cart_subtotal_amount|floatformat:2 }}{% else %}0.00{% endif %}
+                {% if global_cart_obj.cart_subtotal_amount %}{{ global_cart_obj.cart_subtotal_amount|floatformat:2 }}{% else %}0.00{% endif %} 
                 </a>
 
                 <div class="dropdown-menu dropdown-menu-right" style="width: 20rem;">
@@ -63,13 +78,18 @@
                         </button>
                         </a>
                         <div class="media align-items-center">
-                          <a class="d-block mr-2" href="shop-single-v2.html">
+                          <a class="d-block mr-2" href="{% url 'product_details' product.product.slug %}">
                             <img width="64" src="{% if product.product.image_sm %}{{ product.product.image_sm.url }}{% else %}{{ product.product.image.url }}{% endif %}" alt="Product"/></a>
                           <div class="media-body">
                             <h6 class="widget-product-title">
-                              <a href="shop-single-v2.html">{{ product.product.name }}</a></h6>
+                              <a href="{% url 'product_details' product.product.slug %}">{{ product.product.name }}</a></h6>
                             <div class="widget-product-meta">
-                              <span class="text-accent mr-2">${{ product.product.price }}</span>
+                            {% if product.product.is_discount_available %}
+                              <span class="text-accent mr-2">${{ product.product.discount_price }}</span>
+                              <del class="font-size-sm text-muted">${{ product.product.price }}</del>
+                              {% else %}
+                                <span class="text-accent mr-2">${{ product.product.price }}</span>
+                            {% endif %}
                               <span class="text-muted">x {{ product.quantity }}</span></div>
                           </div>
                         </div>
@@ -83,10 +103,13 @@
                 {% if global_cart_obj %}{{ global_cart_obj.cart_subtotal_amount|floatformat:2 }}{% else %}0.00{% endif %}</span>
                       </div>
                     </div>
-                    <a class="btn btn-primary btn-sm btn-block" href="{% url 'cart' %}">
+                    {% if global_cart_obj.cart_subtotal_amount > 0 %}
+                    <a class="btn btn-primary btn-sm btn-block" href="{% url 'delivery_info' %}">
                       <i class="czi-card mr-2 font-size-base align-middle"></i>Checkout</a>
+                    {% endif %}
                     <a class="btn btn-primary btn-sm btn-block" href="{% url 'cart' %}">
                       <i class="czi-card mr-2 font-size-base align-middle"></i>View Cart</a>
+                    
                   </div>
                 </div>
               </div>

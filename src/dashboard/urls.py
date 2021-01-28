@@ -9,7 +9,9 @@ from .views import (
     hidden_product_list,
 	vendor_list,
 	user_list,
-	my_products,
+	my_active_products,
+    my_inactive_products,
+    my_unapproved_products,
     my_pending_orders,
     my_cancel_orders,
 	create_my_product,
@@ -51,6 +53,13 @@ from .views import (
     product_color_update,
     product_size_create,
     product_size_update,
+
+    product_option,
+    product_rejected,
+    product_commission_update,
+    vendor_active_deactive,
+
+    orders_details,
 	)
 
 
@@ -58,9 +67,11 @@ from .views import (
 urlpatterns = [
     #seller
     path('dashboard/vendor/', vendor_dashboard_home, name='vendor_dashboard_home'),
-    path('dashboard/vendor/my-product/', my_products, name='my_products'),
+    path('dashboard/vendor/my-active-product/', my_active_products, name='my_active_products'),
+    path('dashboard/vendor/my-inactive-product/', my_inactive_products, name='my_inactive_products'),
+    path('dashboard/vendor/my-unapproved-product/', my_unapproved_products, name='my_unapproved_products'),
     path('dashboard/vendor/my-product/create/', create_my_product, name='create_my_product'),
-    path('dashboard/vendor/my-product/update/<int:id>', update_my_product, name='update_my_product'),
+    path('dashboard/vendor/my-product/update/<int:id>/', update_my_product, name='update_my_product'),
     path('dashboard/vendor/my-order/', my_orders, name='my_orders'),
     path('dashboard/vendor/my-pending-order/', my_pending_orders, name='my_pending_orders'),
     path('dashboard/vendor/my-cancel-orders/', my_cancel_orders, name='my_cancel_orders'),
@@ -73,6 +84,10 @@ urlpatterns = [
     path('dashboard/admin/declined-product-requests/', declined_product_request, name='declined_product_request'),
     path('dashboard/admin/hidden-products/', hidden_product_list, name='hidden_product_list'),
     path('dashboard/admin/all_product_list/datatable/data/', login_required(AllProductListJson.as_view()), name='all_product_list_dt'),
+    path('dashboard/admin/product_option/<int:id>/', product_option, name='product_option'),
+    path('dashboard/admin/product_rejected/<int:id>/', product_rejected, name='product_rejected'),
+    path('dashboard/admin/product_commission_update/<int:id>/', product_commission_update, name='product_commission_update'),
+    path('dashboard/admin/admin_orders/<int:id>/details/', orders_details, name='orders_details'),
 
     #vendors
     path('dashboard/admin/vendors/', vendor_list, name='vendor_list'),
@@ -119,7 +134,10 @@ urlpatterns = [
     path('dashboard/admin/product_size_create/', product_size_create, name='product_size_create'),
     path('dashboard/admin/product_size_update/<int:id>/', product_size_update, name='product_size_update'),
 
-
+    # vendor_active_deactive
+    path('dashboard/admin/vendor_active_deactive/<int:id>/', vendor_active_deactive, name='vendor_active_deactive'),
+    
+    
 
 
 

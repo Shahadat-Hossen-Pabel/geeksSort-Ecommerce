@@ -8,6 +8,7 @@ from .models import (
 	ProductCategory,
 	ProductSize,
 	ProductColor,
+    ProductCommissionPercentage
 	)
 
 
@@ -15,6 +16,11 @@ class ProductSizeForm(forms.ModelForm):
     class Meta:
         model = ProductSize
         exclude = ()
+
+class ProductCommissionPercentageForm(forms.ModelForm):
+    class Meta:
+        model = ProductCommissionPercentage
+        exclude = ['product']
 
 
 class ProductColorForm(forms.ModelForm):
@@ -26,14 +32,18 @@ class ProductColorForm(forms.ModelForm):
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        exclude = ['vendor', 'slug']
-
+        exclude = ['vendor', 'slug', 'approved', 'discount_price']
+        widgets = {
+            'image': forms.FileInput()
+        }
 
 class ProductImageForm(forms.ModelForm):
     class Meta:
         model = ProductImage
         exclude = ['product', 'image_sm']
-
+        widgets = {
+            'image': forms.FileInput()
+        }
 
 
 def get_product_image_formset(ext): 

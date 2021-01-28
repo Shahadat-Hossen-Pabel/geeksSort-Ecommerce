@@ -2,6 +2,8 @@ from django.db import models
 from products.models import Product
 from django.contrib.auth.models import User
 from vendors.models import STATE_LIST_CHOICES, COUNTRY_CHOICES, Vendor
+from dashboard.models import CouponCode
+from decimal import Decimal
 # Create your models here.
 
 CART_STATUS = (
@@ -10,7 +12,6 @@ CART_STATUS = (
 )
 
 ORDER_STATUS = (
-	("pending","pending"),
 	("confirm","confirm"),
 	("shipment","shipment"),
 	("delivered","delivered"),
@@ -23,6 +24,10 @@ class Cart(models.Model):
 	status = models.CharField(max_length=200, choices=CART_STATUS, default='pending')
 	cart_date_time = models.DateTimeField(auto_now_add=True)
 	cart_total = models.DecimalField(max_digits=19, decimal_places=2, default=0)
+	promo_code = models.CharField(max_length=200, null=True, blank=True)
+	delivery_method = models.CharField(max_length=200, null=True, blank=True)
+	delivery_time = models.CharField(max_length=200, null=True, blank=True)
+	delivery_amount = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True)
 
 	def __str__(self):
 		return str(self.id)
@@ -35,14 +40,57 @@ class Cart(models.Model):
 		return self.cartproduct_set.aggregate(
 			qty=models.Sum(models.F('quantity'), output_field=models.IntegerField()))['qty']
 
+	def get_total_weight(self):
+		return self.cartproduct_set.aggregate(
+			weight=models.Sum(models.F('product__weight'), output_field=models.FloatField()))['weight']
+
+	def is_express_shipping_product_in_cart(self):
+		return self.cartproduct_set.filter(product__category__sub_category__category__express_shipping=True).exists()
+
 	def get_tax_total(self):
 		return self.cart_subtotal_amount() * 8.87 / 100
 
 	def get_delivery_total(self):
-		return 50.0
+		if self.delivery_amount:
+			return self.delivery_amount
+		else:
+			return 0
+
+	def is_valid_promo(self):
+		if self.promo_code:
+			return CouponCode.objects.filter(coupon_code=self.promo_code, deactivate=False).exists()
+		else:
+			return False
+
+	def get_promo_amount(self):
+		if self.is_valid_promo():
+			code_obj = CouponCode.objects.get(coupon_code=self.promo_code, deactivate=False)
+			if code_obj.coupon_amount_in == "Percentage":
+				discount_amount = Decimal(self.cart_subtotal_amount()) * code_obj.coupon_amount / 100
+			else:
+				discount_amount = code_obj.coupon_amount
+			return discount_amount
+
+		return 0
+
+	def cart_subtotal_with_promo(self):
+		try:
+			return Decimal(self.cart_subtotal_amount()) - self.get_promo_amount()
+		except Exception as e:
+			return 0 
 
 	def get_cart_total(self):
-		return self.cart_subtotal_amount() + self.get_tax_total()
+		try:
+			return Decimal(self.cart_subtotal_amount()) + Decimal(self.get_tax_total()) + self.get_delivery_total()
+		except Exception as e:
+			return 0
+
+	def get_cart_total_with_promo(self):
+		try:
+			return Decimal(self.cart_subtotal_amount()) + Decimal(self.get_tax_total()) + self.get_delivery_total() - self.get_promo_amount()
+		except Exception as e:
+			return 0
+
 
 
 class CartProduct(models.Model):
@@ -66,6 +114,11 @@ class Order(models.Model):
 	user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 	is_paid = models.BooleanField(default=False)
+	promo_code = models.CharField(max_length=200, null=True, blank=True)
+	delivery_method = models.CharField(max_length=200, null=True, blank=True)
+	delivery_time = models.CharField(max_length=200, null=True, blank=True)
+	delivery_amount = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True)
+	is_complete = models.BooleanField(default=False)
 
 	def __str__(self):
 		return str(self.id)
@@ -92,14 +145,66 @@ class Order(models.Model):
 
 		return total
 
+
+	def get_total_weight(self):
+		total = 0
+		for order in self.vendororder_set.all():
+			total = total + order.vendororderproduct_set.aggregate(
+				weight=models.Sum(models.F('product__weight'), output_field=models.FloatField()))['weight']
+
+		return total
+
 	def get_tax_total(self):
 		return self.order_subtotal_amount() * 8.87 / 100
 
+
 	def get_delivery_total(self):
-		return 50.0
+		if self.delivery_amount:
+			return self.delivery_amount
+		else:
+			return 0
+
+	def is_valid_promo(self):
+		if self.promo_code:
+			return CouponCode.objects.filter(coupon_code=self.promo_code, deactivate=False).exists()
+		else:
+			return False
+
+	def get_promo_amount(self):
+		if self.is_valid_promo():
+			code_obj = CouponCode.objects.get(coupon_code=self.promo_code, deactivate=False)
+			if code_obj.coupon_amount_in == "Percentage":
+				discount_amount = Decimal(self.order_subtotal_amount()) * code_obj.coupon_amount / 100
+			else:
+				discount_amount = code_obj.coupon_amount
+			return discount_amount
+
+		return 0
+
+	def get_order_subtotal_with_promo(self):
+		try:
+			return Decimal(self.order_subtotal_amount()) - self.get_promo_amount()
+		except Exception as e:
+			return 0 
 
 	def get_order_total(self):
-		return self.order_subtotal_amount() + self.get_tax_total()
+		return Decimal(self.order_subtotal_amount()) + Decimal(self.get_tax_total()) + self.get_delivery_total()
+
+
+	def get_order_total_with_promo(self):
+		return Decimal(self.order_subtotal_amount()) + Decimal(self.get_tax_total()) + self.get_delivery_total() - self.get_promo_amount()
+
+
+
+class OrderStatus(models.Model):
+	order = models.OneToOneField(Order, on_delete=models.CASCADE)
+	status = models.CharField(max_length=200, choices=ORDER_STATUS, default='confirm')
+	tracking_number = models.CharField(max_length=200, null=True, blank=True)
+	expected_delivery_form = models.DateField(null=True, blank=True)
+	expected_delivery_to = models.DateField(null=True, blank=True)
+
+	def __str__(self):
+		return str(self.id)
 		
 
 class VendorOrder(models.Model):
@@ -132,7 +237,7 @@ class VendorOrder(models.Model):
 
 	def get_order_total(self):
 		try:
-			return self.order_subtotal_amount() + self.get_tax_total() + self.get_delivery_total()
+			return self.order_subtotal_amount() + self.get_tax_total()
 		except Exception as e:
 			return 0
 
@@ -144,13 +249,15 @@ class VendorOrderProduct(models.Model):
 	quantity = models.PositiveIntegerField()
 	color = models.CharField(max_length=200, null=True, blank=True)
 	size = models.CharField(max_length=200, null=True, blank=True)
-	delivery_status = models.CharField(max_length=200, choices=ORDER_STATUS, default='pending')
+	is_canceled = models.BooleanField(default=False)
 
 	def __str__(self):
 		return str(self.id)
 
 	def get_price(self):
 		return self.quantity * self.product_price
+
+
 
 class OrderDeliveryMethod(models.Model):
 	order = models.OneToOneField(Order, on_delete=models.CASCADE)

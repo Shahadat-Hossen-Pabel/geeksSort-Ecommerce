@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .models import (
 	Product, 
 	Category, 
@@ -40,15 +40,15 @@ def product_global_filter(request):
 			Q(vendor__company_name__icontains=search_q)
 			).distinct().order_by("?")
 
-	all_products = Product.objects.filter(
-		Q(category__sub_category__category__name__in=category.split(","))|
-		Q(category__sub_category__name__in=subcategory.split(","))|
-		Q(category__name__in=innercaegory.split(","))
+	all_products = Product.objects.all()
+		# Q(category__sub_category__category__name__in=category.split(","))|
+		# Q(category__sub_category__name__in=subcategory.split(","))|
+		# Q(category__name__in=innercaegory.split(","))
 		# Q(size__size__in=size.split(","))|
 		# Q(color__color__in=color.split(","))|
 		# Q(price__gte=float(price_min))|
 		# Q(price__lte=float(price_max))
-		).distinct()
+		# ).distinct()
 	
 	paginator = Paginator(all_products, 20)
 	products = paginator.get_page(page_number)
@@ -238,38 +238,36 @@ def product_category_details(request, slug):
 	return render(request, template_name,context)
 
 
-def product_wish_list(request):
-	template_name = "products/product_wishlist_view.html"
-	products = ProductWishList.objects.filter(user=request.user)
-	context= {
-		"products":products,
-	}
-	return render(request, template_name,context)
-
 
 def add_to_wishlist(request, id):
-	data = dict()
+	product = Product.objects.get(id=id)
 	try:
-		product = Product.objects.get(id=id)
+		redirect_url = request.META.get('HTTP_REFERER')
+	except Exception as e:
+		redirect_url = "/product/{}/".format(product.slug)
+	try:
 		ProductWishList.objects.create(
 			user=request.user,
 			product=product
 			)
-		data['status'] = "ok"
 	except Exception as e:
-		data['status'] = "not_ok"
-	return JsonResponse(data)
+		pass
+		
+	return redirect(redirect_url)
 
 
 def remove_from_wishlist(request, id):
-	data = dict()
+	product = Product.objects.get(id=id)
+	try:
+		redirect_url = request.META.get('HTTP_REFERER')
+	except Exception as e:
+		redirect_url = "/product/{}/".format(product.slug)
 	try:
 		ProductWishList.objects.get(
 			user=request.user,
-			product__id=id
+			product=product
 			).delete()
-		data['status'] = "ok"
 	except Exception as e:
-		data['status'] = "not_ok"
-	return JsonResponse(data)
+		pass
+	return redirect(redirect_url)
 

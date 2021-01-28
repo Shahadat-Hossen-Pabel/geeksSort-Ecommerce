@@ -4,13 +4,15 @@
 
 {% block css %}
 <style>
-	.custom-card-image{
-		height: 250px;
-		width: 100%;
-	}
-	body{
-		background-color: #f6f9fc !important;
-	}
+
+.custom-card-image {
+    height: 250px;
+    width: 100%;
+}
+  
+  body{
+    background-color: #f6f9fc !important;
+  }
 
   .select2{
     width: 100% !important;
@@ -22,15 +24,13 @@
     color: #7f7f7f !important;
   }
 
-
-
 </style>
 {% endblock %}
 
 {% block bodyjs %}
-<script>
+  <script>
 
-
+// shop-filters
 function productFilter(){
 
   // console.log($('#filterCategory').val().toString())
@@ -74,7 +74,17 @@ window.location.href = filter_url;
 
 }
 
-	
+$(document).ready(function() {
+    $('#filterSize').select2({placeholder: 'Select Size'});
+    $('#filterColor').select2({placeholder: 'Select Color'});
+    $('#filterBrand').select2({placeholder: 'Select Brand'});
+
+    $('#filterCategory').select2({placeholder: 'Select Category'});
+    $('#filterSubCategory').select2({placeholder: 'Select Sub Category'});
+    $('#filterInnerCategory').select2({placeholder: 'Select Inner Category'});
+});
+
+
 var matchHeight = function () {
   
   function init() {
@@ -112,26 +122,16 @@ $(document).ready(function() {
   matchHeight.init();
 });
 
-$(document).ready(function() {
-    $('#filterSize').select2({placeholder: 'Select Size'});
-    $('#filterColor').select2({placeholder: 'Select Color'});
-    $('#filterBrand').select2({placeholder: 'Select Brand'});
 
-    $('#filterCategory').select2({placeholder: 'Select Category'});
-    $('#filterSubCategory').select2({placeholder: 'Select Sub Category'});
-    $('#filterInnerCategory').select2({placeholder: 'Select Inner Category'});
-});
-
-
-</script>
+  </script>
 {% endblock %}
 
 
 {% block content %}
 
-    <div class="bg-dark pt-4 pb-5">
+    <div class="page-title-overlap bg-dark pt-3 pb-5">
       <div class="container pt-2 pb-2">
-        <div class="d-lg-flex justify-content-between pb-0">
+        <div class="d-lg-flex justify-content-between pb-3">
           <div class="order-lg-1 pr-lg-4 text-center text-lg-left">
             <h1 class="h4 text-light mb-0"><p>{{ category_name }}</p></h1>
           </div>
@@ -140,26 +140,19 @@ $(document).ready(function() {
     </div>
 
     <div class="container pb-5 mb-2 mb-md-4">
-      <!-- Toolbar-->
-      <div class="bg-light box-shadow-lg rounded-lg p-4 mt-n5 mb-0">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="dropdown mr-2">
-          	<a class="btn btn-outline-secondary dropdown-toggle" href="#shop-filters" data-toggle="collapse"><i class="czi-filter mr-2"></i>Filters</a></div>
+      <div class="row">
 
-          <div class="d-none d-sm-flex">
-          	<a class="btn btn-icon nav-link-style bg-primary text-light disabled opacity-100 mr-2" href="#"><i class="czi-view-grid"></i></a>
-          </div>
-        </div>
-        <!-- Toolbar with expandable filters-->
-        <div class="collapse" id="shop-filters">
-          <div class="row pt-4">
-            <div class="col-lg-4 col-sm-6">
-              <!-- Categories-->
-              <div class="card mb-grid-gutter filter-card">
+        <aside class="col-lg-3">
+          <!-- Sidebar-->
+          <div class="cz-sidebar rounded-lg box-shadow-lg mt-2" id="shop-sidebar">
+            <div class="cz-sidebar-header box-shadow-sm">
+              <button class="close ml-auto" type="button" data-dismiss="sidebar" aria-label="Close"><span class="d-inline-block font-size-xs font-weight-normal align-middle">Close sidebar</span><span class="d-inline-block align-middle ml-2" aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="cz-sidebar-body">
 
-                <div class="card-body px-4">
+              <div class="widget mb-4 pb-4 border-bottom">
+                <h3 class="widget-title">Categories</h3>
                   <div class="widget">
-                    <h3 class="widget-title">Categories</h3>
                       <select class="form-control" name="category" id="filterCategory" multiple="multiple">
                         {% for category in categorys %}
                         <option value="{{ category.name }}">{{ category.name }}</option>
@@ -180,14 +173,11 @@ $(document).ready(function() {
                         {% endfor %}
                       </select>
                   </div>
-                </div>
               </div>
-            </div>
-            <div class="col-lg-4 col-sm-6">
-              <div class="card mb-grid-gutter filter-card">
-                <div class="card-body px-4">
+
+              <div class="widget mb-4 pb-4 border-bottom">
+                <h3 class="widget-title">Size/Color/Brand</h3>
                   <div class="widget">
-                    <h3 class="widget-title">Size/Color/Brand</h3>
                       <select class="form-control" name="size" id="filterSize" multiple="multiple">
                         {% for product_size in product_sizes %}
                         <option value="{{ product_size.size }}">{{ product_size.size }}</option>
@@ -208,15 +198,11 @@ $(document).ready(function() {
                         {% endfor %}
                       </select>
                   </div>
-                </div>
               </div>
-            </div>
-            <div class="col-lg-4 col-sm-6">
-              <!-- Filter by Color-->
-              <div class="card mb-grid-gutter filter-card">
-                <div class="card-body px-4">
+
+              <div class="widget mb-4 pb-4 border-bottom">
+                <h3 class="widget-title">Price</h3>
                   <div class="widget">
-                    <h3 class="widget-title">Price range</h3>
                     <div class="cz-range-slider" data-start-min="0" data-start-max="2000" data-min="0" data-max="2000" data-step="0">
                       <div class="cz-range-slider-ui"></div>
                       <div class="d-flex pb-1">
@@ -234,79 +220,93 @@ $(document).ready(function() {
                         </div>
                       </div>
                     </div>
-                  </div>
                 </div>
+            </div>
+              <div class="card mb-grid-gutter">
+                <button type="button" class="btn btn-primary" onclick="productFilter()">Filter</button>
               </div>
-        			<div class="card mb-grid-gutter">
-        				<button type="button" class="btn btn-primary" onclick="productFilter()">Filter</button>
-        				<!-- <button type="button" class="btn btn-primary mt-2">Cancel</button> -->
-        			</div>
+          </div>
+        </aside>
+
+        <section class="col-lg-9">
+
+          <div class="d-flex justify-content-center justify-content-sm-between align-items-center pt-2 pb-4 pb-sm-5">
+            <div class="d-none d-sm-flex">
+              <!-- <p style="color: #fff;margin: 0px;">Search for: {{ search_q|default:"" }}</p> -->
+            </div>
+            <div class="d-none d-sm-flex">
+              <p style="color: #fff;margin: 0px;">12 product found</p>
             </div>
           </div>
-        </div>
+
+          <div class="row mx-n2 mt-4">
+            {% for product in products %}
+            <div class="col-md-3 col-sm-4 px-2 mb-4">
+              <div class="card product-card card-static card-custom">
+                  {% if product.is_discount_available %}
+                  <span class="badge badge-danger badge-shadow">Sale</span>
+                  {% endif %}
+                <a class="card-img-top d-block overflow-hidden" href="{% url 'product_details' product.slug %}">
+                  <img class="custom-card-image" src="{% if product.image_sm %}{{ product.image_sm.url }}{% else %}{{ product.image.url }}{% endif %}" alt="Product" style="padding: 0.6rem;">
+                </a>
+                <div class="card-body py-2">
+                  <a class="product-meta d-block font-size-xs pb-1" href="{% url 'product_category_details' product.category.slug %}">{{ product.category.name }}</a>
+                  <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
+                  {% if product.is_discount_available %}
+                  <div class="product-price" style="margin-bottom: 0.3rem;">
+                    <span class="text-accent">${{ product.discount_price }}</span>
+                    <del class="font-size-sm text-muted">${{ product.price }}</del>
+                  </div>
+                  {% else %}
+                  <div class="product-price" style="margin-bottom: 0.3rem;">
+                    <span class="text-accent">${{ product.price }}</span>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+    <hr class="my-3">
+    <nav aria-label="Page navigation example">
+    <ul class="pagination justify-content-end">
+
+    {% if products.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}"><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></li>
+    {% else %}
+        <li class="page-item disabled"><span><a class="page-link" href=""><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></span></li>
+    {% endif %}
+
+    {% if products.number|add:'-4' > 1 %}
+        <li class="page-item"><a class="page-link" href="?q={{ search_q }}&page={{ products.number|add:'-5' }}">&hellip;</a></li>
+    {% endif %}
+
+    {% for i in products.paginator.page_range %}
+        {% if products.number == i %}
+            <li class="page-item active"><span><a class="page-link" href="javascript:;">{{ i }}</a> <span class="sr-only">(current)</span></span></li>
+        {% elif i > products.number|add:'-5' and i < products.number|add:'5' %}
+            <li class="page-item"><a class="page-link" href="?q={{ search_q }}&page={{ i }}">{{ i }}</a></li>
+        {% endif %}
+    {% endfor %}
+
+    {% if products.paginator.num_pages > products.number|add:'4' %}
+        <li class="page-item"><a class="page-link" href="?page={{ products.number|add:'5' }}">&hellip;</a></li>
+    {% endif %}
+
+    {% if products.has_next %}
+        <li class="page-item"><a class="page-link" href="?q={{ search_q }}&q={{ search_q }}&page={{ products.next_page_number }}">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
+    {% else %}
+        <li class="page-item disabled"><span><a class="page-link" href="">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></span></li>
+    {% endif %}
+
+    </ul>
+    </nav>
+
+
+        </section>
+
       </div>
-      <!-- Products grid-->
-      <div class="row pt-3 mx-n2">
-      	{% for product in products %}
-        <div class="col-lg-3 col-md-4 col-sm-6 px-2 mb-4">
-	      <div class="card product-card card-static card-custom">
-	        <button class="btn-wishlist btn-sm" type="button" data-toggle="tooltip" data-placement="left" title="Add to wishlist"><i class="czi-heart"></i></button>
-	        <a class="card-img-top d-block overflow-hidden" href="{% url 'product_details' product.slug %}">
-	        	<img class="custom-card-image" src="{% if product.image_sm %}{{ product.image_sm.url }}{% else %}{{ product.image.url }}{% endif %}" alt="Product" style="padding: 0.6rem;">
-	        </a>
-	        <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="#">{{ product.category.name }}</a>
-	          <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
-	          <div class="product-price" style="margin-bottom: 0.3rem;">
-	          	<span class="text-accent">${{ product.price }}
-	          </div>
-	          <div class="product-button" style="margin-bottom: 0.3rem;">
-	          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 0.5rem;">Buy Now</button>
-	          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 1.3rem;">Add to Cart</button>
-	          </div>
-	        </div>
-	      </div>
-          <hr class="d-sm-none">
-        </div>
-		{% empty %}
-		<p style="margin: 0 auto;">No Product Found</p>
-		{% endfor %}
-      </div>
-
-      <hr class="my-3">
-      <!-- Pagination-->
-		<nav aria-label="Page navigation example">
-		<ul class="pagination justify-content-end">
-
-		{% if products.has_previous %}
-		    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}"><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></li>
-		{% else %}
-		    <li class="page-item disabled"><span><a class="page-link" href=""><i class="fa fa-chevron-left" aria-hidden="true"></i> Previous</a></span></li>
-		{% endif %}
-
-		{% if products.number|add:'-4' > 1 %}
-		    <li class="page-item"><a class="page-link" href="?q={{ search_q }}&page={{ products.number|add:'-5' }}">&hellip;</a></li>
-		{% endif %}
-
-		{% for i in products.paginator.page_range %}
-		    {% if products.number == i %}
-		        <li class="page-item active"><span><a class="page-link" href="javascript:;">{{ i }}</a> <span class="sr-only">(current)</span></span></li>
-		    {% elif i > products.number|add:'-5' and i < products.number|add:'5' %}
-		        <li class="page-item"><a class="page-link" href="?q={{ search_q }}&page={{ i }}">{{ i }}</a></li>
-		    {% endif %}
-		{% endfor %}
-
-		{% if products.paginator.num_pages > products.number|add:'4' %}
-		    <li class="page-item"><a class="page-link" href="?page={{ products.number|add:'5' }}">&hellip;</a></li>
-		{% endif %}
-
-		{% if products.has_next %}
-		    <li class="page-item"><a class="page-link" href="?q={{ search_q }}&q={{ search_q }}&page={{ products.next_page_number }}">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
-		{% else %}
-		    <li class="page-item disabled"><span><a class="page-link" href="">Next <i class="fa fa-chevron-right" aria-hidden="true"></i></a></span></li>
-		{% endif %}
-
-		</ul>
-		</nav>
     </div>
 
 

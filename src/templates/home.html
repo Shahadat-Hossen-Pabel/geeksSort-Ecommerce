@@ -16,11 +16,6 @@
 	    padding: 0rem;
 	}
 
-	.custom-card-image{
-		height: 200px;
-		width: 100%;
-	}
-
 </style>
 {% endblock %}
 
@@ -78,41 +73,50 @@ $(document).ready(function() {
 				<div class="container py-xl-2">
 					<div class="d-flex flex-wrap justify-content-between align-items-center pt-1 border-bottom pb-3 mb-3">
 					  <h2 class="h3 mb-0 pt-3 mr-3">{{ subcategory.name }}</h2>
-					  <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="grocery-catalog.html">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
+					  <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="{% url 'sub_category_details' subcategory.slug %}">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
 					</div>
 					<div class="cz-carousel cz-controls-static cz-controls-outside cz-dots-enabled pt-2">
 					  <div class="cz-carousel-inner" data-carousel-options="{
-					  &quot;items&quot;: 1,
-					   &quot;gutter&quot;: 16, 
-					   &quot;controls&quot;: true, 
-					   &quot;autoHeight&quot;: false, 
-					   &quot;responsive&quot;: {
-					   	&quot;0&quot;:{&quot;items&quot;:1}, 
-					   	&quot;480&quot;:{&quot;items&quot;:2}, 
-					   	&quot;720&quot;:{&quot;items&quot;:3}, 
-					   	&quot;991&quot;:{&quot;items&quot;:2}, 
-					   	&quot;1140&quot;:{&quot;items&quot;:3}, 
-					   	&quot;1300&quot;:{&quot;items&quot;:4}, 
-					   	&quot;1500&quot;:{&quot;items&quot;:5}
+						  &quot;items&quot;: 1,
+						  &quot;gutter&quot;: 16, 
+						  &quot;controls&quot;: true, 
+						  &quot;autoHeight&quot;: false, 
+						  &quot;responsive&quot;: {
+						  &quot;0&quot;:{&quot;items&quot;:1}, 
+						  &quot;480&quot;:{&quot;items&quot;:2}, 
+						  &quot;720&quot;:{&quot;items&quot;:3}, 
+						  &quot;991&quot;:{&quot;items&quot;:4}, 
+						  &quot;1140&quot;:{&quot;items&quot;:4}, 
+						  &quot;1300&quot;:{&quot;items&quot;:4}, 
+						  &quot;1400&quot;:{&quot;items&quot;:5}, 
+						  &quot;1500&quot;:{&quot;items&quot;:5},
+						  &quot;1600&quot;:{&quot;items&quot;:6},
+						  &quot;1900&quot;:{&quot;items&quot;:7}
 					   	}
 					   	}">
 					    <!-- Product-->
 					    {% for product in subcategory.get_product_list %}
 					    <div class="">
 					      <div class="card product-card card-static pb-3">
-					        <button class="btn-wishlist btn-sm" type="button" data-toggle="tooltip" data-placement="left" title="Add to wishlist"><i class="czi-heart"></i></button>
+					      	{% if product.is_discount_available %}
+					      	<span class="badge badge-danger badge-shadow">Sale</span>
+					      	{% endif %}
 					        <a class="card-img-top d-block overflow-hidden" href="{% url 'product_details' product.slug %}">
 					        	<img class="custom-card-image" src="{% if product.image_sm %}{{ product.image_sm.url }}{% else %}{{ product.image.url }}{% endif %}" alt="Product" style="padding: 0.6rem;">
 					        </a>
-					        <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="#">{{ product.category.name }}</a>
+					        <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="{% url 'product_category_details' product.category.slug %}">{{ product.category.name }}</a>
 					          <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
-					          <div class="product-price" style="margin-bottom: 0.3rem;">
-					          	<span class="text-accent">${{ product.price }}
-					          </div>
-					          <div class="product-button" style="margin-bottom: 0.3rem;">
-					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 0.5rem;">Buy Now</button>
-					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 1.3rem;">Add to Cart</button>
-					          </div>
+
+					          {% if product.is_discount_available %}
+								<div class="product-price" style="margin-bottom: 0.3rem;">
+									<span class="text-accent">${{ product.discount_price }}</span>
+									<del class="font-size-sm text-muted">${{ product.price }}</del>
+								</div>
+								{% else %}
+								<div class="product-price" style="margin-bottom: 0.3rem;">
+									<span class="text-accent">${{ product.price }}</span>
+								</div>
+								{% endif %}
 					        </div>
 					      </div>
 					    </div>
@@ -130,41 +134,51 @@ $(document).ready(function() {
 				<div class="container py-xl-2">
 					<div class="d-flex flex-wrap justify-content-between align-items-center pt-1 border-bottom pb-3 mb-3">
 					  <h2 class="h3 mb-0 pt-3 mr-3">{{ category.name }}</h2>
-					  <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="grocery-catalog.html">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
+					  <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="{% url 'category_details' category.slug %}">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
 					</div>
 					<div class="cz-carousel cz-controls-static cz-controls-outside cz-dots-enabled pt-2">
 					  <div class="cz-carousel-inner" data-carousel-options="{
-					  &quot;items&quot;: 1,
-					   &quot;gutter&quot;: 16, 
-					   &quot;controls&quot;: true, 
-					   &quot;autoHeight&quot;: false, 
-					   &quot;responsive&quot;: {
-					   	&quot;0&quot;:{&quot;items&quot;:1}, 
-					   	&quot;480&quot;:{&quot;items&quot;:2}, 
-					   	&quot;720&quot;:{&quot;items&quot;:3}, 
-					   	&quot;991&quot;:{&quot;items&quot;:2}, 
-					   	&quot;1140&quot;:{&quot;items&quot;:3}, 
-					   	&quot;1300&quot;:{&quot;items&quot;:4}, 
-					   	&quot;1500&quot;:{&quot;items&quot;:6}
+						  &quot;items&quot;: 1,
+						  &quot;gutter&quot;: 16, 
+						  &quot;controls&quot;: true, 
+						  &quot;autoHeight&quot;: false, 
+						  &quot;responsive&quot;: {
+						  &quot;0&quot;:{&quot;items&quot;:1}, 
+						  &quot;480&quot;:{&quot;items&quot;:2}, 
+						  &quot;720&quot;:{&quot;items&quot;:3}, 
+						  &quot;991&quot;:{&quot;items&quot;:4}, 
+						  &quot;1140&quot;:{&quot;items&quot;:4}, 
+						  &quot;1300&quot;:{&quot;items&quot;:4}, 
+						  &quot;1400&quot;:{&quot;items&quot;:5}, 
+						  &quot;1500&quot;:{&quot;items&quot;:5},
+						  &quot;1600&quot;:{&quot;items&quot;:6},
+						  &quot;1900&quot;:{&quot;items&quot;:7}
 					   	}
 					   	}">
 					    <!-- Product-->
 					    {% for product in category.get_product_list %}
 					    <div class="">
 					      <div class="card product-card card-static pb-3">
-					        <button class="btn-wishlist btn-sm" type="button" data-toggle="tooltip" data-placement="left" title="Add to wishlist"><i class="czi-heart"></i></button>
+					      	{% if product.is_discount_available %}
+					      	<span class="badge badge-danger badge-shadow">Sale</span>
+					      	{% endif %}
 					        <a class="card-img-top d-block overflow-hidden" href="{% url 'product_details' product.slug %}">
 					        	<img class="custom-card-image" src="{% if product.image_sm %}{{ product.image_sm.url }}{% else %}{{ product.image.url }}{% endif %}" alt="Product" style="padding: 0.6rem;">
 					        </a>
-					        <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="#">{{ product.category.name }}</a>
-					          <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
-					          <div class="product-price" style="margin-bottom: 0.3rem;">
-					          	<span class="text-accent">${{ product.price }}
-					          </div>
-					          <div class="product-button" style="margin-bottom: 0.3rem;">
-					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 0.5rem;">Buy Now</button>
-					          	<button class="btn btn-primary btn-sm" type="button" style="padding: 0.325rem 1.3rem;">Add to Cart</button>
-					          </div>
+					        <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="{% url 'product_category_details' product.category.slug %}">{{ product.category.name }}</a>
+					          <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:70 }}</a></h3>
+
+					          {% if product.is_discount_available %}
+								<div class="product-price" style="margin-bottom: 0.3rem;">
+									<span class="text-accent">${{ product.discount_price }}</span>
+									<del class="font-size-sm text-muted">${{ product.price }}</del>
+								</div>
+								{% else %}
+								<div class="product-price" style="margin-bottom: 0.3rem;">
+									<span class="text-accent">${{ product.price }}</span>
+								</div>
+								{% endif %}
+
 					        </div>
 					      </div>
 					    </div>

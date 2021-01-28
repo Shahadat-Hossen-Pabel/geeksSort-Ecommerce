@@ -1,140 +1,70 @@
+
 {% extends "base.html" %}
 {% load static %}
-{% load widget_tweaks %}
 
 {% block content %}
 
-<section class="section-intro padding-y-sm">
-  <div class="container">
-<aside class="col-md-6" style="margin: 0 auto;">
 
-<div class="card">
-<article class="card-body">
-<header class="mb-4">
-  <h4 class="card-title">Sign up</h4>
-</header>
-<center>
-    {% if form.errors %}
-        {% for field in form %}
-            {% for error in field.errors %}
-                <div class="alert alert-danger">
-                    <strong style="color: #f00">{{ error|escape }}</strong>
+<div class="container py-4 py-lg-5 my-4">
+  <div class="row">
+    <div class="col-md-3"></div>
+    <div class="col-md-6">
+      <div class="card border-0 box-shadow">
+        <div class="card-body">
+          <h2 class="h4 mb-1">Vendor Sign up</h2>
+            <form class="needs-validation" novalidate action="" method="POST">{% csrf_token %}
+              <div class="row">
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-fn">First Name</label>
+                    <input type="text" class="form-control" id="reg-fn" placeholder="" name="username" required="">
+                    <div class="invalid-feedback">Please enter your username!</div>
+                  </div>
                 </div>
-            {% endfor %}
-        {% endfor %}
-        {% for error in form.non_field_errors %}
-            <div class="alert alert-danger">
-                <strong style="color: #f00">{{ error|escape }}</strong>
-            </div>
-        {% endfor %}
-    {% endif %}
-    {% if vendor_form.errors %}
-        {% for field in vendor_form %}
-            {% for error in field.errors %}
-                <div class="alert alert-danger">
-                    <strong style="color: #f00">{{ error|escape }}</strong>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-email">E-mail Address</label>
+                    <input type="email" class="form-control" placeholder="" id="reg-email" name="email" required="">
+                    <div class="invalid-feedback">Please enter valid email address!</div>
+                  </div>
                 </div>
-            {% endfor %}
-        {% endfor %}
-        {% for error in vendor_form.non_field_errors %}
-            <div class="alert alert-danger">
-                <strong style="color: #f00">{{ error|escape }}</strong>
-            </div>
-        {% endfor %}
-    {% endif %}
-</center>
-
-<form method="POST" action="">{% csrf_token %}
-  <div class="form-row">
-    <div class="col form-group">
-      <label>First name</label>
-        {% render_field vendor_form.first_name class="form-control" %}
-    </div>
-    <div class="col form-group">
-      <label>Middle name<small>(optional)</small></label>
-        {% render_field vendor_form.middle_name class="form-control" %}
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="col form-group">
-      <label>Last name</label>
-        {% render_field vendor_form.last_name class="form-control" %}
-    </div>
-    <div class="col form-group">
-      <label>Email</label>
-        {% render_field vendor_form.email class="form-control" %}
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input class="form-control" type="password" name="password" required="" id="reg-password">
+                    <div class="invalid-feedback">Please enter password!</div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-password-confirm">Confirm Password</label>
+                    <input class="form-control" type="password" name="confirm_password" required="" id="reg-password-confirm">
+                    <div class="invalid-feedback">Passwords do not match!</div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right">
+                <a href="{% url 'vendor_login' %}">
+                  <button class="btn btn-primary" type="button"><i class="czi-user mr-2 ml-n1"></i>Back to Login</button>
+                </a>
+                <button class="btn btn-primary" type="submit"><i class="czi-user mr-2 ml-n1"></i>Sign Up</button>
+              </div>
+            </form>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="form-row">
-    <div class="col form-group">
-      <label>Phone</label>
-      {% render_field vendor_form.phone class="form-control" %}
-    </div>
-    <div class="col form-group">
-      <label>Company Name</label>
-      {% render_field vendor_form.company_name class="form-control" %}
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="col form-group">
-      <label>City</label>
-      {% render_field vendor_form.city class="form-control" %}
-    </div>
-    <div class="col form-group">
-      <label>State</label>
-      {% render_field vendor_form.state class="form-control" %}
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="col form-group">
-      <label>Country</label>
-      <select id="inputState" class="form-control" name="country">
-          <option selected="" value="United States">United States</option>
-      </select>
-    </div>
-    <div class="col form-group">
-      <label>Zip</label>
-      {% render_field vendor_form.zipcode class="form-control" %}
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="col form-group">
-      <label>Address</label>
-      {% render_field vendor_form.address class="form-control" rows="2" %}
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="col form-group">
-      <label>Username</label>
-        {% render_field form.username class="form-control" %}
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="form-group col-md-6">
-      <label>Create password</label>
-        {% render_field form.password class="form-control" %}
-    </div>
-    <div class="form-group col-md-6">
-      <label>Repeat password</label>
-        {% render_field form.confirm_password class="form-control" %}
-    </div>
-  </div>
-    <div class="form-group mt-3">
-        <button type="submit" class="btn btn-primary btn-block"> Register  </button>
-    </div>                                           
-</form>
-<hr>
-<p class="text-center">Have an account? <a href="/account/vendor/login/">Log In</a></p>
-</article>
 </div>
-
-  </aside>
-</div>
-</section>
-
 
 
 
 {% endblock %}
+
+
+
+
+
+
+
 
 

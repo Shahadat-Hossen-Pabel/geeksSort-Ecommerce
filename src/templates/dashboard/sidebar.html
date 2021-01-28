@@ -9,15 +9,15 @@
                                 Dashboard
                             </a>
                             <div class="sb-sidenav-menu-heading">Products</div>
-                            <a class="nav-link" href="{% url 'my_products' %}">
+                            <a class="nav-link" href="{% url 'my_active_products' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Active Products
                             </a>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'my_unapproved_products' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Unapproved Products
                             </a>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'my_inactive_products' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Inactive Products
                             </a>
@@ -73,7 +73,7 @@
 
                             <a class="nav-link" href="{% url 'product_list' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
-                                All Products
+                                Active Products
                             </a>
                             <a class="nav-link" href="{% url 'product_request' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
@@ -81,7 +81,7 @@
                             </a>
                             <a class="nav-link" href="{% url 'declined_product_request' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
-                                Declined Product Requests
+                                Rejected Products
                             </a>
                             <a class="nav-link" href="{% url 'hidden_product_list' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box-open"></i></div>
@@ -106,7 +106,7 @@
                             <div class="sb-sidenav-menu-heading">Vendors</div>
                             <a class="nav-link" href="{% url 'vendor_list' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
-                                All Vendors
+                                Active Vendors
                             </a>
                             <a class="nav-link" href="{% url 'deactivate_vendor_list' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>

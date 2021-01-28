@@ -45,20 +45,27 @@ $(document).ready(function() {
     <div class="card-body">
     		{{ form.media }}
 			<form action="" method="POST" enctype="multipart/form-data">{% csrf_token %}
+				<div class="card" style="background-color: #f9f9f9;">
+				  <div class="card-body">
 				<div class="form-row">
-					<div class="col-8 form-group">
+					<div class="col-7 form-group">
 						<label>Product Name</label>
 					  	{% render_field form.name class="form-control" %}
 					</div>
 					<div class="col form-group">
 						<label>Price</label>
 					  	{% render_field form.price class="form-control" %}
+					</div>
+					<div class="col form-group">
+						<label>Discount percentage</label>
+					  	{% render_field form.discount_percentage class="form-control" %}
 					</div> 
 					<div class="col form-group">
 						<label>Stock</label>
 					  	{% render_field form.stock class="form-control" %}
 					</div>
 				</div>
+
 				<div class="form-row">
 					<div class="col form-group">
 						<label>Category</label>
@@ -67,7 +74,14 @@ $(document).ready(function() {
 					<div class="col form-group">
 						<label>Upload Cover Image</label>
 					  	{% render_field form.image class="form-control" %}
-					</div> 
+					</div>
+					{% if form.instance.image %}
+					<div class="col-1 form-group">
+						<a href="{{ form.instance.image.url }}" target="_blank">
+							<img src="{{ form.instance.image.url }}" style="width: 40px;margin-top: 32px">
+						</a>
+					</div>
+					{% endif %}
 				</div>
 				<div class="form-row">
 					<div class="col form-group">
@@ -87,64 +101,89 @@ $(document).ready(function() {
 						{% render_field form.short_description rows="2" class="form-control" %}
 					</div>   
 				</div>
+
+
+
 				<div class="form-row">
 					<div class="col-sm-12">
 						<label>Long Description</label>
 						{% render_field form.description class="form-control" %}
 					</div>   
 				</div>
-				<div class="form-row">
-					<div class="col form-group">
-						<label>Is Out of Stoke ?</label>
-						{% render_field form.out_of_stock %}
-						<br>
-						<label>Deactive ?</label>
-						
-						<label class="switch">
-						  {% render_field form.deactivate %}
-						  <span class="slider round"></span>
-						</label>
-						<label class="checkbox-inline"></label>
 
-					</div>   
 				</div>
+			</div>
+
+				<div class="card" style="background-color: #f9f9f9;margin-top: 20px;">
+				  <div class="card-body">
+					<div class="form-row">
+						<div class="col form-group">
+							<label style="font-size: 20px;">Product Measurement</label>
+						</div>   
+					</div>
 				<div class="form-row">
 					<div class="col form-group">
-						<label>Width</label>
-					  	{% render_field form.width class="form-control" %}
+						<label>Width(cm)</label>
+					  	{% render_field form.width required="" class="form-control" %}
 					</div>
 					<div class="col form-group">
-						<label>Height</label>
-					  	{% render_field form.height class="form-control" %}
+						<label>Height(cm)</label>
+					  	{% render_field form.height required="" class="form-control" %}
 					</div>
 					<div class="col form-group">
-						<label>Depth</label>
-					  	{% render_field form.depth class="form-control" %}
+						<label>Depth(cm)</label>
+					  	{% render_field form.depth required="" class="form-control" %}
 					</div>
 					<div class="col form-group">
-						<label>weight</label>
-					  	{% render_field form.weight class="form-control" %}
+						<label>Weight(Ib)</label>
+					  	{% render_field form.weight required="" class="form-control" %}
 					</div>
 				</div>
-				<div class="form-row">
-					<div class="col form-group">
-						<label style="font-size: 20px;">Upload Additional Image for your product</label><small> (Optional)</small>
-					</div>   
+				</div>
+			</div>
+
+				<div class="card" style="background-color: #f9f9f9;margin-top: 20px;">
+				  <div class="card-body">
+
+					<div class="form-row">
+						<div class="col form-group">
+							<label style="font-size: 20px;">Upload Additional Image for your product</label><small> (Optional)</small>
+						</div>   
+					</div>
+
+				{{ image_form.management_form }}
+				{% for formx in image_form.forms %}
+				{% for hidden in formx.hidden_fields %}
+				    {{ hidden }}
+				{% endfor %}
+					<div class="form-row">
+						<div class="col form-group">
+							{% render_field formx.image class="form-control" %}
+						</div>
+						{% if formx.instance.image %}
+						<div class="col-1 form-group">
+							<a href="{{ formx.instance.image.url }}" target="_blank">
+								<img src="{{ formx.instance.image.url }}" style="width: 40px;">
+							</a>
+						</div>
+						{% endif %}
+					</div>
+				{% endfor %}
+
+				  </div>
 				</div>
 
-			{{ image_form.management_form }}
-			{% for formx in image_form.forms %}
-			{% for hidden in formx.hidden_fields %}
-			    {{ hidden }}
-			{% endfor %}
-				<div class="form-row">
-					<div class="col form-group">
-						{% render_field formx.image class="form-control" %}
-					</div>   
-				</div>
-			{% endfor %}
+          <div class="form-row" style="margin-top: 20px;">
+            <div class="col-12 form-group">
+                 <div class="custom-control custom-switch">
+                  {% render_field form.deactivate class="custom-control-input" %}
+                  <label class="custom-control-label" for="id_deactivate">Hide This product from Shop</label>
+                </div>
+            </div>
+          </div>
+
 			    <div class="form-group mt-3">
-			    	<button type="submit" class="btn btn-primary" style="float: right;">Save</button>
+			    	<button type="submit" class="btn btn-info" style="float: right;">Save</button>
 			    </div>                                          
 			</form>
     </div>

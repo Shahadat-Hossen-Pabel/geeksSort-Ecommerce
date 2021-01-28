@@ -3,71 +3,57 @@
 
 {% block content %}
 
-<section class="section-intro padding-y-sm" style="padding-top: 3%;
-padding-bottom: 5%;">
-  <div class="container">
-<aside class="col-md-6" style="margin: 0 auto;">
 
-<div class="card">
-<article class="card-body">
-<header class="mb-4">
-  <h4 class="card-title">Sign up</h4>
-</header>
-
-<center>
-    {% if form.errors %}
-        {% for field in form %}
-            {% for error in field.errors %}
-                <div class="alert alert-danger">
-                    <strong style="color: #f00">{{ error|escape }}</strong>
+<div class="container py-4 py-lg-5 my-4">
+  <div class="row">
+    <div class="col-md-3"></div>
+    <div class="col-md-6">
+      <div class="card border-0 box-shadow">
+        <div class="card-body">
+          <h2 class="h4 mb-1">Sign up</h2>
+            <form class="needs-validation" novalidate action="" method="POST">{% csrf_token %}
+              <div class="row">
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-fn">First Name</label>
+                    <input type="text" class="form-control" id="reg-fn" placeholder="" name="username" required="">
+                    <div class="invalid-feedback">Please enter your username!</div>
+                  </div>
                 </div>
-            {% endfor %}
-        {% endfor %}
-        {% for error in form.non_field_errors %}
-            <div class="alert alert-danger">
-                <strong style="color: #f00">{{ error|escape }}</strong>
-            </div>
-        {% endfor %}
-    {% endif %}
-</center>
-
-
-<form method="POST" action="">{% csrf_token %}
-  <div class="form-row">
-    <div class="col form-group">
-      <label>Username</label>
-        <input type="text" class="form-control" placeholder="" name="username" required="">
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-email">E-mail Address</label>
+                    <input type="email" class="form-control" placeholder="" id="reg-email" name="email" required="">
+                    <div class="invalid-feedback">Please enter valid email address!</div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input class="form-control" type="password" name="password" required="" id="reg-password">
+                    <div class="invalid-feedback">Please enter password!</div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="reg-password-confirm">Confirm Password</label>
+                    <input class="form-control" type="password" name="confirm_password" required="" id="reg-password-confirm">
+                    <div class="invalid-feedback">Passwords do not match!</div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right">
+                <a href="{% url 'vendor_register' %}">
+                  <button class="btn btn-primary" type="button"><i class="czi-user mr-2 ml-n1"></i>Back to Login</button>
+                </a>
+                <button class="btn btn-primary" type="submit"><i class="czi-user mr-2 ml-n1"></i>Sign Up</button>
+              </div>
+            </form>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="form-row">
-    <div class="col form-group">
-      <label>Email</label>
-        <input type="email" class="form-control" placeholder="" name="email" required="">
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="form-group col-md-6">
-      <label>Create password</label>
-        <input class="form-control" type="password" name="password" required="">
-    </div>
-    <div class="form-group col-md-6">
-      <label>Confirm password</label>
-        <input class="form-control" type="password" name="confirm_password" required="">
-    </div>
-  </div>
-    <div class="form-group mt-3">
-        <button type="submit" class="btn btn-primary btn-block"> Register  </button>
-    </div>                                         
-</form>
-<hr>
-<p class="text-center">Have an account? <a href="{% url 'login' %}">Log In</a></p>
-</article>
 </div>
-
-  </aside>
-</div>
-</section>
-
 
 
 

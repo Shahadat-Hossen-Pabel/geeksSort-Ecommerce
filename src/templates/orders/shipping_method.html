@@ -55,7 +55,7 @@
           <!-- Shipping address-->
           <h2 class="h6 pt-1 pb-3 mb-3 border-bottom">Choose shipping method</h2>
 
-			<form action="{% url 'add_shipping_method_and_create_order' %}" method="POST">{% csrf_token %}
+			<form action="{% url 'add_shipping_method' %}" method="POST">{% csrf_token %}
 
           <div class="table-responsive">
             <table class="table table-hover font-size-sm border-bottom">
@@ -72,38 +72,40 @@
                 <tr>
                   <td>
                     <div class="custom-control custom-radio mb-4">
-                      <input class="custom-control-input" type="radio" id="free_shipping" name="free_shipping" checked>
+                      <input class="custom-control-input" type="radio" id="free_shipping" name="shipping-method" checked="" value="free_shipping">
                       <label class="custom-control-label" for="free_shipping"></label>
                     </div>
                   </td>
-                  <td class="align-middle"><span class="text-dark font-weight-medium">{{ free_shipping_settings.shipping_name }} (Free Shipping)</span><br><span class="text-muted">Only United States</span></td>
+                  <td class="align-middle"><span class="text-dark font-weight-medium">{{ free_shipping_settings.shipping_name }} (Free Shipping)</span></td>
                   <td class="align-middle">{{ free_shipping_settings.delivery_time }}</td>
                   <td class="align-middle">$0.00</td>
                 </tr>
+                {% elif express_shipping %}
+                <tr>
+                  <td>
+                    <div class="custom-control custom-radio mb-4">
+                      <input class="custom-control-input" type="radio" id="free_shipping" name="shipping-method" checked="" value="express_shipping,10,{{ express_shipping_amount }}">
+                      <label class="custom-control-label" for="free_shipping"></label>
+                    </div>
+                  </td>
+                  <td class="align-middle"><span class="text-dark font-weight-medium">Express Shipping</span></td>
+                  <td class="align-middle">10 days</td>
+                  <td class="align-middle">${{ express_shipping_amount }}</td>
+                </tr>
                 {% else %}
-
-                <tr>
-                  <td>
-                    <div class="custom-control custom-radio mb-4">
-                      <input class="custom-control-input" type="radio" id="local" name="shipping-method">
-                      <label class="custom-control-label" for="local"></label>
-                    </div>
-                  </td>
-                  <td class="align-middle"><span class="text-dark font-weight-medium">Local Shipping</span><br><span class="text-muted">All addresses (default zone), United States &amp; Canada</span></td>
-                  <td class="align-middle">up to one week</td>
-                  <td class="align-middle">$10.00</td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="custom-control custom-radio mb-4">
-                      <input class="custom-control-input" type="radio" id="flat" name="shipping-method">
-                      <label class="custom-control-label" for="flat"></label>
-                    </div>
-                  </td>
-                  <td class="align-middle"><span class="text-dark font-weight-medium">Flat Rate</span><br><span class="text-muted">All addresses (default zone)</span></td>
-                  <td class="align-middle">5 - 7 days</td>
-                  <td class="align-middle">$33.85</td>
-                </tr>
+                {% for usps in usps_shipping %}
+                  <tr>
+                    <td>
+                      <div class="custom-control custom-radio mb-4">
+                        <input class="custom-control-input" {% if forloop.first %}checked=""{% endif %} type="radio" value="{{ usps.service_name }},{{ usps.transit_time }},{{ usps.total_charge.amount }}" id="local{{forloop.counter}}" name="shipping-method">
+                        <label class="custom-control-label" for="local{{forloop.counter}}"></label>
+                      </div>
+                    </td>
+                    <td class="align-middle"><span class="text-dark font-weight-medium">{{ usps.service_name }}</span></td>
+                    <td class="align-middle">{{ usps.transit_time }} days</td>
+                    <td class="align-middle">${{ usps.total_charge.amount }} USD</td>
+                  </tr>
+                {% endfor %}
 
                 {% endif %}
               </tbody>
@@ -111,7 +113,7 @@
           </div>
 
         <div class="d-none d-lg-flex pt-4 mt-3">
-          <div class="w-50 pr-3"><a class="btn btn-secondary btn-block" href="shop-cart.html"><i class="czi-arrow-left mt-sm-0 mr-1"></i><span class="d-none d-sm-inline">Back to Cart</span><span class="d-inline d-sm-none">Back</span></a></div>
+          <div class="w-50 pr-3"><a class="btn btn-secondary btn-block" href="{% url 'delivery_info' %}"><i class="czi-arrow-left mt-sm-0 mr-1"></i><span class="d-none d-sm-inline">Back</span><span class="d-inline d-sm-none">Back</span></a></div>
 
           <div class="w-50 pl-2">
             <button class="btn btn-primary btn-block" type="submit">
@@ -119,6 +121,21 @@
             </button>
           </div>
         </div>
+      <!-- Navigation (mobile)-->
+      <div class="row d-lg-none">
+        <div class="col-lg-8">
+          <div class="d-flex pt-4 mt-3">
+            <div class="w-50 pr-3"><a class="btn btn-secondary btn-block" href="{% url 'delivery_info' %}"><i class="czi-arrow-left mt-sm-0 mr-1"></i><span class="d-none d-sm-inline">Back</span><span class="d-inline d-sm-none">Back</span></a></div>
+            <div class="w-50 pl-2">
+              <button class="btn btn-primary btn-block" type="submit">
+                <span class="d-none d-sm-inline">Proceed to Payment</span><span class="d-inline d-sm-none">Next</span><i class="czi-arrow-right mt-sm-0 ml-1"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
 			</form>
         </section>
         <!-- Sidebar-->
@@ -130,7 +147,14 @@
               <div class="media align-items-center pb-2 border-bottom"><a class="d-block mr-2" href="shop-single-v1.html"><img width="64" src="{% if product.product.image_sm %}{{ product.product.image_sm.url }}{% else %}{{ product.product.image.url }}{% endif %}" alt="Product"/></a>
                 <div class="media-body">
                   <h6 class="widget-product-title">{{ product.product.name }}</h6>
-                  <div class="widget-product-meta"><span class="text-accent mr-2">${{ product.product_price }}</span><span class="text-muted">x {{ product.quantity }}</span></div>
+                  <div class="widget-product-meta">
+                  {% if product.product.is_discount_available %}
+                    <span class="text-accent mr-2">${{ product.product.discount_price }}</span>
+                    <del class="font-size-sm text-muted">${{ product.product.price }}</del>
+                    {% else %}
+                      <span class="text-accent mr-2">${{ product.product.price }}</span>
+                  {% endif %}
+                    <span class="text-muted">x {{ product.quantity }}</span></div>
                 </div>
               </div>
               {% endfor %}
@@ -138,28 +162,43 @@
               <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Subtotal:</span><span class="text-right">${{ cart_obj.cart_subtotal_amount|floatformat:2 }}</li>
               <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Shipping:</span><span class="text-right">—</span></li>
               <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Taxes:</span><span class="text-right">${{ cart_obj.get_tax_total|floatformat:2 }}</span></li>
-              <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Discount:</span><span class="text-right">—</span></li>
+              <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Discount:</span><span class="text-right">
+                {% if cart_obj.is_valid_promo %}
+                ${{ cart_obj.get_promo_amount|floatformat:2 }}
+                {% else %}
+                -
+                {% endif %}
+              </span></li>
             </ul>
-            <h3 class="font-weight-normal text-center my-4">${{ cart_obj.get_cart_total|floatformat:2 }}</h3>
-            <form class="needs-validation" method="post" novalidate>
+            <h3 class="font-weight-normal text-center my-4">
+                {% if cart_obj.is_valid_promo %}
+                ${{ cart_obj.get_cart_total_with_promo|floatformat:2 }}
+                {% else %}
+                ${{ cart_obj.get_cart_total|floatformat:2 }}
+                {% endif %}
+              
+            </h3>
+
+              {% if cart_obj.promo_code %}
+                <p style="font-size: 18px;font-weight: bold;">Promo Applied: {{ cart_obj.promo_code }}</p>
+                <a href="{% url 'remove_promo_code' %}">
+                <button class="btn btn-outline-primary btn-block" type="button">Remove promo code</button>
+                </a>
+              {% else %}
+              
+              <form method="POST" action="{% url 'apply_promo_code' %}" class="needs-validation" method="post" novalidate="">{% csrf_token %}
               <div class="form-group">
-                <input class="form-control" type="text" placeholder="Promo code" required>
+                <input class="form-control" type="text" placeholder="Promo code" required="" name="promo">
                 <div class="invalid-feedback">Please provide promo code.</div>
               </div>
-              <button class="btn btn-outline-primary btn-block" type="submit">Apply promo code</button>
-            </form>
+                <button class="btn btn-outline-primary btn-block" type="submit">Apply promo code</button>
+              </form>
+            {% endif %}
+
           </div>
         </aside>
       </div>
-      <!-- Navigation (mobile)-->
-      <div class="row d-lg-none">
-        <div class="col-lg-8">
-          <div class="d-flex pt-4 mt-3">
-            <div class="w-50 pr-3"><a class="btn btn-secondary btn-block" href="shop-cart.html"><i class="czi-arrow-left mt-sm-0 mr-1"></i><span class="d-none d-sm-inline">Back to Cart</span><span class="d-inline d-sm-none">Back</span></a></div>
-            <div class="w-50 pl-2"><a class="btn btn-primary btn-block" href="checkout-shipping.html"><span class="d-none d-sm-inline">Proceed to Payment</span><span class="d-inline d-sm-none">Next</span><i class="czi-arrow-right mt-sm-0 ml-1"></i></a></div>
-          </div>
-        </div>
-      </div>
+
     </div>
 
 {% endblock %}

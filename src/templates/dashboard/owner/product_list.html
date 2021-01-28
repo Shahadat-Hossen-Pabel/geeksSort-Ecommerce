@@ -5,7 +5,7 @@
 {% block bodyjs %}
 <script>
   $(document).ready(function() {
-        var table_url = "{% url 'all_product_list_dt' %}"
+        var table_url = "{% url 'all_product_list_dt' %}?condition=active"
         var table =  $('#shopDataTable').DataTable({
             dom: 'Bfrtip',
             order: [[ 0, "desc" ]],
@@ -35,7 +35,7 @@
 
   });
 
-  function loadUpdateform(self){
+  function loadOption(self){
     var url = $(self).attr("target_url")
     $.ajax({
       url: url,
@@ -43,8 +43,8 @@
       dataType: 'json',
       success: function (data) {
         $("#loadUpdateForm").html("");
-        $("#loadUpdateForm").html(data.html_form);
-        $("#myModalUpdate").modal()
+        $("#loadUpdateForm").html(data.option_html);
+        $("#product-option-modal").modal()
 
       }
     });
@@ -72,9 +72,15 @@
                       <th scope="col">ID</th>
                       <th scope="col">IMAGE</th>
                       <th scope="col">NAME</th>
-                      <th scope="col">PRICE</th>
-                      <th scope="col">VENDORS</th>
-                      <th scope="col">TOTAL ORDER</th>
+                      <th scope="col">VENDOR</th>
+                      <th scope="col">CATEGORY</th>
+                      <th scope="col">ORIGINAL PRICE</th>
+                      <th scope="col">DISCOUNT</th>
+                      <th scope="col">SELL PRICE</th>
+                      <th scope="col">SIZE</th>
+                      <th scope="col">COLOR</th>
+                      <th scope="col">COMMISSION PERCENTAGE</th>
+                      <th scope="col">STOCK</th>
                       <th scope="col">ACTION</th>
                     </tr>
                 </thead>

@@ -41,27 +41,27 @@
         <section class="col-lg-9">
         <div class="steps steps-light pt-2 pb-3 mb-5">
 
-          	<a class="step-item active current" href="shop-cart.html">
+          	<a class="step-item active current" href="javascript:;">
               <div class="step-progress"><span class="step-count">1</span></div>
               <div class="step-label"><i class="czi-cart"></i>Cart</div>
           	</a>
 
-            <a class="step-item" href="checkout-details.html">
+            <a class="step-item" href="javascript:;">
               <div class="step-progress"><span class="step-count">2</span></div>
               <div class="step-label"><i class="czi-user-circle"></i>Your details</div>
           	</a>
 
-            <a class="step-item" href="checkout-shipping.html">
+            <a class="step-item" href="javascript:;">
               <div class="step-progress"><span class="step-count">3</span></div>
               <div class="step-label"><i class="czi-package"></i>Shipping</div>
           	</a>
 
-            <a class="step-item" href="checkout-payment.html">
+            <a class="step-item" href="javascript:;">
               <div class="step-progress"><span class="step-count">4</span></div>
               <div class="step-label"><i class="czi-card"></i>Payment</div>
           	</a>
 
-            <a class="step-item" href="checkout-review.html">
+            <a class="step-item" href="javascript:;">
               <div class="step-progress"><span class="step-count">5</span></div>
               <div class="step-label"><i class="czi-check-circle"></i>Review</div>
           	</a>
@@ -74,14 +74,29 @@
                 <h3 class="product-title font-size-base mb-2"><a href="{% url 'product_details' product.product.slug %}" target="_blank">{{ product.product.name }}</a></h3>
                 <div class="font-size-sm"><span class="text-muted mr-2">Brand:</span>{{ product.product.vendor.company_name }}</div>
                 <div class="font-size-sm">
+                  {% if product.color %}
                 	<span>
                 		<span class="text-muted mr-2">Color:</span> {{ product.color|default:"-" }}
                 	</span>
+                  {% endif %}
+                  {% if product.size %}
                 	<span style="margin-left: 20px;">
                 		<span class="text-muted mr-2">Size:</span> {{ product.size|default:"-" }}
                 	</span>
+                  {% endif %}
                 </div>
-                <div class="font-size-lg text-accent pt-2">${{ product.product.price }}</div>
+                {% if product.product.is_discount_available %}
+                <div class="font-size-lg text-accent pt-2">
+                  <span class="text-accent">${{ product.product.discount_price }}</span>
+                  <del class="font-size-sm text-muted">${{ product.product.price }}</del>
+                </div>
+                {% else %}
+                <div class="font-size-lg text-accent pt-2">
+                  <span class="text-accent">${{ product.product.price }}</span>
+                </div>
+                {% endif %}
+
+
               </div>
             </div>
             <div class="pt-2 pt-sm-0 pl-sm-3 mx-auto mx-sm-0 text-center text-sm-left" style="max-width: 9rem;">
@@ -102,16 +117,33 @@
           <div class="cz-sidebar-static rounded-lg box-shadow-lg ml-lg-auto">
             <div class="text-center mb-4 pb-3 border-bottom">
               <h2 class="h6 mb-3 pb-1">Subtotal</h2>
-              <h3 class="font-weight-normal">$<span id="cardTotal">{{ cart_obj.cart_subtotal_amount|floatformat:2 }}</span></h3>
+              <h3 class="font-weight-normal">
+                {% if cart_obj.is_valid_promo %}
+                $<span id="cardTotal">{{ cart_obj.cart_subtotal_with_promo|floatformat:2 }}</span>
+                <br>
+                <del class="text-muted">${{ cart_obj.cart_subtotal_amount|floatformat:2 }}</del>
+                {% else %}
+                $<span id="cardTotal">{{ cart_obj.cart_subtotal_amount|floatformat:2 }}</span>
+                {% endif %}
+                
+              </h3>
             </div>
             <div class="accordion" id="order-options">
-              <form class="needs-validation" method="post" novalidate="">
+              {% if cart_obj.is_valid_promo %}
+                <p style="font-size: 18px;font-weight: bold;">Promo Applied: {{ cart_obj.promo_code }}</p>
+                <a href="{% url 'remove_promo_code' %}">
+                <button class="btn btn-outline-primary btn-block" type="button">Remove promo code</button>
+                </a>
+              {% else %}
+              
+              <form method="POST" action="{% url 'apply_promo_code' %}" class="needs-validation" method="post" novalidate="">{% csrf_token %}
               <div class="form-group">
-                <input class="form-control" type="text" placeholder="Promo code" required="">
+                <input class="form-control" type="text" placeholder="Promo code" required="" name="promo">
                 <div class="invalid-feedback">Please provide promo code.</div>
               </div>
               <button class="btn btn-outline-primary btn-block" type="submit">Apply promo code</button>
-            </form>
+              </form>
+            {% endif %}
             </div>
             <a class="btn btn-primary btn-shadow btn-block mt-4" href="{% url 'delivery_info' %}"><i class="czi-card font-size-lg mr-2"></i>Proceed to Checkout</a>
           </div>

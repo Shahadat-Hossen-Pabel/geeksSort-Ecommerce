@@ -5,6 +5,8 @@ from django.urls import reverse
 from paypal.standard.forms import PayPalPaymentsForm
 # Create your views here.
 
+from products.models import ProductWishList
+
 def myaccount(request):
 	template_name = "myaccount/profile.html"
 	context = {}
@@ -42,3 +44,17 @@ def order_details(request, id):
 		'form':form
 	}
 	return render(request, template_name, context)
+
+
+def product_wish_list(request):
+	template_name = "myaccount/product_wishlist_view.html"
+	products = ProductWishList.objects.filter(user=request.user)
+	context= {
+		"products":products,
+	}
+	return render(request, template_name,context)
+
+
+
+
+

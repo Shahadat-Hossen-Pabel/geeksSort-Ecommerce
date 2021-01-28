@@ -57,12 +57,12 @@ def login_view(request):
         password = form.cleaned_data.get('password')
         user = authenticate(username=username, password=password)
         login(request, user)
-        try:
-            is_vendor = user.vendor
-        except Exception as e:
-            is_vendor = False
-        if is_vendor:
-            return redirect("/dashboard/")
+        # try:
+        #     is_vendor = user.vendor
+        # except Exception as e:
+        #     is_vendor = False
+        # if is_vendor:
+        #     return redirect("/dashboard/")
         return redirect("/")
     context = {
         "form": form,

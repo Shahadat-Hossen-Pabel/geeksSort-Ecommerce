@@ -5,7 +5,7 @@
 {% block bodyjs %}
 <script>
   $(document).ready(function() {
-        var table_url = "{% url 'order_list_dt' %}?active=True"
+        var table_url = "{% url 'order_list_dt' %}?condition=delivered"
         var table =  $('#shopDataTable').DataTable({
             dom: 'Bfrtip',
             order: [[ 0, "desc" ]],
@@ -35,7 +35,7 @@
 
   });
 
-  function loadUpdateform(self){
+  function loadOption(self){
     var url = $(self).attr("target_url")
     $.ajax({
       url: url,
@@ -44,7 +44,7 @@
       success: function (data) {
         $("#loadUpdateForm").html("");
         $("#loadUpdateForm").html(data.html_form);
-        $("#myModalUpdate").modal()
+        $("#admin-order-option-modal").modal()
 
       }
     });
