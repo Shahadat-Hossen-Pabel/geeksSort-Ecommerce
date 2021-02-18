@@ -40,20 +40,20 @@
                                 Cancel Order
                             </a>
                             <div class="sb-sidenav-menu-heading">Payemnts</div>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'deu_payment' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Deu Payment
                             </a>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'payment_history' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Payment History
                             </a>
                             <div class="sb-sidenav-menu-heading">Settings</div>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'update_vendor_profile' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Profile
                             </a>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'vendor_change_password_view' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Change Password
                             </a>
@@ -134,11 +134,11 @@
 
 
                             <div class="sb-sidenav-menu-heading">Payemnts</div>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'vendor_deu_payment' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Deu Payment
                             </a>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'vendor_payment_history' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Payment History
                             </a>
@@ -158,12 +158,41 @@
                             </a>
 
                             <div class="sb-sidenav-menu-heading">Account Settings</div>
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'mobile_apps_view' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Apps
+                            </a>
+                            <a class="nav-link" href="{% url 'admin_change_password_view' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Change Password
                             </a>
 
 
+                            <div class="sb-sidenav-menu-heading">Pages</div>
+                            <a class="nav-link" href="{% url 'about_us_view' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                About us
+                            </a>
+                            <a class="nav-link" href="{% url 'conract_us_view' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Conract us
+                            </a>
+                            <a class="nav-link" href="{% url 'faq_view' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                FAQ
+                            </a>
+                            <a class="nav-link" href="{% url 'privacy_policy_view' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Privacy Policy
+                            </a>
+                            <a class="nav-link" href="{% url 'terms_of_use_view' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Terms of Use
+                            </a>
+                            <a class="nav-link" href="{% url 'refund_return_policy_view' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Refund & Return Policy
+                            </a>
                             {% endif %}
 
 

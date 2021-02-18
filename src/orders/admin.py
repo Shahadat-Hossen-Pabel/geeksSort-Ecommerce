@@ -7,6 +7,8 @@ from .models import (
 	OrderDeliveryInfo,
 	VendorOrder,
 	VendorOrderProduct,
+	CancelOrder,
+	BillingAddress
 	)
 # Register your models here.
 
@@ -20,5 +22,7 @@ admin.site.register(OrderDeliveryInfo)
 
 admin.site.register(VendorOrder)
 admin.site.register(VendorOrderProduct)
+admin.site.register(CancelOrder)
+admin.site.register(BillingAddress)
 
 

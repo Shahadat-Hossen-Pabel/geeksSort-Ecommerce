@@ -5,7 +5,10 @@
 {% block bodyjs %}
 <script>
   $(document).ready(function() {
-        var table_url = "{% url 'order_list_dt' %}?condition=delivered"
+        var start_date = "&start_date={{ start_date|default:'' }}"
+        var end_date = "&end_date={{ end_date|default:'' }}"
+
+        var table_url = "{% url 'order_list_dt' %}?condition=delivered" + start_date + end_date
         var table =  $('#shopDataTable').DataTable({
             dom: 'Bfrtip',
             order: [[ 0, "desc" ]],
@@ -23,13 +26,6 @@
                 "type": "POST",
                 "headers": {'X-CSRFToken': '{{ csrf_token }}'}
             }
-        });
-        $("#shopDataTable_filter").html("")
-        $("#shopDataTable_filter").append('<div class="col-sm-4" style="float: right;padding:0px;"><div class="input-group"><div class="input-group-prepend"><span class="input-group-text bg-info" style="color:#fff;"><i class="fa fa-search" aria-hidden="true"></i></span></div><input id="dataTableSearch" type="text" class="form-control" style="margin: 0px;"></div></div>')
-
-
-        $('#dataTableSearch').on( 'keyup', function () {
-            table.search(this.value).draw();
         });
 
 
@@ -59,23 +55,79 @@
     <ol class="breadcrumb mb-4 mt-2">
         <li class="breadcrumb-item active">Dashboard / Orders</li>
     </ol>
-<div class="card mb-4">
-    <div class="card-header">
-        <i class="fas fa-box mr-1"></i>
-        All Orders
+    <div class="row">
+      <div class="col-sm-4 col-sm-4"></div>
+      <div class="col-sm-8 col-sm-8">
+        <form action="" method="POST">{% csrf_token %}
+        <div class="date-filter" style="float: right;">
+          <div class="form-row">
+            <div class="col form-group">
+              <input class="form-control" type="date" name="start_date" required="" value="{{ start_date|default:'' }}">
+            </div>
+
+            <div class="col form-group">
+              <input class="form-control" type="date" name="end_date" required=""  value="{{ end_date|default:'' }}">
+            </div>
+
+            <div class="col form-group">
+              <button class="btn btn-info">Filter</button>
+            </div>
+          </div>
+        </div>
+        </form>
+      </div>
     </div>
+
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card text-white mb-4" style="background-color: #343a40 !important">
+                <div class="card-body">
+                <p>Total Order</p>
+                <h2>{{ total_order }}</h2>
+              </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card text-white mb-4" style="background-color: #343a40 !important">
+                <div class="card-body">
+                <p>Total Sell</p>
+                <h2>${{ total_sell|floatformat:2 }}</h2>
+              </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card text-white mb-4" style="background-color: #343a40 !important">
+                <div class="card-body">
+                <p>Total Tax</p>
+                <h2>${{ total_tax|floatformat:2 }}</h2>
+              </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card text-white mb-4" style="background-color: #343a40 !important">
+                <div class="card-body">
+                <p>Total Delivery</p>
+                <h2>${{ total_delivery|floatformat:2 }}</h2>
+              </div>
+            </div>
+        </div>
+    </div>
+
+
+<div class="card mb-4">
     <div class="card-body">
         <div class="table-responsive">
             <table id="shopDataTable" class="table table-bordered dt-responsive nowrap" style="width:100%; color: #7f7f7f !important;font-size: 14px;">
                 <thead>
                     <tr class="dtable_header">
-                      <th scope="col">ORDER ID</th>
-                      <th scope="col">ORDER BY</th>
-                      <th scope="col">ORDER AT</th>
-                      <th scope="col">VENDORS</th>
-                      <th scope="col">TOTAL AMOUNT</th>
-                      <th scope="col">SHIPING METHOD</th>
-                      <th scope="col">ACTION</th>
+                      <th scope="col">Order ID</th>
+                      <th scope="col">Payment ID</th>
+                      <th scope="col">Order BY</th>
+                      <th scope="col">Order AT</th>
+                      <th scope="col">Vendors</th>
+                      <th scope="col">Total Amount</th>
+                      <th scope="col">Shipping Method</th>
+                      <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>

@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from .models import (
 	Product, 
 	Category, 
@@ -7,18 +8,30 @@ from .models import (
 	ProductWishList,
 	ProductSize,
 	ProductColor,
+	ProductReview
 	)
 from vendors.models import Vendor
 from orders.models import Cart
 from django.http import JsonResponse
 from django.core.paginator import Paginator
 from django.db.models import Q
+from dashboard.models import GroceryShippingArea
+
 # Create your views here.
 
 def product_global_filter(request):
 	template_name = "products/filter_products.html"
 	search_q = request.GET.get('q')
+	search_filter = request.GET.get('filter')
 	page_number = request.GET.get('page')
+
+	category_list = []
+	subcategory_list = []
+	innercaegory_list = []
+	size_list = []
+	color_list = []
+	brand_list = []
+	price_range = []
 
 	category = request.GET.get('category')
 	subcategory = request.GET.get('subcategory')
@@ -29,8 +42,29 @@ def product_global_filter(request):
 	price_min = request.GET.get('price_min')
 	price_max = request.GET.get('price_max')
 
+	if category:
+		category_list = category.split(",")
+	if subcategory:
+		subcategory_list = subcategory.split(",")
+	if innercaegory:
+		innercaegory_list = innercaegory.split(",")
+	if size:
+		size_list = size.split(",")
+	if color:
+		color_list = color.split(",")
+	if brand:
+		brand_list = brand.split(",")
+	if price_min and price_max:
+		price_range.append(price_min)
+		price_range.append(price_max)
+
+
+
+	all_products = Product.objects.filter(approved=True, deactivate=False, rejected=False)
+
 	if search_q:
-		all_products = Product.objects.filter(
+		print("Search")
+		all_products = all_products.filter(
 			Q(name__icontains=search_q)|
 			Q(short_description__icontains=search_q)|
 			Q(description__icontains=search_q)|
@@ -40,15 +74,18 @@ def product_global_filter(request):
 			Q(vendor__company_name__icontains=search_q)
 			).distinct().order_by("?")
 
-	all_products = Product.objects.all()
-		# Q(category__sub_category__category__name__in=category.split(","))|
-		# Q(category__sub_category__name__in=subcategory.split(","))|
-		# Q(category__name__in=innercaegory.split(","))
-		# Q(size__size__in=size.split(","))|
-		# Q(color__color__in=color.split(","))|
-		# Q(price__gte=float(price_min))|
-		# Q(price__lte=float(price_max))
-		# ).distinct()
+	elif search_filter:
+		print("Filter")
+		all_products = all_products.filter(
+			Q(price__range=price_range) &
+			Q(category__sub_category__category__name__in=category_list)|
+			Q(category__sub_category__name__in=subcategory_list)|
+			Q(category__name__in=innercaegory_list)|
+			Q(size__size__in=size_list)|
+			Q(color__color__in=color_list)|
+			Q(vendor__company_name__in=brand_list)
+			).distinct().order_by("?")
+
 	
 	paginator = Paginator(all_products, 20)
 	products = paginator.get_page(page_number)
@@ -69,8 +106,18 @@ def product_global_filter(request):
 		"product_colors":product_colors,
 		"vendors":vendors,
 		"search_q":search_q,
+		"category_list":category_list,
+		"subcategory_list":subcategory_list,
+		"innercaegory_list":innercaegory_list,
+		"size_list":size_list,
+		"color_list":color_list,
+		"brand_list":brand_list,
+		"price_min":price_min,
+		"price_max":price_max,
+		"search_filter":search_filter
 	}
 	return render(request, template_name, context)
+
 
 
 def search_product(request):
@@ -101,7 +148,15 @@ def search_product(request):
 
 def product_details(request, slug):
 	template_name = "products/product_details.html"
+	grocery_obj = GroceryShippingArea.objects.last()
+	if grocery_obj:
+		grocery_area = grocery_obj.zipcodes.split(",")
+	else:
+		grocery_area = []
+
+
 	product = Product.objects.get(slug=slug)
+
 	try:
 		get_cart_session_id = request.session['cart_id']
 	except Exception as e:
@@ -126,6 +181,8 @@ def product_details(request, slug):
 		"product":product,
 		"this_product_exists":this_product_exists,
 		"in_wish_list":in_wish_list,
+		"grocery_area":grocery_area,
+		"grocery_obj":grocery_obj
 	}
 	return render(request, template_name,context)
 
@@ -140,7 +197,7 @@ def category_details(request, slug):
 		category = None
 
 	if category:
-		all_products = Product.objects.filter(category__sub_category__category=category)
+		all_products = Product.objects.filter(category__sub_category__category=category, approved=True, deactivate=False, rejected=False)
 		paginator = Paginator(all_products, 20)
 		products = paginator.get_page(page_number)
 		category_name = category.name
@@ -177,7 +234,7 @@ def sub_category_details(request, slug):
 		category = None
 
 	if category:
-		all_products = Product.objects.filter(category__sub_category=category)
+		all_products = Product.objects.filter(category__sub_category=category, approved=True, deactivate=False, rejected=False)
 		paginator = Paginator(all_products, 20)
 		products = paginator.get_page(page_number)
 		category_name = category.name
@@ -213,7 +270,7 @@ def product_category_details(request, slug):
 		category = None
 	print(category)
 	if category:
-		all_products = Product.objects.filter(category=category)
+		all_products = Product.objects.filter(category=category, approved=True, deactivate=False, rejected=False)
 		paginator = Paginator(all_products, 20)
 		products = paginator.get_page(page_number)
 		category_name = category.name

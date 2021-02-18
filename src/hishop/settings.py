@@ -42,7 +42,6 @@ INSTALLED_APPS = [
     'widget_tweaks',
     'ckeditor',
     'ckeditor_uploader',
-    'paypal.standard.ipn',
     #my app
     'products',
     'orders',
@@ -165,6 +164,90 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 CKEDITOR_UPLOAD_PATH = "product_dec_images/"
 
-PAYPAL_TEST = True
 
-PAYPAL_PAYMENT_ACCOUNT = "rasel.laravel-facilitator@gmail.com"
+PAYPAL_TEST = True
+PAYPAL_CLIENT_ID = "Af2f4ERV379xCMt3Zpo_nywydb6lOLIfnYeQmXs81dgqwNs6_ep9O29e4Mf_dJ0EDwiolIL6cTdmhkY-"
+PAYPAL_SECRET_ID = "EExsvoFvSgguL5i3G-K4UtzJXuRkL3Qln7D3QsTvlh7pUvHqo4Ud1J8ylthR0pertMK-4wDgGbmLVuI5"
+
+
+if DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_USE_TLS = True
+    EMAIL_HOST = 'smtp.gmail.com'
+    EMAIL_HOST_USER = "15303002@iubat.edu"
+    EMAIL_HOST_PASSWORD = "tm@shawon469084.."
+    EMAIL_PORT = 587
+
+
+
+CKEDITOR_CONFIGS = {
+    'default': {
+        'width': '100%',
+        # 'height': 500,
+        'skin': 'moono-lisa',
+        # 'skin': 'office2013',
+        # "removePlugins": "stylesheetparser",
+        'toolbar': 'CustomToolbarConfig',
+        'toolbar_CustomToolbarConfig': [
+            {'name': 'basicstyles',
+             'items': ['Bold', 'Italic', 'Underline', 'Strike', 'Subscript', 'Superscript', 'RemoveFormat']},
+            {'name': 'paragraph',
+             'items': ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', '-',
+                       'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock', '-', 'BidiLtr', 'BidiRtl',]},
+            {'name': 'links', 'items': ['Link', 'Unlink', 'Youtube']},
+            {'name': 'insert',
+             'items': ['Image', 'Table', 'HorizontalRule', 'Smiley', 'SpecialChar']},
+            '/',
+            {'name': 'styles', 'items': ['Styles', 'Format', 'Font', 'FontSize']},
+            {'name': 'colors', 'items': ['TextColor', 'BGColor']},
+            {'name': 'tools', 'items': ['Maximize', 'Preview' ,'ShowBlocks']},
+            {'name': 'extra','items': ['CodeSnippet'],},
+            '/',  # put this to force next toolbar on new line
+        ],
+        # 'toolbarGroups': [{ 'name': 'document', 'groups': [ 'mode', 'document', 'doctools' ] }],
+        # 'height': 291,
+        # 'width': '100%',
+        # 'filebrowserWindowHeight': 725,
+        # 'filebrowserWindowWidth': 940,
+        'toolbarCanCollapse': True,
+        # 'mathJaxLib': '//cdn.mathjax.org/mathjax/2.2-latest/MathJax.js?config=TeX-AMS_HTML',
+        'tabSpaces': 4,
+        'extraPlugins': ','.join([
+            'html5audio',
+            'uploadimage',
+            # your extra plugins here
+            'div',
+            'youtube',
+            'autolink',
+            'autoembed',
+            'embedsemantic',
+            'autogrow',
+            'codesnippet',
+            # 'devtools',
+            'widget',
+            'lineutils',
+            'clipboard',
+            'dialog',
+            'dialogui',
+            'elementspath',
+            'templates'
+        ]),
+    }
+}
+
+CKEDITOR_UPLOAD_PATH = "uploads/"
+CKEDITOR_RESTRICT_BY_DATE = False
+# CKEDITOR_IMAGE_BACKEND = "pillow"
+# CKEDITOR_THUMBNAIL_SIZE = (320, 200)
+CKEDITOR_FORCE_JPEG_COMPRESSION = True
+CKEDITOR_IMAGE_QUALITY = 75
+CKEDITOR_BASEPATH = "/static/ckeditor/ckeditor/"
+CKEDITOR_RESTRICT_BY_USER = True
+
+
+
+
+
+

@@ -60,6 +60,34 @@ from .views import (
     vendor_active_deactive,
 
     orders_details,
+    orders_mark_as_shipment,
+    # pages
+    mobile_apps_view,
+    about_us_view,
+    conract_us_view,
+    faq_view,
+    privacy_policy_view,
+    terms_of_use_view,
+    refund_return_policy_view,
+
+    # vendor payment
+    deu_payment,
+    send_payment_request,
+    payment_history,
+    vendor_deu_payment,
+    vendor_payment_history,
+    cancel_orders_details,
+    cancel_orders_accept,
+    cancel_orders_regect,
+    load_vendor_payment_request,
+    pay_vendor_payment_request,
+    load_payment_request,
+    update_vendor_profile,
+    vendor_change_password_view,
+    admin_change_password_view,
+    my_cancel_orders_details,
+    dashboard_shipping_price_create_or_update,
+    my_orders_is_complete
 	)
 
 
@@ -76,8 +104,13 @@ urlpatterns = [
     path('dashboard/vendor/my-pending-order/', my_pending_orders, name='my_pending_orders'),
     path('dashboard/vendor/my-cancel-orders/', my_cancel_orders, name='my_cancel_orders'),
     path('dashboard/vendor/my-order/<int:id>/details/', my_orders_details, name='my_orders_details'),
+    path('dashboard/vendor/update-profile/', update_vendor_profile, name='update_vendor_profile'),
+    path('dashboard/vendor/change-password/', vendor_change_password_view, name='vendor_change_password_view'),
+    path('dashboard/vendor/my_cancel_orders_details/<int:id>/', my_cancel_orders_details, name='my_cancel_orders_details'),
+    path('dashboard/vendor/my_orders_is_complete/<int:id>/', my_orders_is_complete, name='my_orders_is_complete'),
     #superuser
     path('dashboard/admin/', admin_dashboard_home, name='admin_dashboard_home'),
+    path('dashboard/admin/change-password/', admin_change_password_view, name='admin_change_password_view'),
     #products
     path('dashboard/admin/products/', product_list, name='product_list'),
     path('dashboard/admin/product-requests/', product_request, name='product_request'),
@@ -88,6 +121,7 @@ urlpatterns = [
     path('dashboard/admin/product_rejected/<int:id>/', product_rejected, name='product_rejected'),
     path('dashboard/admin/product_commission_update/<int:id>/', product_commission_update, name='product_commission_update'),
     path('dashboard/admin/admin_orders/<int:id>/details/', orders_details, name='orders_details'),
+    path('dashboard/admin/dashboard_shipping_price_create_or_update/', dashboard_shipping_price_create_or_update, name='dashboard_shipping_price_create_or_update'),
 
     #vendors
     path('dashboard/admin/vendors/', vendor_list, name='vendor_list'),
@@ -101,7 +135,7 @@ urlpatterns = [
     #superuser settings
     path('dashboard/admin/properties/', dashboard_properties, name='dashboard_properties'),
     path('dashboard/admin/properties_logo_create_update/', dashboard_properties_logo_create_update, name='dashboard_properties_logo_create_update'),
-    path('dashboard/admin/shipping_method/', dashboard_shipping_method, name='dashboard_shipping_method'),
+    path('dashboard/admin/shipping-method/', dashboard_shipping_method, name='dashboard_shipping_method'),
     path('dashboard/admin/shipping_method_create_update/', dashboard_free_shipping_create_or_update, name='dashboard_free_shipping_create_or_update'),
     path('dashboard/admin/glossary_zipcode_create_update/', dashboard_glossary_zipcode_create_or_update, name='dashboard_glossary_zipcode_create_or_update'),
     #slider
@@ -136,15 +170,32 @@ urlpatterns = [
 
     # vendor_active_deactive
     path('dashboard/admin/vendor_active_deactive/<int:id>/', vendor_active_deactive, name='vendor_active_deactive'),
+    path('dashboard/admin/orders_mark_as_shipment/<int:id>/', orders_mark_as_shipment, name='orders_mark_as_shipment'),
+    # pages
+    path('dashboard/admin/mobile-apps-view/', mobile_apps_view, name='mobile_apps_view'),
+    path('dashboard/admin/about-us-view/', about_us_view, name='about_us_view'),
+    path('dashboard/admin/conract-us-view/', conract_us_view, name='conract_us_view'),
+    path('dashboard/admin/faq-view/', faq_view, name='faq_view'),
+    path('dashboard/admin/privacy-policy-view/', privacy_policy_view, name='privacy_policy_view'),
+    path('dashboard/admin/terms-of-use-view/', terms_of_use_view, name='terms_of_use_view'),
+    path('dashboard/admin/refund-return-policy-view/', refund_return_policy_view, name='refund_return_policy_view'),
+   
+    # vendor payment
+    path('dashboard/vendor/deu-payment/', deu_payment, name='deu_payment'),
+    path('dashboard/vendor/send-payment-request/', send_payment_request, name='send_payment_request'),
+    path('dashboard/vendor/payment-history/', payment_history, name='payment_history'),
+
+    # vendor payment for admin
+    path('dashboard/admin/vendor-deu-payment/', vendor_deu_payment, name='vendor_deu_payment'),
+    path('dashboard/admin/vendor-payment-history/', vendor_payment_history, name='vendor_payment_history'),
+    path('dashboard/admin/cancel_orders_details/<int:id>/', cancel_orders_details, name='cancel_orders_details'),
+    path('dashboard/admin/cancel_orders_accept/<int:id>/', cancel_orders_accept, name='cancel_orders_accept'),
+    path('dashboard/admin/cancel_orders_regect/<int:id>/', cancel_orders_regect, name='cancel_orders_regect'),
+    path('dashboard/admin/load_vendor_payment_request/<int:id>/', load_vendor_payment_request, name='load_vendor_payment_request'),
+    path('dashboard/admin/pay_vendor_payment_request/<int:id>/', pay_vendor_payment_request, name='pay_vendor_payment_request'),
+    path('dashboard/admin/load_payment_request/<int:id>/', load_payment_request, name='load_payment_request'),
     
     
-
-
-
-
-
-
-
 
 ]
 

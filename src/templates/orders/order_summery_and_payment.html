@@ -2,95 +2,192 @@
 {% load static %}
 {% load widget_tweaks %}
 
+{% block css %}
+<style>
+	.paypal-button-number-1{
+		display: none;
+	}
+</style>
+{% endblock %}
+
+{% block bodyjs %}
+<script src="https://www.paypal.com/sdk/js?client-id={{ client_id }}&currency={{ currency }}" xmlns="http://www.w3.org/1999/html"></script>
+
+<script>
+    let paymentID = $('#id_order_id')[0];
+    let paymentForm = $('#dummy_payment_form')[0];
+    paypal.Buttons({
+        createOrder: function (data, actions) {
+            // This function sets up the details of the transaction, including the amount and line item details.
+            return actions.order.create({
+                intent: "CAPTURE",
+				payer: {
+				name: {
+				  given_name: "PayPal",
+				  surname: "Customer"
+				},
+				address: {
+				  address_line_1: '123 ABC Street',
+				  address_line_2: 'Apt 2',
+				  admin_area_2: 'San Jose',
+				  admin_area_1: 'CA',
+				  postal_code: '95121',
+				  country_code: 'US'
+				},
+				email_address: "customer@domain.com",
+				phone: {
+				  phone_type: "MOBILE",
+				  phone_number: {
+				    national_number: "14082508100"
+				  }
+				}
+				},
+                purchase_units: [{
+                    amount: {
+                        value: '0.10',
+                        currency_code: 'USD',
+                    },
+                    description: 'this is just test',
+                }],
+            });
+        },
+        onApprove: function (data, actions) {
+            // This function captures the funds from the transaction.
+            return actions.order.capture().then(function (details) {
+                // This function is called after successful payment.
+                // First, hide the paypay buttons
+                $('#paypal-button').addClass('hidden');
+                // then populate dummy form order_id                    
+                paymentID.value = data.orderID;
+                //and finally - submit the dummy form to the backend
+                paymentForm.submit();
+            });
+        }
+    }).render('#paypal-button');
+    //This function displays Smart Payment Buttons on your web page.
+</script>
+
+
+{% endblock %}
+ 
 {% block content %}
-<section class="section-content padding-y">
-<div class="container">
-<div class="row">
-<aside class="col-sm-7">
-	<div class="card mb-3">
-		<article class="card-body">
-			<header class="mb-4">
-				<h4 class="card-title">Order Summery</h4>
-			</header>
-				<div class="row">
-					{% for vendor in order.vendororder_set.all %}
-						{% for product in vendor.vendororderproduct_set.all %}
-						<div class="col-md-12">
-							<figure class="itemside  mb-3">
-								<div class="aside"><img src="{{ product.product.image.url }}" class="border img-xs"></div>
-								<figcaption class="info">
-									<p>{{ product.product.name }}</p>
-									<span>{{ product.quantity }}x ${{ product.product_price }} = Total: ${{ product.get_price }} </span>
-								</figcaption>
-							</figure>
-						</div>
-						{% endfor %}
-					{% endfor %}
-				</div>
-		</article>
-		<article class="card-body border-top">
 
-			<dl class="row">
-			  <dt class="col-sm-10">Subtotal: <span class="float-right text-muted">{{ order.order_total_qty }} items</span></dt>
-			  <dd class="col-sm-2 text-right"><strong>${{ order.order_subtotal_amount|floatformat:2 }}</strong></dd>
+    <div class="page-title-overlap bg-dark pt-4">
+      <div class="container d-lg-flex justify-content-between py-2 py-lg-3">
+        <div class="order-lg-2 mb-3 mb-lg-0 pt-lg-2">
+        </div>
+        <div class="order-lg-1 pr-lg-4 text-center text-lg-left">
+          <h1 class="h3 text-light mb-0">Checkout</h1>
+        </div>
+      </div>
+    </div>
 
-	<!-- 		  <dt class="col-sm-10">Discount: <span class="float-right text-muted">10% offer</span></dt> -->
-			  <!-- <dd class="col-sm-2 text-danger text-right"><strong>$29</strong></dd> -->
+    <div class="container pb-5 mb-2 mb-md-4">
+      <div class="row">
+        <section class="col-lg-9">
+         <div class="steps steps-light pt-2 pb-3 mb-5">
 
-			  <dt class="col-sm-10">Delivery charge: <span class="float-right text-muted">Express delivery</span></dt>
-			  <dd class="col-sm-2 text-right"><strong>${{ order.get_delivery_total|floatformat:2 }}</strong></dd>
+          	<a class="step-item active" href="javascript:;">
+              <div class="step-progress"><span class="step-count">1</span></div>
+              <div class="step-label"><i class="czi-cart"></i>Cart</div>
+          	</a>
 
-			  <dt class="col-sm-10">Tax: <span class="float-right text-muted">8.87%</span></dt>
-			  <dd class="col-sm-2 text-right text-success"><strong>${{ order.get_tax_total|floatformat:2 }}</strong></dd>
+            <a class="step-item active" href="javascript:;">
+              <div class="step-progress"><span class="step-count">2</span></div>
+              <div class="step-label"><i class="czi-user-circle"></i>Your details</div>
+          	</a>
 
-			  <dt class="col-sm-10">Total:</dt>
-			  <dd class="col-sm-2 text-right"><strong class="h5 text-dark">${{ order.get_order_total|floatformat:2 }}</strong></dd>
-			</dl>
+            <a class="step-item active current" href="javascript:;">
+              <div class="step-progress"><span class="step-count">3</span></div>
+              <div class="step-label"><i class="czi-package"></i>Shipping</div>
+          	</a>
 
-		</article>
-	</div>
-</aside>
+            <a class="step-item active" href="javascript:;">
+              <div class="step-progress"><span class="step-count">4</span></div>
+              <div class="step-label"><i class="czi-card"></i>Payment</div>
+          	</a>
 
-<aside class="col-sm-5">
-<div class="card">
-  <div class="card-body">
-  <h4 class="card-title mb-4">Delivery info</h4>
-	  <div class="row">
-	  <div class="col">
-	  	{{ delivery_info.address|linebreaks|safe }}
-<!-- 		  <p>
-		  	First Name: {{ delivery_info.first_name }}<br>
-		  	Last Name: {{ delivery_info.last_name }}<br>
-		  	Email: {{ delivery_info.email }}<br>
-		  	Phone: {{ delivery_info.phone }}<br>
-		  </p> -->
-	  </div>
-<!-- 	  <div class="col">
-	  	<p>
-	  		Address: {{ delivery_info.address }}<br>
-	  		City: {{ delivery_info.city }}<br>
-	  		State: {{ delivery_info.state }}<br>
-	  		Country: {{ delivery_info.country }}<br>
-	  		Zip: {{ delivery_info.zipcode }}<br>
-	  	</p>
-	  </div> -->
-	  </div>
-  </div>
-</div>
-<div class="card" style="margin-top: 10px;">
-  <div class="card-body">
-	<header class="mb-4">
-		<h4 class="card-title">Payment and Conform your Order</h4>
-	</header>
-		<p class="text-center text-muted">Connect your PayPal account and use it to pay your bills. You'll be redirected to PayPal to add your billing information.</p>
-		<p class="text-center">
-			{{ form.render }}
-			<br><br>
-		</p>
-  </div>
-</div>
-</aside>
-</div>
-</div>
-</section>
+            <a class="step-item" href="javascript:;">
+              <div class="step-progress"><span class="step-count">5</span></div>
+              <div class="step-label"><i class="czi-check-circle"></i>Review</div>
+          	</a>
+        </div>
+
+          <!-- Shipping address-->
+          <h2 class="h6 pt-1 pb-3 mb-3 border-bottom">Choose Payment method</h2>
+			<form method="post" id='dummy_payment_form' action="">{% csrf_token %}
+			{{ form }}
+			</form>
+		<div class="row">
+			<div class="col-lg-4 pt-4 pt-lg-0"></div>
+			<div class="col-lg-4 pt-4 pt-lg-0">
+				<div id="paypal-button" class="text-center"></div>
+			</div>
+		</div>
+			
+        </section>
+        <!-- Sidebar-->
+        <aside class="col-lg-3 pt-4 pt-lg-0">
+          <div class="cz-sidebar-static rounded-lg box-shadow-lg ml-lg-auto">
+            <div class="widget mb-3">
+              <h2 class="widget-title text-center">Order summary</h2>
+              {% for product in cart_obj.cartproduct_set.all %}
+              <div class="media align-items-center pb-2 border-bottom"><a class="d-block mr-2" href="shop-single-v1.html"><img width="64" src="{% if product.product.image_sm %}{{ product.product.image_sm.url }}{% else %}{{ product.product.image.url }}{% endif %}" alt="Product"/></a>
+                <div class="media-body">
+                  <h6 class="widget-product-title">{{ product.product.name }}</h6>
+                  <div class="widget-product-meta">
+                  {% if product.product.is_discount_available %}
+                    <span class="text-accent mr-2">${{ product.product.sell_price }}</span>
+                    <del class="font-size-sm text-muted">${{ product.product.price }}</del>
+                    {% else %}
+                      <span class="text-accent mr-2">${{ product.product.price }}</span>
+                  {% endif %}
+                    <span class="text-muted">x {{ product.quantity }}</span></div>
+                </div>
+              </div>
+              {% endfor %}
+            <ul class="list-unstyled font-size-sm pb-2 border-bottom">
+              <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Subtotal:</span><span class="text-right">${{ cart_obj.cart_subtotal_amount|floatformat:2 }}</li>
+              <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Shipping:</span><span class="text-right">${{ cart_obj.get_delivery_total }}</span></li>
+              <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Taxes:</span><span class="text-right">${{ cart_obj.get_tax_total|floatformat:2 }}</span></li>
+              <li class="d-flex justify-content-between align-items-center"><span class="mr-2">Discount:</span><span class="text-right">
+                {% if cart_obj.is_valid_promo %}
+                ${{ cart_obj.get_promo_amount|floatformat:2 }}
+                {% else %}
+                -
+                {% endif %}
+              </span></li>
+            </ul>
+            <h3 class="font-weight-normal text-center my-4">
+                {% if cart_obj.is_valid_promo %}
+                ${{ cart_obj.get_cart_total_with_promo|floatformat:2 }}
+                {% else %}
+                ${{ cart_obj.get_cart_total|floatformat:2 }}
+                {% endif %}
+              
+            </h3>
+
+              {% if cart_obj.promo_code %}
+                <p style="font-size: 18px;font-weight: bold;">Promo Applied: {{ cart_obj.promo_code }}</p>
+                <a href="{% url 'remove_promo_code' %}">
+                <button class="btn btn-outline-primary btn-block" type="button">Remove promo code</button>
+                </a>
+              {% else %}
+              
+              <form method="POST" action="{% url 'apply_promo_code' %}" class="needs-validation" method="post" novalidate="">{% csrf_token %}
+              <div class="form-group">
+                <input class="form-control" type="text" placeholder="Promo code" required="" name="promo">
+                <div class="invalid-feedback">Please provide promo code.</div>
+              </div>
+                <button class="btn btn-outline-primary btn-block" type="submit">Apply promo code</button>
+              </form>
+            {% endif %}
+
+          </div>
+        </aside>
+      </div>
+    </div>
+
+
+
 {% endblock %}

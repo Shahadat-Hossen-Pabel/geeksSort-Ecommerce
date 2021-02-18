@@ -24,13 +24,6 @@
                 "headers": {'X-CSRFToken': '{{ csrf_token }}'}
             }
         });
-        $("#shopDataTable_filter").html("")
-        $("#shopDataTable_filter").append('<div class="col-sm-4" style="float: right;padding:0px;"><div class="input-group"><div class="input-group-prepend"><span class="input-group-text bg-info" style="color:#fff;"><i class="fa fa-search" aria-hidden="true"></i></span></div><input id="dataTableSearch" type="text" class="form-control" style="margin: 0px;"></div></div>')
-
-
-        $('#dataTableSearch').on( 'keyup', function () {
-            table.search(this.value).draw();
-        });
 
 
   });
@@ -62,7 +55,7 @@
 <div class="card mb-4">
     <div class="card-header">
         <i class="fas fa-box mr-1"></i>
-        All Products
+        Product Requests
     </div>
     <div class="card-body">
         <div class="table-responsive">
@@ -70,18 +63,18 @@
                 <thead>
                     <tr class="dtable_header">
                       <th scope="col">ID</th>
-                      <th scope="col">IMAGE</th>
-                      <th scope="col">NAME</th>
-                      <th scope="col">VENDOR</th>
-                      <th scope="col">CATEGORY</th>
-                      <th scope="col">ORIGINAL PRICE</th>
-                      <th scope="col">DISCOUNT</th>
-                      <th scope="col">SELL PRICE</th>
-                      <th scope="col">SIZE</th>
-                      <th scope="col">COLOR</th>
-                      <th scope="col">COMMISSION PERCENTAGE</th>
-                      <th scope="col">STOCK</th>
-                      <th scope="col">ACTION</th>
+                      <th scope="col">Image</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Vendor</th>
+                      <th scope="col">Category</th>
+                      <th scope="col">Original Price</th>
+                      <th scope="col">Discount</th>
+                      <th scope="col">Sell Price</th>
+                      <th scope="col">Size</th>
+                      <th scope="col">Color</th>
+                      <th scope="col">Commission Percentange</th>
+                      <th scope="col">Stock</th>
+                      <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>

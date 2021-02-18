@@ -6,7 +6,7 @@
 <style>
 
 .custom-card-image {
-    height: 250px;
+    height: 330px;
     width: 100%;
 }
   
@@ -155,21 +155,21 @@ $(document).ready(function() {
                   <div class="widget">
                       <select class="form-control" name="category" id="filterCategory" multiple="multiple">
                         {% for category in categorys %}
-                        <option value="{{ category.name }}">{{ category.name }}</option>
+                        <option value="{{ category.name }}" {% if category.name in category_list %} selected="" {% endif %}>{{ category.name }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="sub_category" id="filterSubCategory" multiple="multiple">
-                        {% for subcategory in sub_categorys %}
-                        <option value="{{ subcategory.name }}">{{ subcategory.name }}</option>
+                        {% for subcategory in sub_categorys %} 
+                        <option value="{{ subcategory.name }}" {% if subcategory.name in subcategory_list %} selected="" {% endif %}>{{ subcategory.name }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="inner_category" id="filterInnerCategory" multiple="multiple">
                         {% for inner_caegory in inner_categorys %}
-                        <option value="{{ inner_caegory.name }}">{{ inner_caegory }}</option>
+                        <option value="{{ inner_caegory.name }}" {% if inner_caegory.name in innercaegory_list %} selected="" {% endif %}>{{ inner_caegory }}</option>
                         {% endfor %}
                       </select>
                   </div>
@@ -180,21 +180,21 @@ $(document).ready(function() {
                   <div class="widget">
                       <select class="form-control" name="size" id="filterSize" multiple="multiple">
                         {% for product_size in product_sizes %}
-                        <option value="{{ product_size.size }}">{{ product_size.size }}</option>
+                        <option value="{{ product_size.size }}" {% if product_size.size in size_list %} selected="" {% endif %}>{{ product_size.size }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="color" id="filterColor" multiple="multiple">
                         {% for product_color in product_colors %}
-                        <option value="{{ product_color.color }}">{{ product_color.color }}</option>
+                        <option value="{{ product_color.color }}" {% if roduct_color.color in color_list %} selected="" {% endif %}>{{ product_color.color }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="brand" id="filterBrand" multiple="multiple">
                         {% for vendor in vendors %}
-                        <option value="{{ vendor.company_name }}">{{ vendor.company_name }}</option>
+                        <option value="{{ vendor.company_name }}" {% if vendor.company_name in brand_list %} selected="" {% endif %}>{{ vendor.company_name }}</option>
                         {% endfor %}
                       </select>
                   </div>
@@ -203,23 +203,20 @@ $(document).ready(function() {
               <div class="widget mb-4 pb-4 border-bottom">
                 <h3 class="widget-title">Price</h3>
                   <div class="widget">
-                    <div class="cz-range-slider" data-start-min="0" data-start-max="2000" data-min="0" data-max="2000" data-step="0">
-                      <div class="cz-range-slider-ui"></div>
                       <div class="d-flex pb-1">
                         <div class="w-50 pr-2 mr-2">
                           <div class="input-group input-group-sm">
                             <div class="input-group-prepend"><span class="input-group-text">$</span></div>
-                            <input class="form-control cz-range-slider-value-min" name="price_min" id="price_min" type="text">
+                            <input class="form-control cz-range-slider-value-min" name="price_min" id="price_min" type="number" min="0" value="{{ price_min|default:'0' }}">
                           </div>
                         </div>
                         <div class="w-50 pl-2">
                           <div class="input-group input-group-sm">
                             <div class="input-group-prepend"><span class="input-group-text">$</span></div>
-                            <input class="form-control cz-range-slider-value-max" name="price_max" id="price_max" type="text">
+                            <input class="form-control cz-range-slider-value-max" name="price_max" id="price_max" type="number"  min="1" value="{{ price_max|default:'2000' }}">
                           </div>
                         </div>
                       </div>
-                    </div>
                 </div>
             </div>
               <div class="card mb-grid-gutter">
@@ -241,7 +238,7 @@ $(document).ready(function() {
 
           <div class="row mx-n2 mt-4">
             {% for product in products %}
-            <div class="col-md-3 col-sm-4 px-2 mb-4">
+            <div class="col-md-3 col-sm-3 px-2 mb-4">
               
               <div class="card product-card card-static card-custom">
                   {% if product.is_discount_available %}
@@ -255,7 +252,7 @@ $(document).ready(function() {
                   <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
                   {% if product.is_discount_available %}
                   <div class="product-price" style="margin-bottom: 0.3rem;">
-                    <span class="text-accent">${{ product.discount_price }}</span>
+                    <span class="text-accent">${{ product.sell_price }}</span>
                     <del class="font-size-sm text-muted">${{ product.price }}</del>
                   </div>
                   {% else %}

@@ -27,7 +27,7 @@
                   {% endfor %}
               {% endif %}
           </center>
-          <form class="needs-validation" novalidate action="" method="POST">
+          <form class="needs-validation" novalidate action="" method="POST">{% csrf_token %}
             <div class="input-group-overlay form-group">
               <div class="input-group-prepend-overlay"><span class="input-group-text"><i class="czi-mail"></i></span></div>
               <input name="username" class="form-control prepended-form-control"  placeholder="Email or Username"  required="" type="text">

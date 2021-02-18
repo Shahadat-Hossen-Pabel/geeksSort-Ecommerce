@@ -78,11 +78,11 @@ def vendor_login_view(request):
         user = authenticate(username=username, password=password)
         login(request, user)
         try:
-            is_vendor = user.vendor
+            is_vendor = request.user.vendor
         except Exception as e:
             is_vendor = False
         if is_vendor:
-            return redirect("/dashboard/")
+            return redirect("/dashboard/vendor/")
         return redirect("/")
     context = {
         "form": form,
@@ -104,7 +104,9 @@ def vendor_register_view(request):
         vendor.save()
         new_user = authenticate(username=user.username, password=password)
         login(request, new_user)
-        return redirect("/dashboard/")
+        return redirect("/dashboard/vendor/")
+    else:
+        print(form.errors)
 
     context = {
         "form": form,
@@ -131,22 +133,22 @@ def register_view(request):
     return render(request, "registration/registration.html", context)
 
 
-def change_password(request):
-    if request.method == 'POST':
-        form = PasswordChangeForm(request.user, request.POST)
-        if form.is_valid():
-            user = form.save()
-            update_session_auth_hash(request, user)
-            messages.success(request, _('Your password was successfully updated!'))
-            return redirect('/')
-        else:
-            messages.error(request, _('Please correct the error below.'))
-    else:
-        form = PasswordChangeForm(request.user)
-    context = {
-        "form": form,
-    }
-    return render(request, "registration/change_password.html", context)
+# def change_password(request):
+#     if request.method == 'POST':
+#         form = PasswordChangeForm(request.user, request.POST)
+#         if form.is_valid():
+#             user = form.save()
+#             update_session_auth_hash(request, user)
+#             messages.success(request, _('Your password was successfully updated!'))
+#             return redirect('/')
+#         else:
+#             messages.error(request, _('Please correct the error below.'))
+#     else:
+#         form = PasswordChangeForm(request.user)
+#     context = {
+#         "form": form,
+#     }
+#     return render(request, "registration/change_password.html", context)
 
 
 @deprecate_current_app

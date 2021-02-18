@@ -87,7 +87,7 @@
                 </div>
                 {% if product.product.is_discount_available %}
                 <div class="font-size-lg text-accent pt-2">
-                  <span class="text-accent">${{ product.product.discount_price }}</span>
+                  <span class="text-accent">${{ product.product.sell_price }}</span>
                   <del class="font-size-sm text-muted">${{ product.product.price }}</del>
                 </div>
                 {% else %}

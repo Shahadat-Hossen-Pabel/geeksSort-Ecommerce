@@ -24,13 +24,6 @@
                 "headers": {'X-CSRFToken': '{{ csrf_token }}'}
             }
         });
-        $("#shopDataTable_filter").html("")
-        $("#shopDataTable_filter").append('<div class="col-sm-4" style="float: right;padding:0px;"><div class="input-group"><div class="input-group-prepend"><span class="input-group-text bg-info" style="color:#fff;"><i class="fa fa-search" aria-hidden="true"></i></span></div><input id="dataTableSearch" type="text" class="form-control" style="margin: 0px;"></div></div>')
-
-
-        $('#dataTableSearch').on( 'keyup', function () {
-            table.search(this.value).draw();
-        });
 
 
   });
@@ -62,20 +55,21 @@
 <div class="card mb-4">
     <div class="card-header">
         <i class="fas fa-box mr-1"></i>
-        All Orders
+        Pending Orders
     </div>
     <div class="card-body">
         <div class="table-responsive">
             <table id="shopDataTable" class="table table-bordered dt-responsive nowrap" style="width:100%; color: #7f7f7f !important;font-size: 14px;">
                 <thead>
                     <tr class="dtable_header">
-                      <th scope="col">ORDER ID</th>
-                      <th scope="col">ORDER BY</th>
-                      <th scope="col">ORDER AT</th>
-                      <th scope="col">VENDORS</th>
-                      <th scope="col">TOTAL AMOUNT</th>
-                      <th scope="col">SHIPING METHOD</th>
-                      <th scope="col">ACTION</th>
+                      <th scope="col">Order ID</th>
+                      <th scope="col">Payment ID</th>
+                      <th scope="col">Order BY</th>
+                      <th scope="col">Order AT</th>
+                      <th scope="col">Vendors</th>
+                      <th scope="col">Total Amount</th>
+                      <th scope="col">Shipping Method</th>
+                      <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>

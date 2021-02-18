@@ -8,7 +8,10 @@ from .models import (
 	ProductCategory,
 	ProductSize,
 	ProductColor,
-    ProductCommissionPercentage
+    ProductCommissionPercentage,
+    ProductSizeGuide,
+    ProductSizeMeasurement,
+    ProductReview
 	)
 
 
@@ -32,7 +35,7 @@ class ProductColorForm(forms.ModelForm):
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        exclude = ['vendor', 'slug', 'approved', 'discount_price']
+        exclude = ['vendor', 'slug', 'approved', 'sell_price', 'tax_amount']
         widgets = {
             'image': forms.FileInput()
         }
@@ -45,10 +48,22 @@ class ProductImageForm(forms.ModelForm):
             'image': forms.FileInput()
         }
 
+class ProductSizeGuideForm(forms.ModelForm):
+    class Meta:
+        model = ProductSizeGuide
+        exclude = ['product']
+
+class ProductSizeMeasurementForm(forms.ModelForm):
+    class Meta:
+        model = ProductSizeMeasurement
+        exclude = ['product']
+
 
 def get_product_image_formset(ext): 
 	return inlineformset_factory(Product, ProductImage, form=ProductImageForm, extra=ext)
 
+def get_product_size_guid_formset(ext): 
+    return inlineformset_factory(Product, ProductSizeGuide, form=ProductSizeGuideForm, extra=ext)
 
 
 class CategoryForm(forms.ModelForm):
@@ -61,13 +76,17 @@ class SubCategoryForm(forms.ModelForm):
         model = SubCategory
         exclude = ['slug']
 
+
 class ProductCategoryForm(forms.ModelForm):
     class Meta:
         model = ProductCategory
         exclude = ['slug']
 
 
-
+class ProductReviewForm(forms.ModelForm):
+    class Meta:
+        model = ProductReview
+        exclude = ['user', 'product', 'vendor_order_id']
 
 
 

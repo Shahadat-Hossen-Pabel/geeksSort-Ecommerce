@@ -2,6 +2,16 @@
 {% load static %}
 {% load widget_tweaks %}
 
+{% block css %}
+<style>
+  .card-header{
+/*    background-color: #fff;
+    color: #000;*/
+  }
+</style>
+{% endblock %}
+
+
 {% block bodyjs %}
 <script>
   $(document).ready(function() {
@@ -112,10 +122,10 @@
                 <thead>
                     <tr class="dtable_header">
                       <th scope="col">ID</th>
-                      <th scope="col">NAME</th>
-                      <th scope="col">TOTAL SUBCATEGORYS</th>
-                      <th scope="col">TOTAL PRODUCTS</th>
-                      <th scope="col">ACTION</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Total Subcategories</th>
+                      <th scope="col">Total Products</th>
+                      <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -152,11 +162,11 @@
                 <thead>
                     <tr class="dtable_header">
                       <th scope="col">ID</th>
-                      <th scope="col">NAME</th>
-                      <th scope="col">CATEGORY</th>
-                      <th scope="col">TOTAL SUB CATEGORYS</th>
-                      <th scope="col">TOTAL PRODUCTS</th>
-                      <th scope="col">ACTION</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Category</th>
+                      <th scope="col">Total Subcategories</th>
+                      <th scope="col">Total PRODUCTS</th>
+                      <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -194,9 +204,9 @@
                 <thead>
                     <tr class="dtable_header">
                       <th scope="col">ID</th>
-                      <th scope="col">NAME</th>
-                      <th scope="col">SUB CATEGORY</th>
-                      <th scope="col">TOTAL PRODUCTS</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Subcategories</th>
+                      <th scope="col">Total Products</th>
                       <th scope="col">ACTION</th>
                     </tr>
                 </thead>

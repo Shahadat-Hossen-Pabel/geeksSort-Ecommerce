@@ -1,4 +1,7 @@
 from .models import Category, SubCategory, ProductCategory
-
+from dashboard.models import MobileApps
 def categories(request):
-	return {'categories': Category.objects.all()}
+	return {
+		'apps': MobileApps.objects.last(),
+		'categories': Category.objects.all()
+	}

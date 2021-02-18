@@ -14,7 +14,11 @@
             {% render_field form.commission class="form-control" id="su-commission" required="" %}
             <div class="invalid-feedback">Please fill in commission percentage.</div>
           </div>
-          <button class="btn btn-primary btn-shadow" type="submit">Approve & Save</button>
+          <div class="form-group">
+            <label for="su-commission">Tax Percentage</label>
+            <input type="number" name="tax" value="{{ product.tax_percentage }}" step="0.01" required="" id="su-taxt" class="form-control">
+          </div>
+          <button class="btn btn-primary btn-shadow" type="submit">Approve/Save</button>
           <a href="{% url 'product_rejected' product.id %}">
             <button class="btn btn-primary btn-shadow" type="button">Reject</button>
           </a>

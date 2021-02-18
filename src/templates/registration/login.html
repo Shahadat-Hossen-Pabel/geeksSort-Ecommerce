@@ -10,7 +10,23 @@
       <div class="card border-0 box-shadow">
         <div class="card-body">
           <h2 class="h4 mb-5">Login</h2>
-          <form class="needs-validation" novalidate action="" method="POST">
+          <center>
+              {% if form.errors %}
+                  {% for field in form %}
+                      {% for error in field.errors %}
+                          <div class="alert alert-danger">
+                              <strong style="color: #f00">{{ error|escape }}</strong>
+                          </div>
+                      {% endfor %}
+                  {% endfor %}
+                  {% for error in form.non_field_errors %}
+                      <div class="alert alert-danger">
+                          <strong style="color: #f00">{{ error|escape }}</strong>
+                      </div>
+                  {% endfor %}
+              {% endif %}
+          </center>
+          <form class="needs-validation" novalidate action="" method="POST">{% csrf_token %}
             <div class="input-group-overlay form-group">
               <div class="input-group-prepend-overlay"><span class="input-group-text"><i class="czi-mail"></i></span></div>
               <input name="username" class="form-control prepended-form-control"  placeholder="Email or Username"  required="" type="text">

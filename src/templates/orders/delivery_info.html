@@ -2,18 +2,23 @@
 {% load static %}
 {% load widget_tweaks %}
 
+{% block bodyjs %}
+<script>
+  function checkUncheckBillingAddress(self) {
+    if($(self).is(":checked")){
+      $("#billingAddress").hide()
+    }else if($(self).is(":not(:checked)")){
+      $("#billingAddress").show()
+    }
+  }
+</script>
+{% endblock %}
+
+
 {% block content %}
     <div class="page-title-overlap bg-dark pt-4">
       <div class="container d-lg-flex justify-content-between py-2 py-lg-3">
         <div class="order-lg-2 mb-3 mb-lg-0 pt-lg-2">
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb breadcrumb-light flex-lg-nowrap justify-content-center justify-content-lg-start">
-              <li class="breadcrumb-item"><a class="text-nowrap" href="index.html"><i class="czi-home"></i>Home</a></li>
-              <li class="breadcrumb-item text-nowrap"><a href="shop-grid-ls.html">Shop</a>
-              </li>
-              <li class="breadcrumb-item text-nowrap active" aria-current="page">Checkout</li>
-            </ol>
-          </nav>
         </div>
         <div class="order-lg-1 pr-lg-4 text-center text-lg-left">
           <h1 class="h3 text-light mb-0">Checkout</h1>
@@ -53,7 +58,7 @@
         </div>
 
           <!-- Shipping address-->
-          <h2 class="h6 pt-1 pb-3 mb-3 border-bottom">Shipping address</h2>
+      <h2 class="h6 border-bottom" style="background-color: #eaeaea;padding: 10px;">Shipping address</h2>
 
 			<form action="{% url 'create_shipping_details' %}" method="POST">{% csrf_token %}
 				<div class="form-row">
@@ -101,6 +106,62 @@
 					</div> 
 				</div>
 
+        <div class="form-row">
+          <div class="form-group">
+            <label>
+              {% render_field form.is_billing_info onclick="checkUncheckBillingAddress(this);" %} Billing address is same as shipping
+            </label>      
+          </div>  
+        </div>
+
+        <div id="billingAddress" style="{% if not delivery_info.is_billing_info %}display: none;{% endif %}">
+          <h2 class="h6 border-bottom" style="background-color: #eaeaea;padding: 10px;">Billing address</h2>
+          <div class="form-row">
+            <div class="col form-group">
+              <label>First name</label>
+              {% render_field billing_form.billing_first_name class="form-control" %}
+            </div>
+            <div class="col form-group">
+              <label>Last name</label>
+                {% render_field billing_form.billing_last_name class="form-control" %}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col form-group">
+              <label>Email</label>
+                {% render_field billing_form.billing_email class="form-control" %}
+            </div> 
+            <div class="col form-group">
+              <label>Phone</label>
+                {% render_field billing_form.billing_phone class="form-control" %}
+            </div> 
+          </div>
+          <div class="form-group">
+            <label>Adress</label>
+            {% render_field billing_form.billing_address rows="2" class="form-control" %}
+            </div>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label>City</label>
+              {% render_field billing_form.billing_city class="form-control" %}
+            </div> 
+            <div class="form-group col-md-6">
+              <label>State</label>
+              {% render_field billing_form.billing_state class="form-control custom-select" %}
+            </div> 
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label>Country</label>
+              {% render_field billing_form.billing_country class="form-control" %}
+            </div> 
+            <div class="form-group col-md-6">
+              <label>Zip</label>
+              {% render_field billing_form.billing_zipcode class="form-control" %}
+            </div> 
+          </div>
+        </div>
+
 	          <div class="d-none d-lg-flex pt-4 mt-3">
 	            <div class="w-50 pr-3"><a class="btn btn-secondary btn-block" href="{% url 'cart' %}"><i class="czi-arrow-left mt-sm-0 mr-1"></i><span class="d-none d-sm-inline">Back</span><span class="d-inline d-sm-none">Back</span></a></div>
 
@@ -137,7 +198,7 @@
                   <h6 class="widget-product-title">{{ product.product.name }}</h6>
                   <div class="widget-product-meta">
                   {% if product.product.is_discount_available %}
-                    <span class="text-accent mr-2">${{ product.product.discount_price }}</span>
+                    <span class="text-accent mr-2">${{ product.product.sell_price }}</span>
                     <del class="font-size-sm text-muted">${{ product.product.price }}</del>
                     {% else %}
                       <span class="text-accent mr-2">${{ product.product.price }}</span>

@@ -42,20 +42,22 @@
         <!-- Footer-->
         <div class="modal-footer flex-wrap justify-content-between bg-info font-size-md" style="border-radius: 0px;background-color: #eee !important;">
           <div class="px-2 py-1">
-            <span>Subtotal: </span><span><b>${{ order.order_subtotal_amount }}</b></span>
           </div>
           <div class="px-2 py-1">
-            <span>Text total: </span><span><b>${{ order.get_tax_total }}</b></span>
           </div>
           <div class="px-2 py-1">
-            <span>Order total: </span><span><b>${{ order.get_order_total }}</b></span>
+             <span>Subtotal: </span><span><b>${{ order.order_subtotal_amount }}</b></span>
           </div>
         </div>
 
         <div class="modal-footer flex-wrap bg-default font-size-md">
-          <button type="button" class="btn btn-info">Mark as Done</button>
-          <button type="button" class="btn btn-info">Download Invoice</button>
+          {% if not order.is_complete %}
+          <a href="{% url 'my_orders_is_complete' order.id %}">
+            <button type="button" class="btn btn-info">Mark as Done</button>
+          </a>
+          {% endif %}
         </div>
+
       </div>
     </div>
   </div>

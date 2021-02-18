@@ -10,7 +10,6 @@
 		{% block js %}{% endblock %}
 	</head>
 	<body class="toolbar-enabled">
-		{% include 'alert.html' %}
 		{% include 'header.html' %}
 		{% block content %}{% endblock %}
 		{% include 'footer.html' %}
@@ -18,5 +17,6 @@
 		{% include 'login_modal.html' %}
 		{% include 'js.html' %}
 		{% block bodyjs %}{% endblock %}
+		{% include 'alert.html' %}
 	</body>
 </html>

@@ -13,6 +13,6 @@ def vendor_details(request,id):
 	products = paginator.get_page(page_number)
 	context = {
 		"products":products,
-		"vendor_name":vendor.company_name,
+		"vendor":vendor,
 	}
 	return render(request, template_name, context)

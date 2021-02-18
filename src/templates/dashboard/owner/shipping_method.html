@@ -56,14 +56,60 @@
   <div class="card mb-4">
       <div class="card-header">
           <i class="fas fa-box mr-1"></i>
-          Glossary shipping area
+          Shipping Price Between $(1-50)
+      </div>
+      <div class="card-body">
+        <form action="{% url 'dashboard_shipping_price_create_or_update' %}" method="POST" enctype="multipart/form-data">{% csrf_token %}
+          <div class="form-row">
+            <div class="col form-group">
+              <label>Shipping Amount when cart amount less then and equal $10.</label>
+                {% render_field shipping_form.amount_lte_10 class="form-control" %}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col form-group">
+              <label>Shipping Amount when cart amount less then and equal $20.</label>
+                {% render_field shipping_form.amount_lte_20 class="form-control" %}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col form-group">
+              <label>Shipping Amount when cart amount less then and equal $30.</label>
+                {% render_field shipping_form.amount_lte_30 class="form-control" %}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col form-group">
+              <label>Shipping Amount when cart amount less then and equal $40.</label>
+                {% render_field shipping_form.amount_lte_40 class="form-control" %}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col form-group">
+              <label>Shipping Amount when cart amount less then and equal $50.</label>
+                {% render_field shipping_form.amount_lte_50 class="form-control" %}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col-12 form-group">
+              <button type="submit" style="float: right;" class="btn btn-info">Save</button>
+            </div> 
+          </div>
+        </form>
+      </div>
+  </div>
+
+  <div class="card mb-4">
+      <div class="card-header">
+          <i class="fas fa-box mr-1"></i>
+          Grocery shipping area
       </div>
       <div class="card-body">
         <form action="{% url 'dashboard_glossary_zipcode_create_or_update' %}" method="POST" enctype="multipart/form-data">{% csrf_token %}
           <div class="form-row">
             <div class="col-12 form-group">
               <label>Zip Code</label>
-                {% render_field glossary_form.zipcodes rows="2" class="form-control" placeholder="12345,43434,45545" %}
+                {% render_field glossary_form.zipcodes rows="2" class="form-control" placeholder="123,1234,12345" %}
             </div>
           </div>
           <div class="form-row">

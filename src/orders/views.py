@@ -1,37 +1,61 @@
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.template.loader import render_to_string
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.urls import reverse
 from django.conf import settings
-from paypal.standard.forms import PayPalPaymentsForm
+
 from .models import (
 	Cart, 
 	CartProduct, 
 	DeliveryAddress, 
-	Order, 
+	Order,
+	OrderStatus,
 	VendorOrder,
 	VendorOrderProduct,
 	OrderDeliveryInfo,
-	OrderDeliveryMethod
+	BillingAddress
 	)
-from products.models import Product
+from products.models import Product, ProductReview
+from products.forms import ProductReviewForm
 import random
 import string
-from .forms import DeliveryAddressForm
+from .forms import (
+	DeliveryAddressForm, 
+	PayPalPaymentsForm, 
+	CancelOrderForm,
+	BillingAddressForm
+)
 from vendors.models import Vendor
 
-from dashboard.models import FreeShippingSettings, GlossaryShippingArea
+from dashboard.models import FreeShippingSettings, GroceryShippingArea, ShippingPriceSettings
 
 from .usps_api_request import get_shipping_slots
 
+from paypalcheckoutsdk.core import LiveEnvironment, SandboxEnvironment, PayPalHttpClient
+from paypalcheckoutsdk.orders import OrdersGetRequest
+
+from django.views.generic import FormView
+
+
+
 # Create your views here.
+
+def get_random_string():
+    letters = string.ascii_lowercase
+    return ''.join(random.choice(letters) for i in range(12))
+
 
 def add_to_cart(request):
 	data = dict()
 	if request.method == "POST":
 		product = Product.objects.get(id=int(request.POST.get("product")))
-		redirect_url = "/product/{}/".format(product.slug)
+		buy_now = request.GET.get("buy_now")
+		if buy_now:
+			redirect_url = "/order/shipping-info/"
+		else:
+			redirect_url = "/product/{}/".format(product.slug)
 		quantity = request.POST.get("quantity")
 		size = request.POST.get("size") or ""
 		color = request.POST.get("color") or ""
@@ -43,22 +67,27 @@ def add_to_cart(request):
 				cart_obj.save()
 		except Exception as e:
 			if request.user.is_authenticated:
-				cart_obj = Cart.objects.create(user=request.user)
+				cart_obj = Cart.objects.create(user=request.user, id_no=get_random_string())
 			else:
-				cart_obj = Cart.objects.create()
+				cart_obj = Cart.objects.create(id_no=get_random_string())
 
 			request.session['cart_id'] = cart_obj.id
 
-		CartProduct.objects.create(
-			cart=cart_obj,
-			product=product,
-			product_price=product.get_price(),
-			quantity=int(quantity),
-			color=color,
-			size=size
-		)
+		pro_existis = CartProduct.objects.filter(cart=cart_obj, product=product).exists()
+		if not pro_existis:
+			CartProduct.objects.create(
+				cart=cart_obj,
+				product=product,
+				product_price=product.get_price(),
+				quantity=int(quantity),
+				color=color,
+				size=size,
+				tax_amount=product.tax_amount
+			)
 
 		data["cart_item"] = cart_obj.cartproduct_set.count()
+
+		messages.success(request, 'Added To Cart')
 
 	return redirect(redirect_url)
 
@@ -71,6 +100,7 @@ def remove_form_cart(request,id):
 		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
 		cart_obj.cartproduct_set.get(product=product).delete()
 		redirect_url = "/product/{}/".format(product.slug)
+		messages.success(request, 'Removed From Cart')
 	except Exception as e:
 		data["cart_found"] = False
 
@@ -135,7 +165,6 @@ def delivery_info(request):
 	except Exception as e:
 		return redirect("/")
 
-	# DeliveryAddressForm
 	try:
 		delivery_info = DeliveryAddress.objects.get(user=request.user)
 		form = DeliveryAddressForm(instance=delivery_info)
@@ -143,10 +172,21 @@ def delivery_info(request):
 		delivery_info = None
 		form = DeliveryAddressForm()
 
+	try:
+		billing_info = BillingAddress.objects.get(billing_user=request.user)
+		billing_form = BillingAddressForm(instance=billing_info)
+	except Exception as e:
+		billing_info = None
+		billing_form = BillingAddressForm()
+
+	
+
 	context= {
 		"delivery_info":delivery_info,
 		"form":form,
 		"cart_obj":cart_obj,
+		"billing_info":billing_info,
+		"billing_form":billing_form,
 	}
 	return render(request, template_name,context)
 
@@ -183,37 +223,34 @@ def remove_promo_code(request):
 	return redirect(request.META.get('HTTP_REFERER'))
 
 
-def get_random_string():
-    letters = string.ascii_lowercase
-    return ''.join(random.choice(letters) for i in range(12))
-
 ORDER_ADDRESS_FORMAT = '''
-Personal Info:
-First Name: {}
-Last Name: {}
-Email: {}
-Phone: {}
+{} {}
+{}, {}
+{}
+{}, {}, {}
+{}
+'''.strip()
 
-Delivery Info:
-Address: {}
-City: {}
-State: {}
-Country: {}
-Zip: {}
-
+ORDER_BILLING_ADDRESS_FORMAT = '''
+{} {}
+{}, {}
+{}
+{}, {}, {}
+{}
 '''.strip()
 
 def express_shipping_cost(amount):
-	if amount <= 9:
-		return 2.00
-	if amount >= 10 and amount <=20:
-		return 3.00
+	shipping_price = ShippingPriceSettings.objects.last()
+	if amount <= 10:
+		return shipping_price.amount_lte_10
+	if amount >= 11 and amount <=20:
+		return shipping_price.amount_lte_20
 	elif amount >= 21 and amount <=30:
-		return 4.00
+		return shipping_price.amount_lte_30
 	elif amount >= 31 and amount <=40:
-		return 5.00
+		return shipping_price.amount_lte_40
 	elif amount >= 41 and amount <=50:
-		return 6.00
+		return shipping_price.amount_lte_50
 
 
 @login_required
@@ -231,11 +268,26 @@ def create_shipping_details(request):
 		except Exception as e:
 			form = DeliveryAddressForm(request.POST)
 
+		try:
+			billing_info = BillingAddress.objects.get(billing_user=request.user)
+			billing_form = BillingAddressForm(request.POST, instance=billing_info)
+		except Exception as e:
+			billing_form = BillingAddressForm(request.POST)
+
 		if form.is_valid():
-			print("valid form")
 			delivery_info = form.save()
 			delivery_info.user = request.user
 			delivery_info.save()
+
+			if billing_form.is_valid():
+				print("billing valid")
+				delivery_info = billing_form.save()
+				delivery_info.billing_user = request.user
+				delivery_info.save()
+			else:
+				print(billing_form.errors)
+
+
 		else:
 			print(form.errors)
 
@@ -283,7 +335,7 @@ def shipping_method(request):
 
 	if not free_shipping and not express_shipping:
 		try:
-			shipping_data = get_shipping_slots(ship_to)
+			shipping_data = get_shipping_slots(ship_to, cart_obj)
 			if shipping_data['meta']['code'] == 200:
 				usps_shipping = shipping_data['data']['rates']
 			else:
@@ -295,9 +347,9 @@ def shipping_method(request):
 	elif free_shipping and express_shipping:
 		express_shipping = False
 
-	print(free_shipping)
-	print(usps_shipping)
-	print(express_shipping)
+	# print(free_shipping)
+	# print(usps_shipping)
+	# print(express_shipping)
 
 	context= {
 		"cart_obj":cart_obj,
@@ -328,106 +380,230 @@ def add_shipping_method(request):
 		return redirect("/order/payment-and-order-confirmation/") 
 
 
-@login_required
-def order_summery_and_payment(request):
+class PayPalCheckOutView(FormView):    
+	"""Handle a PayPal payments"""
+	form_class = PayPalPaymentsForm
 	template_name = "orders/order_summery_and_payment.html"
+	# success_url = '/payment-success-page/'
+	PAYPAL_CLIENT_ID = settings.PAYPAL_CLIENT_ID
+	PAYPAL_CLIENT_SECRET = settings.PAYPAL_SECRET_ID
+	# Production or Sandbox PayPal environment
+	PAYPAL_SERVER = settings.PAYPAL_TEST
+
+	def check_payment_status(self, order_id):
+		""" Checks payment status and return True if it paid or False if it not """
+
+		# handle PayPal environment - production or sandbox
+		if self.PAYPAL_SERVER:
+			environment_case = SandboxEnvironment
+		else: 
+			environment_case = LiveEnvironment
+
+		# connect to PayPal REST API and get the status of this order_id
+		environment = environment_case(client_id=self.PAYPAL_CLIENT_ID, client_secret=self.PAYPAL_CLIENT_SECRET)
+		client = PayPalHttpClient(environment)
+		request = OrdersGetRequest(order_id)
+		# form the response. You could put this in try block and handle IOError or other exceptions
+		response = client.execute(request)
+		#get the status of this payment
+		result = response.result['status'].lower()
+		#return True if it is completed
+		return result == 'completed'
+
+	def get_context_data(self, **kwargs):       
+		context = super().get_context_data(**kwargs)
+		try:
+			get_cart_session_id = self.request.session['cart_id']
+			self.cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+		except Exception as e:
+			return redirect("/")
+
+		if self.cart_obj.is_valid_promo():
+			amount = self.cart_obj.get_cart_total_with_promo()
+		else:
+			amount = self.cart_obj.get_cart_total()
+
+		context['delivery_info'] = DeliveryAddress.objects.get(user=self.request.user)
+		context['cart_obj'] = self.cart_obj
+		context['client_id'] = self.PAYPAL_CLIENT_ID
+		context['amount'] = float(amount) 
+		context['currency'] = 'USD'
+		context['description'] = 'Some payment description to the user'
+
+		return context
+
+
+	def form_valid(self, form):
+		order_id = form.cleaned_data['order_id']
+		result_status = self.check_payment_status(order_id)
+		if result_status:
+			try:
+				get_cart_session_id = self.request.session['cart_id']
+				cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+			except Exception as e:
+				return redirect("/")
+
+			order = Order.objects.create(
+				id_no = cart_obj.id_no,
+				user = self.request.user,
+				promo_code = cart_obj.promo_code,
+				delivery_method = cart_obj.delivery_method,
+				delivery_time = cart_obj.delivery_time,
+				delivery_amount = cart_obj.delivery_amount,
+				payment_id = order_id
+			)
+			self.order_obj = order
+
+			OrderStatus.objects.create(order=order)
+
+			dinfo = OrderDeliveryInfo.objects.create(
+				order = order,
+				address=ORDER_ADDRESS_FORMAT.format(
+					self.request.user.deliveryaddress.first_name,
+					self.request.user.deliveryaddress.last_name,
+					self.request.user.deliveryaddress.phone,
+					self.request.user.deliveryaddress.email,
+					self.request.user.deliveryaddress.address,
+					self.request.user.deliveryaddress.city,
+					self.request.user.deliveryaddress.state,
+					self.request.user.deliveryaddress.zipcode,
+					self.request.user.deliveryaddress.country
+					)
+				)
+
+			if not self.request.user.deliveryaddress.is_billing_info:
+				dinfo.billing_address = ORDER_BILLING_ADDRESS_FORMAT.format(
+						self.request.user.billingaddress.billing_first_name,
+						self.request.user.billingaddress.billing_last_name,
+						self.request.user.billingaddress.billing_phone,
+						self.request.user.billingaddress.billing_email,
+						self.request.user.billingaddress.billing_address,
+						self.request.user.billingaddress.billing_city,
+						self.request.user.billingaddress.billing_state,
+						self.request.user.billingaddress.billing_zipcode,
+						self.request.user.billingaddress.billing_country
+					)
+				dinfo.save()
+
+			for vendor in cart_obj.cartproduct_set.values('product__vendor').distinct():
+				vendor = Vendor.objects.get(id=vendor['product__vendor'])
+				vendor_order = VendorOrder.objects.create(
+					main_order=order,
+					vendor= vendor
+					)
+
+				for product in cart_obj.cartproduct_set.filter(product__vendor=vendor):
+					VendorOrderProduct.objects.create(
+						vendor_order = vendor_order,
+						product = product.product,
+						product_price = product.product_price,
+						quantity = product.quantity,
+						color = product.color,
+						size = product.size
+					)
+
+					try:
+						product.product.stock = product.product.stock - int(product.quantity)
+						product.product.save()
+					except Exception as e:
+						pass
+
+			order.is_paid = True
+			order.save()
+
+			try:
+				cart_obj.delete()
+				del self.request.session['cart_id']
+				print("deleted")
+			except Exception as e:
+				print("pai nai mama")
+		else:
+			print("order is not created")
+
+		return super().form_valid(form)
+
+	def get_success_url(self):
+		if self.order_obj:
+			return "/order/order-success/{}/".format(self.order_obj.id)
+		else:
+			return "/order/order-failed/"
+			
+def order_success(request, id):
 	try:
-		get_cart_session_id = request.session['cart_id']
-		cart_obj = Cart.objects.get(id=int(get_cart_session_id))
+		order = Order.objects.get(id=id)
 	except Exception as e:
-		return redirect("/")
-
-	delivery_info = DeliveryAddress.objects.get(user=request.user)
-
-
-	# paypal_dict = {
-	# 	"business": settings.PAYPAL_PAYMENT_ACCOUNT,
-	# 	"amount": order.get_order_total(),
-	# 	"item_name": "id#{}".format(order.id_no),
-	# 	"invoice": "inv#{}".format(order.id),
-	# 	"notify_url": request.build_absolute_uri(reverse('paypal-ipn')),
-	# 	"return": request.build_absolute_uri(reverse('successful_payment', args=[order.id])),
-	# 	"cancel_return": request.build_absolute_uri(reverse('cancel_payment', args=[order.id])),
-	# }
-
-	# form = PayPalPaymentsForm(initial=paypal_dict)
-
+		order = None
+	template_name = "orders/order_success.html"
 	context= {
-		# "form":form,
-		"cart_obj":cart_obj,
-		"delivery_info":delivery_info,
+		"order":order,
 	}
-
 	return render(request, template_name,context)
 
-@login_required
-def successful_payment(request, id):
-	template_name = "orders/payment_successful.html"
-	order = Order.objects.get(id=id)
-	order.is_paid = True
-	order.save()
-	context ={
-		"order":order,
-	}
-	return render(request, template_name, context)
 
-@login_required
-def cancel_payment(request, id):
-	template_name = "orders/payment_cancel.html"
-	order = Order.objects.get(id=id)
-	order.is_paid = False
-	order.save()
-	context ={
-		"order":order,
-	}
+def order_failed(request):
+	template_name = "orders/order_failed.html"
+	context= {}
 	return render(request, template_name, context)
 
 
+def order_tracking(request):
+	template_name = "orders/order_tracking.html"
+	context= {}
+	return render(request, template_name, context)
 
-# def create_order(request, cart_id):
-# 	cart_obj = Cart.objects.get(id=cart_id)
-# 	order = Order.objects.create(
-# 		id_no = get_random_string(),
-# 		user = request.user
-# 		)
 
-# 	OrderDeliveryInfo.objects.create(
-# 		order = order,
-# 		address=ORDER_ADDRESS_FORMAT.format(
-# 			request.user.deliveryaddress.first_name,
-# 			request.user.deliveryaddress.last_name,
-# 			request.user.deliveryaddress.email,
-# 			request.user.deliveryaddress.phone,
-# 			request.user.deliveryaddress.address,
-# 			request.user.deliveryaddress.city,
-# 			request.user.deliveryaddress.state,
-# 			request.user.deliveryaddress.country,
-# 			request.user.deliveryaddress.zipcode
-# 			)
-# 		)
+def order_confirm_recived(request, id):
+	template_name = "orders/order_confirm_recived.html"
+	v_product = VendorOrderProduct.objects.get(id=id)
+	already_reviewd = ProductReview.objects.filter(
+		user=request.user, 
+		product=v_product.product,
+		vendor_order_id=v_product.vendor_order.id
+		).exists()
+	form = ProductReviewForm()
+	cform = CancelOrderForm()
+	context= {
+		"v_product":v_product,
+		"already_reviewd":already_reviewd,
+		"form":form,
+		"cform":cform
+	}
+	return render(request, template_name, context)
 
-# 	for vendor in cart_obj.cartproduct_set.values('product__vendor').distinct():
-# 		vendor = Vendor.objects.get(id=vendor['product__vendor'])
-# 		vendor_order = VendorOrder.objects.create(
-# 			main_order=order,
-# 			vendor= vendor
-# 			)
+def product_review(request, id):
+	v_product = VendorOrderProduct.objects.get(id=id)
+	if request.method == "POST":
+		form = ProductReviewForm(request.POST, request.FILES or None)
+		if form.is_valid():
+			print(request.POST)
+			form = form.save(commit=False)
+			form.user = request.user
+			form.product = v_product.product
+			form.vendor_order_id = v_product.vendor_order.id
+			form.save()
 
-# 		for product in cart_obj.cartproduct_set.filter(product__vendor=vendor):
-# 			VendorOrderProduct.objects.create(
-# 				vendor_order = vendor_order,
-# 				product = product.product,
-# 				product_price = product.product_price,
-# 				quantity = product.quantity,
-# 				color = product.color,
-# 				size = product.size,
-# 				delivery_status = 'pending'
-# 			)
+		v_product.is_reviewd = True
+		v_product.save()
 
-# 	cart_obj.status = "ordered"
-# 	cart_obj.save()
-# 	del request.session['cart_id']
+	return redirect(request.META.get('HTTP_REFERER'))
 
-# 	return redirect("/myaccount/{}/order-details/".format(order.id))
 
+def cancel_order_form(request, id):
+	v_product = VendorOrderProduct.objects.get(id=id)
+	if request.method == "POST":
+		form = CancelOrderForm(request.POST, request.FILES or None)
+		if form.is_valid():
+			form = form.save(commit=False)
+			form.user = request.user
+			form.product = v_product.product
+			form.vendor_order_product = v_product
+			form.save()
+		else:
+			print(form.errors)
+
+		v_product.is_cancellation_request = True
+		v_product.save()
+
+	return redirect(request.META.get('HTTP_REFERER'))
+# CancelOrderForm
 

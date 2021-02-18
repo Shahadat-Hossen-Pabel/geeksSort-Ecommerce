@@ -68,13 +68,11 @@
                 <thead>
                     <tr class="dtable_header">
                       <th scope="col">ID</th>
-                      <th scope="col">COUPON CODE</th>
-                      <th scope="col">COUPON AMOUNT</th>
-                      <th scope="col">COUPON FOR</th>
-                      <th scope="col">STATUS</th>
-                      <th scope="col">TOTAL USED</th>
-                      <th scope="col">CREATED AT</th>
-                      <th scope="col">ACTION</th>
+                      <th scope="col">Coupon Code</th>
+                      <th scope="col">Coupon Amount</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Created At</th>
+                      <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -83,9 +81,8 @@
                     <td>{{ coupon.id }}</td>
                     <td>{{ coupon.coupon_code }}</td>
                     <td>{{ coupon.coupon_amount }} ({{ coupon.coupon_amount_in }})</td>
-                    <td>{{ coupon.get_cupon_for }}</td>
+                    <!-- <td>{{ coupon.get_cupon_for }}</td> -->
                     <td>{{ coupon.get_status }}</td>
-                    <td>{{ coupon.get_total_used }}</td>
                     <td>{{ coupon.created_at|date:"m-d-Y" }}</td>
                     <td>
                       <button class="btn btn-info btn-sm" target_url="{% url 'coupons_update' coupon.id %}" onclick="loadUpdateform(this);">Edit</button>
@@ -131,7 +128,7 @@
             </div>
           </div>
 
-          <div class="form-row">
+<!--           <div class="form-row">
             <div class="col form-group">
               <label>Applicable Categorys</label>
                 {% render_field form.cupon_for class="form-control" %}
@@ -142,7 +139,8 @@
                 <label class="custom-control-label" for="id_all_applicable">Applicable for All Categorys</label>
               </div>
             </div>
-          </div>
+            
+          </div> -->
 
           <div class="form-row">
             <div class="col form-group">

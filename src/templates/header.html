@@ -5,19 +5,31 @@
       <div class="topbar topbar-dark bg-dark">
         <div class="container">
           <div></div>
-          <div class="topbar-text dropdown d-md-none ml-auto"><a class="topbar-link dropdown-toggle" href="#" data-toggle="dropdown">{% if request.user.is_authenticated %}Wishlist / {% endif %}Track / Vendor</a>
+          <div class="topbar-text dropdown d-md-none ml-auto"><a class="topbar-link dropdown-toggle" href="#" data-toggle="dropdown">Tracking / {% if request.user.is_authenticated %}Wishlist / {% endif %}Vendor</a>
             <ul class="dropdown-menu dropdown-menu-right">
+              <li><a class="dropdown-item" href="{% url 'order_tracking' %}"><i class="czi-location text-muted mr-2"></i>Tracking</a></li>
               <li><a class="dropdown-item" href="{% url 'product_wish_list' %}"><i class="czi-heart text-muted mr-2"></i>Wishlist</a></li>
-              <li><a class="dropdown-item" href="#"><i class="czi-location mt-n1"></i> Order tracking</a></li>
-              <li><a class="dropdown-item" href="order-tracking.html"><i class="czi-location text-muted mr-2"></i>Vendor</a></li>
+              <li><a class="dropdown-item" href="{% url 'vendor_login' %}"><i class="czi-location text-muted mr-2"></i>Vendor</a></li>
             </ul>
           </div>
           <div class="d-none d-md-block ml-3 text-nowrap">
+
+            <a class="topbar-link d-none d-md-inline-block" href="{% url 'order_tracking' %}"><i class="czi-location mt-n1"></i>Tracking</a>
+
             {% if request.user.is_authenticated %}
-          	<a class="topbar-link d-none d-md-inline-block" href="{% url 'product_wish_list' %}"><i class="czi-heart mt-n1"></i>Wishlist</a>
+          	<a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'product_wish_list' %}"><i class="czi-heart mt-n1"></i>Wishlist</a>
             {% endif %}
-          	<a class="topbar-link ml-3 pl-3 border-left border-light d-none d-md-inline-block" href="comparison.html"><i class="czi-location mt-n1"></i>Order tracking</a>
-          	<a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'vendor_login' %}"><i class="czi-location mt-n1"></i>Vendor</a></div>
+
+            <a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'vendor_login' %}"><i class="czi-user mt-n1"></i>Vendor</a>
+
+            {% if request.user.is_authenticated and request.user.is_superuser %}
+            <a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'admin_dashboard_home' %}"><i class="czi-user mt-n1"></i>Admin Dashboard</a>
+            {% endif %}
+            {% if request.user.is_authenticated and request.user.vendor %}
+            <a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'vendor_dashboard_home' %}"><i class="czi-user mt-n1"></i>Vendor Dashboard</a>
+            {% endif %}
+
+          </div>
         </div>
       </div>
       <!-- Remove "navbar-sticky" class to make navigation bar scrollable with the page.-->
@@ -44,7 +56,7 @@
 
                 <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-menu"></i></div></a>
                 {% if request.user.is_authenticated %}
-                <a class="navbar-tool ml-1 ml-lg-0 mr-n1 mr-lg-2" href="{% url 'myaccount' %}">
+                <a class="navbar-tool ml-1 ml-lg-0 mr-n1 mr-lg-2" href="{% url 'order_history' %}">
                 <div class="navbar-tool-icon-box"><i class="navbar-tool-icon czi-user"></i></div>
                 <div class="navbar-tool-text ml-n3"><small>Hello, {{ request.user.username }}</small>My Account</div></a>
                 {% else %}
@@ -85,7 +97,7 @@
                               <a href="{% url 'product_details' product.product.slug %}">{{ product.product.name }}</a></h6>
                             <div class="widget-product-meta">
                             {% if product.product.is_discount_available %}
-                              <span class="text-accent mr-2">${{ product.product.discount_price }}</span>
+                              <span class="text-accent mr-2">${{ product.product.sell_price }}</span>
                               <del class="font-size-sm text-muted">${{ product.product.price }}</del>
                               {% else %}
                                 <span class="text-accent mr-2">${{ product.product.price }}</span>

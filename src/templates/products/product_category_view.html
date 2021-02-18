@@ -6,7 +6,7 @@
 <style>
 
 .custom-card-image {
-    height: 250px;
+    height: 300px;
     width: 100%;
 }
   
@@ -254,7 +254,7 @@ $(document).ready(function() {
                   <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:50 }}</a></h3>
                   {% if product.is_discount_available %}
                   <div class="product-price" style="margin-bottom: 0.3rem;">
-                    <span class="text-accent">${{ product.discount_price }}</span>
+                    <span class="text-accent">${{ product.sell_price }}</span>
                     <del class="font-size-sm text-muted">${{ product.price }}</del>
                   </div>
                   {% else %}

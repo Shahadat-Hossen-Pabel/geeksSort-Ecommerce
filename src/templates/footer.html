@@ -7,38 +7,38 @@
         <div class="row pb-2">
           <div class="col-md-3 col-sm-6">
             <div class="widget widget-links widget-light pb-2 mb-4">
-              <h3 class="widget-title text-light">Shop departments</h3>
+              <h3 class="widget-title text-light">Info</h3>
               <ul class="widget-list">
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Sneakers &amp; Athletic</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Athletic Apparel</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Sandals</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Jeans</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Shirts &amp; Tops</a></li>
+                <li class="widget-list-item">
+                  <a class="widget-list-link" href="{% url 'about_us' %}">About us</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'contact_us' %}">Countact us</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'faq_us' %}">FAQ</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'terms_of_use' %}">Terms of Use</a></li>
               </ul>
             </div>
           </div>
           <div class="col-md-3 col-sm-6">
             <div class="widget widget-links widget-light pb-2 mb-4">
-              <h3 class="widget-title text-light">Shop departments</h3>
+              <h3 class="widget-title text-light">More Info</h3>
               <ul class="widget-list">
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Sneakers &amp; Athletic</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Athletic Apparel</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Sandals</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Jeans</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Shirts &amp; Tops</a></li>
+                <li class="widget-list-item">
+                  <a class="widget-list-link" href="{% url 'login' %}">Customer Login</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'register' %}">Registration</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'vendor_login' %}">Seller Login</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'vendor_register' %}">Seller Registration</a></li>
+                <li class="widget-list-item"><a class="widget-list-link" href="{% url 'refund_return_policy' %}">Refund & Return</a></li>
               </ul>
             </div>
           </div>
           <div class="col-md-3 col-sm-6">
             <div class="widget widget-links widget-light pb-2 mb-4">
-              <h3 class="widget-title text-light">Account &amp; shipping info</h3>
+              <h3 class="widget-title text-light">Top Categories</h3>
               <ul class="widget-list">
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Your account</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Shipping rates &amp; policies</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Refunds &amp; replacements</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Order tracking</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Delivery info</a></li>
-                <li class="widget-list-item"><a class="widget-list-link" href="#">Taxes &amp; fees</a></li>
+                {% for category in categories %}
+                  <li class="widget-list-item">
+                    <a class="widget-list-link" href="{% url 'category_details' category.slug %}">{{ category.name }}</a></li>
+                {% endfor %}
               </ul>
             </div>
           </div>
@@ -46,8 +46,8 @@
             <div class="widget pb-2 mb-4">
               <h3 class="widget-title text-light pb-1">Download our app</h3>
               <div class="d-flex flex-wrap">
-                <div class="mr-2 mb-2"><a class="btn-market btn-apple" href="#" role="button"><span class="btn-market-subtitle">Download on the</span><span class="btn-market-title">App Store</span></a></div>
-                <div class="mb-2"><a class="btn-market btn-google" href="#" role="button"><span class="btn-market-subtitle">Download on the</span><span class="btn-market-title">Google Play</span></a></div>
+                <div class="mr-2 mb-2"><a class="btn-market btn-apple" target="_blank" href="{% if apps %}{{ apps.ios_app_url }}{% else %}#{% endif %}" role="button"><span class="btn-market-subtitle">Download on the</span><span class="btn-market-title">App Store</span></a></div>
+                <div class="mb-2"><a class="btn-market btn-google" target="_blank" href="{% if apps %}{{ apps.android_app_url }}{% else %}#{% endif %}" role="button"><span class="btn-market-subtitle">Download on the</span><span class="btn-market-title">Google Play</span></a></div>
               </div>
             </div>
           </div>
@@ -55,14 +55,10 @@
       </div>
       <div class="pt-5 bg-darker">
         <div class="container">
-          <div class="pb-4 font-size-xs text-light opacity-50 text-center text-md-left">© All rights reserved. Made by <a class="text-light" href="https://createx.studio/" target="_blank" rel="noopener">Createx Studio</a></div>
+          <div class="pb-4 font-size-xs text-light opacity-50 text-center text-md-left">© 2021 Hishop.com, Web and App Developed & maintenance by BIJOYTECH</div>
         </div>
       </div>
     </footer>
 
     <!-- Toolbar for handheld devices-->
-    <div class="cz-handheld-toolbar">
-      <div class="d-table table-fixed w-100"><a class="d-table-cell cz-handheld-toolbar-item" href="account-wishlist.html"><span class="cz-handheld-toolbar-icon"><i class="czi-heart"></i></span><span class="cz-handheld-toolbar-label">Wishlist</span></a><a class="d-table-cell cz-handheld-toolbar-item" href="#navbarCollapse" data-toggle="collapse" onclick="window.scrollTo(0, 0)"><span class="cz-handheld-toolbar-icon"><i class="czi-menu"></i></span><span class="cz-handheld-toolbar-label">Menu</span></a><a class="d-table-cell cz-handheld-toolbar-item" href="shop-cart.html"><span class="cz-handheld-toolbar-icon"><i class="czi-cart"></i><span class="badge badge-primary badge-pill ml-1">4</span></span><span class="cz-handheld-toolbar-label">$265.00</span></a>
-      </div>
-    </div>
     <!-- Back To Top Button--><a class="btn-scroll-top" href="#top" data-scroll><span class="btn-scroll-top-tooltip text-muted font-size-sm mr-2">Top</span><i class="btn-scroll-top-icon czi-arrow-up">   </i></a>

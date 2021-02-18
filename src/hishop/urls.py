@@ -16,7 +16,16 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
-from home.views import home
+from home.views import (
+    home, 
+    about_us, 
+    faq_us,
+    privacy_policy,
+    terms_of_use,
+    refund_return_policy,
+    contact_us,
+    send_messages
+    )
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -24,13 +33,19 @@ urlpatterns = [
     path('api-auth/', include('rest_framework.urls')),
     path('api/v1/', include('products.api.urls')),
     path('', home, name='home'),
+    path('about-us/', about_us, name='about_us'),
+    path('faq/', faq_us, name='faq_us'),
+    path('privacy-policy/', privacy_policy, name='privacy_policy'),
+    path('terms-of-use/', terms_of_use, name='terms_of_use'),
+    path('contact-us/', contact_us, name='contact_us'),
+    path('refund-return-policy/', refund_return_policy, name='refund_return_policy'),
+    path('send_messages/', send_messages, name='send_messages'),
     path('', include('products.urls')),
     path('', include('orders.urls')),
     path('', include('dashboard.urls')),
     path('', include('myaccount.urls')),
     path('', include('vendors.urls')),
-    path('account/', include("auth.urls")),
-    path('paypal/', include('paypal.standard.ipn.urls')),
+    path('account/', include("auth.urls"))
 ]
 
 if settings.DEBUG:
