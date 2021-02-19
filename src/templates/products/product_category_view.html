@@ -204,18 +204,17 @@ $(document).ready(function() {
                 <h3 class="widget-title">Price</h3>
                   <div class="widget">
                     <div class="cz-range-slider" data-start-min="0" data-start-max="2000" data-min="0" data-max="2000" data-step="0">
-                      <div class="cz-range-slider-ui"></div>
                       <div class="d-flex pb-1">
                         <div class="w-50 pr-2 mr-2">
                           <div class="input-group input-group-sm">
                             <div class="input-group-prepend"><span class="input-group-text">$</span></div>
-                            <input class="form-control cz-range-slider-value-min" name="price_min" id="price_min" type="text">
+                            <input class="form-control cz-range-slider-value-min" name="price_min" id="price_min" type="text" min="0" value="0">
                           </div>
                         </div>
                         <div class="w-50 pl-2">
                           <div class="input-group input-group-sm">
                             <div class="input-group-prepend"><span class="input-group-text">$</span></div>
-                            <input class="form-control cz-range-slider-value-max" name="price_max" id="price_max" type="text">
+                            <input class="form-control cz-range-slider-value-max" name="price_max" id="price_max" type="text" min="1" value="2000">
                           </div>
                         </div>
                       </div>

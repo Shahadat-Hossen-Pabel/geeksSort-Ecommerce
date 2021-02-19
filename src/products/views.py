@@ -328,3 +328,33 @@ def remove_from_wishlist(request, id):
 		pass
 	return redirect(redirect_url)
 
+
+
+def daily_deals(request):
+	template_name = "products/product_category_view.html"
+	page_number = request.GET.get('page')
+	products = []
+	category_name = "Daily Deals"
+	all_products = Product.objects.filter(approved=True, deactivate=False, rejected=False, discount_percentage__gt=0)
+	paginator = Paginator(all_products, 20)
+	products = paginator.get_page(page_number)
+
+	categorys = Category.objects.all()
+	sub_categorys = SubCategory.objects.all()
+	inner_categorys = ProductCategory.objects.all()
+	product_sizes = ProductSize.objects.all()
+	product_colors = ProductColor.objects.all()
+	vendors = Vendor.objects.filter(active=True)
+	
+	context = {
+		"products":products,
+		"category_name":category_name,
+		"categorys":categorys,
+		"sub_categorys":sub_categorys,
+		"inner_categorys":inner_categorys,
+		"product_sizes":product_sizes,
+		"product_colors":product_colors,
+		"vendors":vendors,
+	}
+	return render(request, template_name,context)
+
