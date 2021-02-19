@@ -1,5 +1,5 @@
     {% load static %}
-    <section class="py-4 pt-md-5" style="background-color: #fbee28 !important;">
+    <section class="py-4 pt-md-5" style="background-color: #373f50 !important;">
       <div class="container py-xl-2">
         <div class="row">
           <!-- Slider     -->
@@ -16,9 +16,9 @@
                     <div class="col-md-6 order-md-2">
                       <img class="d-block mx-auto" style="width: 25rem;" src="{{ slide.image.url }}" alt="{{ slide.title }}"></div>
                     <div class="col-lg-5 col-md-6 offset-lg-1 order-md-1 pt-4 pb-md-4 text-center text-md-left">
-                      <h1 class="display-4 from-bottom delay-1">{{ slide.title }}</h1>
+                      <h1 class="display-4 from-bottom delay-1" style="color: #fff;">{{ slide.title }}</h1>
                       {% if slide.description %}
-                      <h5 class="font-weight-light pb-3 from-bottom delay-2">{{ slide.description|default:"" }}</h5>
+                      <h5 class="font-weight-light pb-3 from-bottom delay-2" style="color: #fff;">{{ slide.description|default:"" }}</h5>
                       {% endif %}
                       {% if slide.show_button %}
                       <a class="btn btn-primary btn-shadow scale-up delay-4" href="{{ slide.button_link }}">{{ slide.button_name }}<i class="czi-arrow-right ml-2 mr-n1"></i></a>
