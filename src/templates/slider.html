@@ -1,35 +1,17 @@
     {% load static %}
-    <section class="py-4 pt-md-5" style="background-color: #373f50 !important;">
-      <div class="container py-xl-2">
-        <div class="row">
-          <!-- Slider     -->
-          <div class="col-xl-12 pt-xl-4 order-xl-2">
-            <div class="cz-carousel">
-              <div class="cz-carousel-inner" data-carousel-options="{
-              &quot;items&quot;: 1, 
-              &quot;controls&quot;: true,
-              &quot;autoHeight&quot;: false,
-              &quot;loop&quot;: false}">
-              {% for slide in sliders %}
-                <div>
-                  <div class="row align-items-center">
-                    <div class="col-md-6 order-md-2">
-                      <img class="d-block mx-auto" style="width: 25rem;" src="{{ slide.image.url }}" alt="{{ slide.title }}"></div>
-                    <div class="col-lg-5 col-md-6 offset-lg-1 order-md-1 pt-4 pb-md-4 text-center text-md-left">
-                      <h1 class="display-4 from-bottom delay-1" style="color: #fff;">{{ slide.title }}</h1>
-                      {% if slide.description %}
-                      <h5 class="font-weight-light pb-3 from-bottom delay-2" style="color: #fff;">{{ slide.description|default:"" }}</h5>
-                      {% endif %}
-                      {% if slide.show_button %}
-                      <a class="btn btn-primary btn-shadow scale-up delay-4" href="{{ slide.button_link }}">{{ slide.button_name }}<i class="czi-arrow-right ml-2 mr-n1"></i></a>
-                      {% endif %}
-                    </div>
-                  </div>
-                </div>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
+    <section>
+      <div class="cz-carousel">
+        <div class="cz-carousel-inner" data-carousel-options="{
+        &quot;items&quot;: 1, 
+        &quot;controls&quot;: true,
+        &quot;autoHeight&quot;: false,
+        &quot;nav&quot;: false,
+        &quot;loop&quot;: false}">
+        {% for slide in sliders %}
+          <a href="{{ slide.button_link }}">
+            <img src="{{ slide.image.url }}" style="height: 450px;width: 100%;">
+          </a>
+        {% endfor %}
         </div>
       </div>
     </section>

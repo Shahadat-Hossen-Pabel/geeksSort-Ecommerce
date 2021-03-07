@@ -10,60 +10,22 @@
       </div>
       <div class="modal-body">
         <form action="{% url 'dashboard_slider_update' slider.id %}" method="post" enctype="multipart/form-data">{% csrf_token %}
-  
           <div class="form-row">
-            <div class="col form-group">
-              <label>Title</label>
-                {% render_field form.title class="form-control" %}
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="col form-group">
-              <label>Description</label>
-                {% render_field form.description rows="3" class="form-control" %}
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="col-3 form-group">
-              <label>Button Name</label>
-                {% render_field form.button_name class="form-control" %}
-            </div>
-            <div class="col form-group">
-              <label>Button Url</label>
-                {% render_field form.button_link class="form-control" %}
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="col form-group">
-              <label>Image</label>
-                {% render_field form.image class="form-control" %}
-            </div>
-            <div class="col form-group">
+          <div class="col form-group">
+            <label>Image</label>
+              {% render_field form.image class="form-control" %}
               <a href="{{ slider.image.url }}" target="_blank">
                 <img src="{{ slider.image.url }}" style="width: 60px;margin-top: 10px;">
               </a>
-            </div>
+          </div>
           </div>
           <div class="form-row">
             <div class="col form-group">
-                 <div class="custom-control custom-switch">
-                  {% render_field form.show_button id="id_show_button_update" class="custom-control-input" %}
-                  <label class="custom-control-label" for="id_show_button_update">Show button in slider</label>
-                </div>
+              <label>Button Url</label>
+                {% render_field form.link class="form-control" %}
+            </div>
+          </div>
 
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="col form-group">
-               <div class="custom-control custom-switch">
-                {% render_field form.show_slider id="id_show_slider_update" class="custom-control-input" %}
-                <label class="custom-control-label" for="id_show_slider_update">Show slider in home page</label>
-              </div>
-            </div>
-          </div>
 
           <div class="form-row" style="float: right;">
             <div class="col form-group">

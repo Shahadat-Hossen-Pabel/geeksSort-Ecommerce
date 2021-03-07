@@ -42,16 +42,11 @@ class GroceryShippingArea(models.Model):
 		return self.zipcodes
 
 class ProductSlider(models.Model):
-	title = models.CharField(max_length=250)
-	description = models.TextField(null=True, blank=True)
-	button_name = models.CharField(max_length=250, null=True, blank=True, default='Shop Now')
-	button_link = models.URLField(max_length=250, null=True, blank=True)
 	image = models.ImageField(upload_to="slider_image", null=True, blank=True)
-	show_button = models.BooleanField(default=True)
-	show_slider = models.BooleanField(default=True)
+	link = models.URLField(max_length=250, null=True, blank=True)
 
 	def __str__(self):
-		return self.title
+		return str(self.id)
 
 
 

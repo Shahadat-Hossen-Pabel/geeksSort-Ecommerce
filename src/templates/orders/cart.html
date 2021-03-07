@@ -27,7 +27,7 @@
 
 {% block content %}
 
-    <div class="page-title-overlap bg-dark pt-4">
+    <div class="bg-dark">
       <div class="container d-lg-flex justify-content-between py-2 py-lg-3">
         <div class="order-lg-1 pr-lg-4 text-center text-lg-left">
           <h1 class="h3 text-light mb-0">Your cart {% if not cart_obj %} is Empty {% endif %}</h1>
@@ -39,34 +39,6 @@
       <div class="row">
         <!-- List of items-->
         <section class="col-lg-9">
-        <div class="steps steps-light pt-2 pb-3 mb-5">
-
-          	<a class="step-item active current" href="javascript:;">
-              <div class="step-progress"><span class="step-count">1</span></div>
-              <div class="step-label"><i class="czi-cart"></i>Cart</div>
-          	</a>
-
-            <a class="step-item" href="javascript:;">
-              <div class="step-progress"><span class="step-count">2</span></div>
-              <div class="step-label"><i class="czi-user-circle"></i>Your details</div>
-          	</a>
-
-            <a class="step-item" href="javascript:;">
-              <div class="step-progress"><span class="step-count">3</span></div>
-              <div class="step-label"><i class="czi-package"></i>Shipping</div>
-          	</a>
-
-            <a class="step-item" href="javascript:;">
-              <div class="step-progress"><span class="step-count">4</span></div>
-              <div class="step-label"><i class="czi-card"></i>Payment</div>
-          	</a>
-
-            <a class="step-item" href="javascript:;">
-              <div class="step-progress"><span class="step-count">5</span></div>
-              <div class="step-label"><i class="czi-check-circle"></i>Review</div>
-          	</a>
-        </div>
-
           {% for product in cart_obj.cartproduct_set.all %}
           <div class="d-sm-flex justify-content-between align-items-center my-4 pb-3 border-bottom">
             <div class="media media-ie-fix d-block d-sm-flex align-items-center text-center text-sm-left"><a class="d-inline-block mx-auto mr-sm-4" href="shop-single-v1.html" style="width: 6rem;"><img src="{% if product.product.image_sm %}{{ product.product.image_sm.url }}{% else %}{{ product.product.image.url }}{% endif %}" alt="Product"></a>

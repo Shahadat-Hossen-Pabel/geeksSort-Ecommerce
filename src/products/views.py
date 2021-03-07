@@ -157,30 +157,30 @@ def product_details(request, slug):
 
 	product = Product.objects.get(slug=slug)
 
-	try:
-		get_cart_session_id = request.session['cart_id']
-	except Exception as e:
-		get_cart_session_id = None
+	# try:
+	# 	get_cart_session_id = request.session['cart_id']
+	# except Exception as e:
+	# 	get_cart_session_id = None
 
-	if get_cart_session_id:
-		try:
-			cart_obj = Cart.objects.get(id=get_cart_session_id)
-			this_product_exists = cart_obj.cartproduct_set.filter(product=product).exists()
-		except Exception as e:
-			this_product_exists = False
-	else:
-		this_product_exists = False
+	# if get_cart_session_id:
+	# 	try:
+	# 		cart_obj = Cart.objects.get(id=get_cart_session_id)
+	# 		this_product_exists = cart_obj.cartproduct_set.filter(product=product).exists()
+	# 	except Exception as e:
+	# 		this_product_exists = False
+	# else:
+	# 	this_product_exists = False
 
-	try:
-		in_wish_list = ProductWishList.objects.get(user=request.user, product=product)
-		in_wish_list = True
-	except Exception as e:
-		in_wish_list = False
+	# try:
+	# 	in_wish_list = ProductWishList.objects.get(user=request.user, product=product)
+	# 	in_wish_list = True
+	# except Exception as e:
+	# 	in_wish_list = False
 
 	context= {
 		"product":product,
-		"this_product_exists":this_product_exists,
-		"in_wish_list":in_wish_list,
+		# "this_product_exists":this_product_exists,
+		# "in_wish_list":in_wish_list,
 		"grocery_area":grocery_area,
 		"grocery_obj":grocery_obj
 	}

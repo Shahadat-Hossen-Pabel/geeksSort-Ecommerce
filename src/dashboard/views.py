@@ -1511,7 +1511,7 @@ def dashboard_free_shipping_create_or_update(request):
 			form = FreeShippingSettingsForm(request.POST)
 		if  form.is_valid():
 			form.save()
-	return redirect("/dashboard/admin/shipping_method/")
+	return redirect("/dashboard/admin/shipping-method/")
 
 
 @super_user_permission_requird
@@ -1527,7 +1527,7 @@ def dashboard_shipping_price_create_or_update(request):
 		if form.is_valid():
 			form.save()
 
-	return redirect("/dashboard/admin/shipping_method/")
+	return redirect("/dashboard/admin/shipping-method/")
 
 
 @super_user_permission_requird
@@ -1541,7 +1541,7 @@ def dashboard_glossary_zipcode_create_or_update(request):
 			form = GroceryShippingAreaForm(request.POST)
 		if  form.is_valid():
 			form.save()
-	return redirect("/dashboard/admin/shipping_method/")
+	return redirect("/dashboard/admin/shipping-method/")
 
 
 #DASHBOARD SLIDER

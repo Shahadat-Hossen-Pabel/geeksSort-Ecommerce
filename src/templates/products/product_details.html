@@ -53,8 +53,16 @@
 {% block bodyjs %}
 <script type='text/javascript'>
     $(document).ready(function() {
-        $('.xzoom, .xzoom-gallery').xzoom({tint: '#006699', Xoffset: 15});
+        var instance = $('.xzoom, .xzoom-gallery').xzoom({
+          tint: '#006699',
+          Xoffset: 15,
+          zoomWidth: 700, 
+          zoomHeight: 550,
+        });
 
+      // $('.xzoom-gallery', $(this).parent()).each(function () {
+      //     instance.xappend($(this));
+      // });
 
       $('#xzoom-fancy').bind('click', function(event) {
           var xzoom = $(this).data('xzoom');
@@ -73,7 +81,16 @@ function chnageImageByColor(self){
 }
 
 
-
+function UpdateQuantity(self){
+  var action = $(self).attr('data-type')
+  var qty =  parseInt($("#id_quantity").val())
+  if (action == "plus") {
+    $("#id_quantity").val(qty+1)
+  }
+  if (action == "minus" && qty > 1) {
+    $("#id_quantity").val(qty-1)
+  }
+}
 
 
 </script>
@@ -82,60 +99,7 @@ function chnageImageByColor(self){
 
 {% block content %}
 
-<div class="bg-dark" style="margin-bottom: 15px;">
-  <div class="container d-lg-flex justify-content-between py-2 py-lg-3">
-    <div class="order-lg-1 pr-lg-4 text-center text-lg-left">
-      <h1 class="h3 text-light mb-2">{{ product.name }}</h1>
-      <div>
-        <div class="star-rating">
-          {% if product.total_review_star >= 5 %}
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          {% elif product.total_review_star <= 4 and product.total_review_star > 3 %}
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          {% elif product.total_review_star <= 3 and product.total_review_star > 2 %}
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          {% elif product.total_review_star <= 2 and product.total_review_star > 1 %}
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          {% elif product.total_review_star <= 1 and product.total_review_star > 1 %}
-          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          {% else %}
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          <i class="czi-star font-size-sm text-muted mr-1"></i>
-          {% endif %}
-        </div>
-        <span class="d-inline-block font-size-sm text-white opacity-70 align-middle mt-1 ml-1">{{ product.total_review }} Reviews</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-    <div class="container" style="max-width: 98% !important;">
-
-
+    <div class="container mt-1" style="max-width: 98% !important;">
       <!-- Gallery + details-->
       <div class="mb-5">
         <div class="px-lg-3">
@@ -144,16 +108,16 @@ function chnageImageByColor(self){
               <div class="col-lg-6 pr-lg-0">
 
                 <div class="col-sm-12">
-                <div class="zoom-main-image">
-                  <img class="xzoom" id="xzoom-fancy" src="{{ product.image.url }}" xoriginal="{{ product.image.url }}"  />
+                <div class="zoom-main-image" style="margin-left: 13%;width: 87%;">
+                  <img class="xzoom" id="xzoom-fancy" src="{{ product.image.url }}" xoriginal="{{ product.image.url }}" />
                 </div>
-                <div class="xzoom-thumbs">
+                <div class="xzoom-thumbs" style="width: 10%;position: absolute;top: 0;">
                   <a href="{{ product.image.url }}">
-                  <img class="xzoom-gallery" width="80" src="{{ product.image.url }}"  xpreview="{{ product.image.url }}">
+                  <img class="xzoom-gallery" src="{{ product.image.url }}"  xpreview="{{ product.image.url }}" style="height: 80px;width: 100%">
                   </a>
                   {% for image in product.productimage_set.all %}
                   <a href="{{ image.image.url }}" id="colorimage{{image.color.id}}">
-                    <img class="xzoom-gallery" width="80" src="{{ image.image.url }}"  xpreview="{{ image.image.url }}">
+                    <img class="xzoom-gallery" style="height: 80px;width: 100%" src="{{ image.image.url }}"  xpreview="{{ image.image.url }}">
                   </a>
                   {% endfor %}
                 </div>
@@ -166,6 +130,50 @@ function chnageImageByColor(self){
               <!-- Product details-->
               <div class="col-lg-6 pt-4 pt-lg-0">
                 <div class="product-details pb-3" style="max-width: 100%;">
+                  <h1 class="h3 mb-1">{{ product.name }}</h1>
+                    <div class="mb-1">
+                      <div class="star-rating">
+                        {% if product.total_review_star >= 5 %}
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        {% elif product.total_review_star <= 4 and product.total_review_star > 3 %}
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        {% elif product.total_review_star <= 3 and product.total_review_star > 2 %}
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        {% elif product.total_review_star <= 2 and product.total_review_star > 1 %}
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        {% elif product.total_review_star <= 1 and product.total_review_star > 1 %}
+                        <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        {% else %}
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        <i class="czi-star font-size-sm text-muted mr-1"></i>
+                        {% endif %}
+                      </div>
+                      <span class="d-inline-block font-size-sm text-white opacity-70 align-middle mt-1 ml-1">{{ product.total_review }} Reviews</span>
+                    </div>
+
                   {% if product.is_discount_available %}
                   <div class="mb-3">
                     <span class="h3 font-weight-normal text-accent mr-1">${{ product.sell_price }}</span>
@@ -244,29 +252,43 @@ function chnageImageByColor(self){
                   </div>
                   {% endif %}
 
+                  <div class="font-size-sm mb-1">
+                    <span class="text-heading font-weight-medium mr-1">Quantity:</span>
+                  </div>
+                  <div class="align-items-center pt-1 pb-2">
+                    <div class="input-group" style="width: 220px;">
+                        <span class="input-group-btn">
+                          <button type="button" class="btn btn-default btn-primary" data-type="minus" style="border-radius: 5px 0px 0px 5px;" onclick="UpdateQuantity(this);">
+                            <img src="{% static 'images/minus.svg' %}" style="width: 12px;">
+                          </button>
+                        </span>
+                          <input type="text" name="quantity" id="id_quantity" class="form-control input-number" value="1" min="1" style="text-align: center;font-weight: 500;">
+                        <span class="input-group-btn">
+                        <button type="button" class="btn btn-primary btn-number" data-type="plus" style="border-radius: 0px 5px 5px 0px;"  onclick="UpdateQuantity(this);">
+                          <img src="{% static 'images/plus.svg' %}" style="width: 12px;">
+                        </button>
+                        </span>
+                    </div>
+
+
+                  </div>
 
                   <div class="d-flex align-items-center pt-2 pb-4">
-                    <select class="custom-select mr-3" style="width: 5rem;" name="quantity">
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3">3</option>
-                      <option value="4">4</option>
-                      <option value="6">6</option>
-                      <option value="7">7</option>
-                      <option value="8">8</option>
-                      <option value="9">9</option>
-                      <option value="10">10</option>
-                    </select>
-
                   <span id="add_remove_cart_btn">
-                  {% if this_product_exists %}
-                  <a href="{% url 'remove_form_cart' product.id %}">
-                    <button class="btn btn-primary btn-shadow btn-block" type="button"><i class="czi-cart font-size-lg mr-2"></i>Remove from Cart</button>
-                    </a>
-                  {% else %}
                     <button class="btn btn-primary btn-shadow btn-block" type="submit"><i class="czi-cart font-size-lg mr-2"></i>Add to Cart</button>
-                  {% endif %}
                   </span>
+
+                  {% if request.user.is_authenticated %}
+                    <a href="{% url 'add_to_wishlist' product.id %}" style="margin-left: 10px;">
+                      <button class="btn btn-secondary btn-block" type="button"><i class="czi-heart font-size-lg mr-2"></i><span class="d-none d-sm-inline">Add to </span>Wishlist</button>
+                    </a>
+                  {% endif %}
+
+                  {% if product.approved and not product.deactivate and not product.rejected %}
+                  {% if product.stock >= 2 %}
+                    <button class="btn btn-secondary btn-block" style="margin-left: 10px;" formaction="{% url 'add_to_cart' %}?buy_now=True" type="submit"><i class="czi-compare font-size-lg mr-2"></i>Buy Now</button>
+                  {% endif %}
+                  {% endif %}
 
                   </div>
                 
@@ -277,218 +299,197 @@ function chnageImageByColor(self){
                 {% endif %}
                 {% else %}
                 <div class="status" style="margin-bottom: 10px;padding: 11px;font-size: 15px;color: red;">
-                  <p style="margin: 0px;">This product is no longer available</p>
+                  <p style="margin: 0px;">This product is need approval</p>
                 </div>
               {% endif %}
+              </form>
 
-                  <div class="d-flex mb-4">
-                    {% if request.user.is_authenticated %}
-                    <div class="w-100 mr-3">
-                      <span id="add_remove_wiahlist_btn">
-                        {% if in_wish_list %}
-                        <a href="{% url 'remove_from_wishlist' product.id %}">
-                        <button class="btn btn-secondary btn-block" type="button"><i class="czi-heart font-size-lg mr-2"></i><span class="d-none d-sm-inline">Remove from </span>Wishlist</button>
-                         </a>
-                        {% else %}
-                        <a href="{% url 'add_to_wishlist' product.id %}">
-                          <button class="btn btn-secondary btn-block" type="button"><i class="czi-heart font-size-lg mr-2"></i><span class="d-none d-sm-inline">Add to </span>Wishlist</button>
-                        </a>
-                        {% endif %}
-                      
-                      </span>
-                    </div>
-                    {% endif %}
-                    {% if product.approved and not product.deactivate and not product.rejected %}
-                    {% if product.stock >= 2 %}
-                    <div class="w-100">
-                      <button class="btn btn-secondary btn-block" formaction="{% url 'add_to_cart' %}?buy_now=True" type="submit"><i class="czi-compare font-size-lg mr-2"></i>Buy Now</button>
-                    </div>
-                    {% endif %}
-                    {% endif %}
+            </div>
+
+
+              <section class="mb-4 mb-lg-5">
+                <!-- Nav tabs-->
+                <ul class="nav nav-tabs" role="tablist">
+                  <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab" role="tab" aria-selected="true">Product details</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#reviews" data-toggle="tab" role="tab" aria-selected="false">Reviews</a></li>
+                </ul>
+
+                <div class="tab-content pt-2">
+                  <!-- Product details tab-->
+                  <div class="tab-pane fade active show" id="details" role="tabpanel">
+                      <div class="col-lg-8 font-size-md">
+                        {{ product.description|safe }}
+                      </div>
                   </div>
-                  </form>
+                  <!-- Reviews tab-->
+                  <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    <!-- Reviews-->
+                    <div class="row pt-2 pb-3">
+                      <div class="col-lg-4 col-md-5">
+                        <h3 class="h4 mb-4">{{ product.total_review }} Reviews</h3>
 
+                        <div class="star-rating mr-2">
+                          {% if product.total_review_star >= 5 %}
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          {% elif product.total_review_star <= 4 and product.total_review_star > 3 %}
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          {% elif product.total_review_star <= 3 and product.total_review_star > 2 %}
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          {% elif product.total_review_star <= 2 and product.total_review_star > 1 %}
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          {% elif product.total_review_star <= 1 and product.total_review_star > 1 %}
+                          <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          {% else %}
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          <i class="czi-star font-size-sm text-muted mr-1"></i>
+                          {% endif %}
+                        </div>
+
+                        <span class="d-inline-block align-middle">{{ product.total_review_star }} Overall rating</span>
+
+                      </div>
+                      <div class="col-lg-8 col-md-7">
+                        <div class="d-flex align-items-center mb-2">
+                          <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">5</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
+                          <div class="w-100">
+                            <div class="progress" style="height: 4px;">
+                              <div class="progress-bar bg-success" role="progressbar" style="width: {{ product.total_5_review_percentage  }}%;" aria-valuenow="{{ product.total_5_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                          </div><span class="text-muted ml-3">{{ product.total_5_review }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                          <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">4</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
+                          <div class="w-100">
+                            <div class="progress" style="height: 4px;">
+                              <div class="progress-bar" role="progressbar" style="width: {{ product.total_4_review_percentage  }}%; background-color: #a7e453;" aria-valuenow="{{ product.total_4_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                          </div><span class="text-muted ml-3">{{ product.total_4_review }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                          <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">3</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
+                          <div class="w-100">
+                            <div class="progress" style="height: 4px;">
+                              <div class="progress-bar" role="progressbar" style="width: {{ product.total_3_review_percentage  }}%; background-color: #ffda75;" aria-valuenow="{{ product.total_3_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                          </div><span class="text-muted ml-3">{{ product.total_3_review }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                          <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">2</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
+                          <div class="w-100">
+                            <div class="progress" style="height: 4px;">
+                              <div class="progress-bar" role="progressbar" style="width: {{ product.total_2_review_percentage  }}%; background-color: #fea569;" aria-valuenow="{{ product.total_2_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                          </div><span class="text-muted ml-3">{{ product.total_2_review }}</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                          <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">1</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
+                          <div class="w-100">
+                            <div class="progress" style="height: 4px;">
+                              <div class="progress-bar bg-danger" role="progressbar" style="width: {{ product.total_1_review_percentage  }}%;" aria-valuenow="{{ product.total_1_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                          </div><span class="text-muted ml-3">{{ product.total_1_review }}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <hr class="mt-4 pb-4 mb-3">
+                    <div class="row pb-4">
+                      <!-- Reviews list-->
+                      <div class="col-md-7">
+                        <!-- Review-->
+                        {% for review in product.total_review_list %}
+                        <div class="product-review pb-4 mb-4 border-bottom">
+                          <div class="d-flex mb-3">
+                            <div class="media media-ie-fix align-items-center mr-4 pr-2">
+                              <div class="media-body">
+                                <h6 class="font-size-sm mb-0">{{ review.user.username }}</h6><span class="font-size-ms text-muted">{{ review.created_at|date:"Y-m-d" }}</span>
+                              </div>
+                            </div>
+                            <div>
+                              <div class="star-rating">
+
+                                {% if review.star >= 5 %}
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                {% elif review.star <= 4 and review.star > 3 %}
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                {% elif review.star <= 3 and review.star > 2 %}
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                {% elif review.star <= 2 and review.star > 1 %}
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                {% elif review.star <= 1 and review.star > 1 %}
+                                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                {% else %}
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                <i class="czi-star font-size-sm text-muted mr-1"></i>
+                                {% endif %}
+
+                              </div>
+                            </div>
+                          </div>
+                          <p class="font-size-md mb-2">{{ review.comment|linebreaks }}</p>
+                        </div>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </div>
                 </div>
+              </section>
+
               </div>
             </div>
         </div>
       </div>
     </div>
-
-    <section class="container mb-4 mb-lg-5">
-      <!-- Nav tabs-->
-      <ul class="nav nav-tabs" role="tablist">
-        <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab" role="tab" aria-selected="true">Product details</a></li>
-        <li class="nav-item"><a class="nav-link" href="#reviews" data-toggle="tab" role="tab" aria-selected="false">Reviews</a></li>
-      </ul>
-
-      <div class="tab-content pt-2">
-        <!-- Product details tab-->
-        <div class="tab-pane fade active show" id="details" role="tabpanel">
-            <div class="col-lg-8 font-size-md">
-              {{ product.description|safe }}
-            </div>
-        </div>
-        <!-- Reviews tab-->
-        <div class="tab-pane fade" id="reviews" role="tabpanel">
-          <!-- Reviews-->
-          <div class="row pt-2 pb-3">
-            <div class="col-lg-4 col-md-5">
-              <h3 class="h4 mb-4">{{ product.total_review }} Reviews</h3>
-
-              <div class="star-rating mr-2">
-                {% if product.total_review_star >= 5 %}
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                {% elif product.total_review_star <= 4 and product.total_review_star > 3 %}
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                {% elif product.total_review_star <= 3 and product.total_review_star > 2 %}
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                {% elif product.total_review_star <= 2 and product.total_review_star > 1 %}
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                {% elif product.total_review_star <= 1 and product.total_review_star > 1 %}
-                <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                {% else %}
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                <i class="czi-star font-size-sm text-muted mr-1"></i>
-                {% endif %}
-              </div>
-
-              <span class="d-inline-block align-middle">{{ product.total_review_star }} Overall rating</span>
-
-            </div>
-            <div class="col-lg-8 col-md-7">
-              <div class="d-flex align-items-center mb-2">
-                <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">5</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
-                <div class="w-100">
-                  <div class="progress" style="height: 4px;">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ product.total_5_review_percentage  }}%;" aria-valuenow="{{ product.total_5_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
-                  </div>
-                </div><span class="text-muted ml-3">{{ product.total_5_review }}</span>
-              </div>
-              <div class="d-flex align-items-center mb-2">
-                <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">4</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
-                <div class="w-100">
-                  <div class="progress" style="height: 4px;">
-                    <div class="progress-bar" role="progressbar" style="width: {{ product.total_4_review_percentage  }}%; background-color: #a7e453;" aria-valuenow="{{ product.total_4_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
-                  </div>
-                </div><span class="text-muted ml-3">{{ product.total_4_review }}</span>
-              </div>
-              <div class="d-flex align-items-center mb-2">
-                <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">3</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
-                <div class="w-100">
-                  <div class="progress" style="height: 4px;">
-                    <div class="progress-bar" role="progressbar" style="width: {{ product.total_3_review_percentage  }}%; background-color: #ffda75;" aria-valuenow="{{ product.total_3_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
-                  </div>
-                </div><span class="text-muted ml-3">{{ product.total_3_review }}</span>
-              </div>
-              <div class="d-flex align-items-center mb-2">
-                <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">2</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
-                <div class="w-100">
-                  <div class="progress" style="height: 4px;">
-                    <div class="progress-bar" role="progressbar" style="width: {{ product.total_2_review_percentage  }}%; background-color: #fea569;" aria-valuenow="{{ product.total_2_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
-                  </div>
-                </div><span class="text-muted ml-3">{{ product.total_2_review }}</span>
-              </div>
-              <div class="d-flex align-items-center">
-                <div class="text-nowrap mr-3"><span class="d-inline-block align-middle text-muted">1</span><i class="czi-star-filled font-size-xs ml-1"></i></div>
-                <div class="w-100">
-                  <div class="progress" style="height: 4px;">
-                    <div class="progress-bar bg-danger" role="progressbar" style="width: {{ product.total_1_review_percentage  }}%;" aria-valuenow="{{ product.total_1_review_percentage  }}" aria-valuemin="0" aria-valuemax="100"></div>
-                  </div>
-                </div><span class="text-muted ml-3">{{ product.total_1_review }}</span>
-              </div>
-            </div>
-          </div>
-          <hr class="mt-4 pb-4 mb-3">
-          <div class="row pb-4">
-            <!-- Reviews list-->
-            <div class="col-md-7">
-              <!-- Review-->
-              {% for review in product.total_review_list %}
-              <div class="product-review pb-4 mb-4 border-bottom">
-                <div class="d-flex mb-3">
-                  <div class="media media-ie-fix align-items-center mr-4 pr-2">
-                    <div class="media-body">
-                      <h6 class="font-size-sm mb-0">{{ review.user.username }}</h6><span class="font-size-ms text-muted">{{ review.created_at|date:"Y-m-d" }}</span>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="star-rating">
-
-                      {% if review.star >= 5 %}
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      {% elif review.star <= 4 and review.star > 3 %}
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      {% elif review.star <= 3 and review.star > 2 %}
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      {% elif review.star <= 2 and review.star > 1 %}
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      {% elif review.star <= 1 and review.star > 1 %}
-                      <i class="czi-star-filled font-size-sm text-accent mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      {% else %}
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      <i class="czi-star font-size-sm text-muted mr-1"></i>
-                      {% endif %}
-
-                    </div>
-                  </div>
-                </div>
-                <p class="font-size-md mb-2">{{ review.comment|linebreaks }}</p>
-              </div>
-              {% endfor %}
-
-
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div class="container mt-1" style="max-width: 98% !important;">
+      <p>Releted product</p>
+      <hr>
+      
+    </div>
 
     {% include 'products/size_guid_modal.html' %}
 

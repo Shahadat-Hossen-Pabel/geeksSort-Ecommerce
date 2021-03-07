@@ -15,7 +15,7 @@ from dashboard.models import (
 
 def home(request):
 	template_name = "home.html"
-	sliders = ProductSlider.objects.filter(show_slider=True)
+	sliders = ProductSlider.objects.all().order_by("-id")
 	context = {
 		"sliders":sliders,
 	}

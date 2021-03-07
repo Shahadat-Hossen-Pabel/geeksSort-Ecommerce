@@ -16,7 +16,7 @@
 
 
 {% block content %}
-    <div class="page-title-overlap bg-dark pt-4">
+    <div class="bg-dark pt-4">
       <div class="container d-lg-flex justify-content-between py-2 py-lg-3">
         <div class="order-lg-2 mb-3 mb-lg-0 pt-lg-2">
         </div>
@@ -28,34 +28,7 @@
 
     <div class="container pb-5 mb-2 mb-md-4">
       <div class="row">
-        <section class="col-lg-9">
-         <div class="steps steps-light pt-2 pb-3 mb-5">
-
-          	<a class="step-item active" href="javascript:;">
-              <div class="step-progress"><span class="step-count">1</span></div>
-              <div class="step-label"><i class="czi-cart"></i>Cart</div>
-          	</a>
-
-            <a class="step-item active current" href="javascript:;">
-              <div class="step-progress"><span class="step-count">2</span></div>
-              <div class="step-label"><i class="czi-user-circle"></i>Your details</div>
-          	</a>
-
-            <a class="step-item" href="javascript:;">
-              <div class="step-progress"><span class="step-count">3</span></div>
-              <div class="step-label"><i class="czi-package"></i>Shipping</div>
-          	</a>
-
-            <a class="step-item" href="javascript:;">
-              <div class="step-progress"><span class="step-count">4</span></div>
-              <div class="step-label"><i class="czi-card"></i>Payment</div>
-          	</a>
-
-            <a class="step-item" href="javascript:;">
-              <div class="step-progress"><span class="step-count">5</span></div>
-              <div class="step-label"><i class="czi-check-circle"></i>Review</div>
-          	</a>
-        </div>
+        <section class="col-lg-9 mt-2">
 
           <!-- Shipping address-->
       <h2 class="h6 border-bottom" style="background-color: #eaeaea;padding: 10px;">Shipping address</h2>
@@ -105,62 +78,6 @@
 					  {% render_field form.zipcode class="form-control" %}
 					</div> 
 				</div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>
-              {% render_field form.is_billing_info onclick="checkUncheckBillingAddress(this);" %} Billing address is same as shipping
-            </label>      
-          </div>  
-        </div>
-
-        <div id="billingAddress" style="{% if not delivery_info.is_billing_info %}display: none;{% endif %}">
-          <h2 class="h6 border-bottom" style="background-color: #eaeaea;padding: 10px;">Billing address</h2>
-          <div class="form-row">
-            <div class="col form-group">
-              <label>First name</label>
-              {% render_field billing_form.billing_first_name class="form-control" %}
-            </div>
-            <div class="col form-group">
-              <label>Last name</label>
-                {% render_field billing_form.billing_last_name class="form-control" %}
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="col form-group">
-              <label>Email</label>
-                {% render_field billing_form.billing_email class="form-control" %}
-            </div> 
-            <div class="col form-group">
-              <label>Phone</label>
-                {% render_field billing_form.billing_phone class="form-control" %}
-            </div> 
-          </div>
-          <div class="form-group">
-            <label>Adress</label>
-            {% render_field billing_form.billing_address rows="2" class="form-control" %}
-            </div>
-          <div class="form-row">
-            <div class="form-group col-md-6">
-              <label>City</label>
-              {% render_field billing_form.billing_city class="form-control" %}
-            </div> 
-            <div class="form-group col-md-6">
-              <label>State</label>
-              {% render_field billing_form.billing_state class="form-control custom-select" %}
-            </div> 
-          </div>
-          <div class="form-row">
-            <div class="form-group col-md-6">
-              <label>Country</label>
-              {% render_field billing_form.billing_country class="form-control" %}
-            </div> 
-            <div class="form-group col-md-6">
-              <label>Zip</label>
-              {% render_field billing_form.billing_zipcode class="form-control" %}
-            </div> 
-          </div>
-        </div>
 
 	          <div class="d-none d-lg-flex pt-4 mt-3">
 	            <div class="w-50 pr-3"><a class="btn btn-secondary btn-block" href="{% url 'cart' %}"><i class="czi-arrow-left mt-sm-0 mr-1"></i><span class="d-none d-sm-inline">Back</span><span class="d-inline d-sm-none">Back</span></a></div>

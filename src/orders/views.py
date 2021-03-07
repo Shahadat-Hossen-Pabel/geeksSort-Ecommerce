@@ -172,21 +172,12 @@ def delivery_info(request):
 		delivery_info = None
 		form = DeliveryAddressForm()
 
-	try:
-		billing_info = BillingAddress.objects.get(billing_user=request.user)
-		billing_form = BillingAddressForm(instance=billing_info)
-	except Exception as e:
-		billing_info = None
-		billing_form = BillingAddressForm()
-
 	
 
 	context= {
 		"delivery_info":delivery_info,
 		"form":form,
 		"cart_obj":cart_obj,
-		"billing_info":billing_info,
-		"billing_form":billing_form,
 	}
 	return render(request, template_name,context)
 
@@ -268,25 +259,10 @@ def create_shipping_details(request):
 		except Exception as e:
 			form = DeliveryAddressForm(request.POST)
 
-		try:
-			billing_info = BillingAddress.objects.get(billing_user=request.user)
-			billing_form = BillingAddressForm(request.POST, instance=billing_info)
-		except Exception as e:
-			billing_form = BillingAddressForm(request.POST)
-
 		if form.is_valid():
 			delivery_info = form.save()
 			delivery_info.user = request.user
 			delivery_info.save()
-
-			if billing_form.is_valid():
-				print("billing valid")
-				delivery_info = billing_form.save()
-				delivery_info.billing_user = request.user
-				delivery_info.save()
-			else:
-				print(billing_form.errors)
-
 
 		else:
 			print(form.errors)
