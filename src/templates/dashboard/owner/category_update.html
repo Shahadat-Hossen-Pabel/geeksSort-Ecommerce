@@ -35,6 +35,25 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <div class="col form-group">
+               <div class="custom-control custom-switch">
+                {% render_field form.hide_category id="id_hide_category_update" class="custom-control-input" %}
+                <label class="custom-control-label" for="id_hide_category_update">Hide Category</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="col form-group">
+               <div class="custom-control custom-switch">
+                {% render_field form.category_filter id="id_category_filter_update" class="custom-control-input" %}
+                <label class="custom-control-label" for="id_category_filter_update">Show Filter</label>
+              </div>
+            </div>
+          </div>
+
+
           <div class="form-row" style="float: right;">
             <div class="col form-group">
                <button type="Submit" class="btn btn-info">Save</button>

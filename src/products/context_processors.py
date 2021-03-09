@@ -3,5 +3,5 @@ from dashboard.models import MobileApps
 def categories(request):
 	return {
 		'apps': MobileApps.objects.last(),
-		'categories': Category.objects.all()
+		'categories': Category.objects.filter(hide_category=False)
 	}

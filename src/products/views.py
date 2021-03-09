@@ -90,9 +90,10 @@ def product_global_filter(request):
 	paginator = Paginator(all_products, 20)
 	products = paginator.get_page(page_number)
 
-	categorys = Category.objects.all()
-	sub_categorys = SubCategory.objects.all()
-	inner_categorys = ProductCategory.objects.all()
+	categorys = Category.objects.filter(hide_category=False).order_by("-id")
+	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
+	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
 	vendors = Vendor.objects.filter(active=True)
@@ -156,6 +157,7 @@ def product_details(request, slug):
 
 
 	product = Product.objects.get(slug=slug)
+	releted_products = Product.objects.filter(category=product.category).order_by("?")
 
 	# try:
 	# 	get_cart_session_id = request.session['cart_id']
@@ -182,7 +184,8 @@ def product_details(request, slug):
 		# "this_product_exists":this_product_exists,
 		# "in_wish_list":in_wish_list,
 		"grocery_area":grocery_area,
-		"grocery_obj":grocery_obj
+		"grocery_obj":grocery_obj,
+		"releted_products":releted_products[:16],
 	}
 	return render(request, template_name,context)
 
@@ -191,6 +194,7 @@ def category_details(request, slug):
 	page_number = request.GET.get('page')
 	products = []
 	category_name = ""
+
 	try:
 		category = Category.objects.get(slug=slug)
 	except Exception as e:
@@ -201,11 +205,12 @@ def category_details(request, slug):
 		paginator = Paginator(all_products, 20)
 		products = paginator.get_page(page_number)
 		category_name = category.name
+		filter_show = category.category_filter
 
+	categorys = Category.objects.filter(hide_category=False).order_by("-id")
+	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
+	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
 
-	categorys = Category.objects.all()
-	sub_categorys = SubCategory.objects.all()
-	inner_categorys = ProductCategory.objects.all()
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
 	vendors = Vendor.objects.filter(active=True)
@@ -219,6 +224,7 @@ def category_details(request, slug):
 		"product_sizes":product_sizes,
 		"product_colors":product_colors,
 		"vendors":vendors,
+		"filter_show":filter_show
 	}
 
 	return render(request, template_name,context)
@@ -238,16 +244,19 @@ def sub_category_details(request, slug):
 		paginator = Paginator(all_products, 20)
 		products = paginator.get_page(page_number)
 		category_name = category.name
+		filter_show = category.category.category_filter
 
-	categorys = Category.objects.all()
-	sub_categorys = SubCategory.objects.all()
-	inner_categorys = ProductCategory.objects.all()
+	categorys = Category.objects.filter(hide_category=False).order_by("-id")
+	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
+	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
 	vendors = Vendor.objects.filter(active=True)
 	
 	context = {
 		"products":products,
+		"filter_show":filter_show,
 		"category_name":category_name,
 		"categorys":categorys,
 		"sub_categorys":sub_categorys,
@@ -268,22 +277,25 @@ def product_category_details(request, slug):
 		category = ProductCategory.objects.get(slug=slug)
 	except Exception as e:
 		category = None
-	print(category)
+
 	if category:
 		all_products = Product.objects.filter(category=category, approved=True, deactivate=False, rejected=False)
 		paginator = Paginator(all_products, 20)
 		products = paginator.get_page(page_number)
 		category_name = category.name
+		filter_show = category.sub_category.category.category_filter
 
-	categorys = Category.objects.all()
-	sub_categorys = SubCategory.objects.all()
-	inner_categorys = ProductCategory.objects.all()
+	categorys = Category.objects.filter(hide_category=False).order_by("-id")
+	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
+	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
 	vendors = Vendor.objects.filter(active=True)
 	
 	context = {
 		"products":products,
+		"filter_show":filter_show,
 		"category_name":category_name,
 		"categorys":categorys,
 		"sub_categorys":sub_categorys,
@@ -307,6 +319,7 @@ def add_to_wishlist(request, id):
 			user=request.user,
 			product=product
 			)
+		messages.success(request, 'Added To WishList')
 	except Exception as e:
 		pass
 		
@@ -339,9 +352,10 @@ def daily_deals(request):
 	paginator = Paginator(all_products, 20)
 	products = paginator.get_page(page_number)
 
-	categorys = Category.objects.all()
-	sub_categorys = SubCategory.objects.all()
-	inner_categorys = ProductCategory.objects.all()
+	categorys = Category.objects.filter(hide_category=False).order_by("-id")
+	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
+	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
 	vendors = Vendor.objects.filter(active=True)

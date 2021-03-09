@@ -46,6 +46,16 @@
   /*background: #f3f5f9;*/
 }
 
+  .cz-carousel.cz-controls-outside [data-controls="next"]{
+    margin-right: -1rem;
+  }
+  .cz-carousel.cz-controls-outside [data-controls="prev"]{
+    margin-left: -1rem;
+  }
+  .cz-carousel.cz-controls-outside {
+      padding: 0rem;
+  }
+
 </style>
 {% endblock %}
 
@@ -91,6 +101,46 @@ function UpdateQuantity(self){
     $("#id_quantity").val(qty-1)
   }
 }
+
+var matchHeight = function () {
+  
+  function init() {
+    eventListeners();
+    matchHeight();
+  }
+  
+  function eventListeners(){
+    $(window).on('resize', function() {
+      matchHeight();
+    });
+  }
+  
+  function matchHeight(){
+    var groupName = $('.card');
+    var groupHeights = [];
+    
+    groupName.css('min-height', 'auto');
+    
+    groupName.each(function() {
+      groupHeights.push($(this).outerHeight());
+    });
+    
+    var maxHeight = Math.max.apply(null, groupHeights);
+    groupName.css('min-height', maxHeight);
+  };
+  
+  return {
+    init: init
+  };
+  
+} ();
+
+$(document).ready(function() {
+  matchHeight.init();
+});
+
+
+
 
 
 </script>
@@ -275,18 +325,18 @@ function UpdateQuantity(self){
 
                   <div class="d-flex align-items-center pt-2 pb-4">
                   <span id="add_remove_cart_btn">
-                    <button class="btn btn-primary btn-shadow btn-block" type="submit"><i class="czi-cart font-size-lg mr-2"></i>Add to Cart</button>
+                    <button class="btn btn-primary btn-shadow" type="submit"><i class="czi-cart font-size-lg mr-2"></i>Add to Cart</button>
                   </span>
 
                   {% if request.user.is_authenticated %}
                     <a href="{% url 'add_to_wishlist' product.id %}" style="margin-left: 10px;">
-                      <button class="btn btn-secondary btn-block" type="button"><i class="czi-heart font-size-lg mr-2"></i><span class="d-none d-sm-inline">Add to </span>Wishlist</button>
+                      <button class="btn btn-primary btn-shadow" type="button"><i class="czi-heart font-size-lg mr-2"></i><span class="d-none d-sm-inline">Add to </span>Wishlist</button>
                     </a>
                   {% endif %}
 
                   {% if product.approved and not product.deactivate and not product.rejected %}
                   {% if product.stock >= 2 %}
-                    <button class="btn btn-secondary btn-block" style="margin-left: 10px;" formaction="{% url 'add_to_cart' %}?buy_now=True" type="submit"><i class="czi-compare font-size-lg mr-2"></i>Buy Now</button>
+                    <button class="btn btn-primary btn-shadow" style="margin-left: 10px;" formaction="{% url 'add_to_cart' %}?buy_now=True" type="submit"><i class="czi-compare font-size-lg mr-2"></i>Buy Now</button>
                   {% endif %}
                   {% endif %}
 
@@ -485,8 +535,68 @@ function UpdateQuantity(self){
         </div>
       </div>
     </div>
-    <div class="container mt-1" style="max-width: 98% !important;">
-      <p>Releted product</p>
+    <div class="mt-1">
+      <section class="bg-secondary">
+        <div class="container py-xl-2">
+          <div class="d-flex flex-wrap justify-content-between align-items-center pt-1 border-bottom pb-3 mb-3">
+            <h2 class="h3 mb-0 pt-3 mr-3">Reletd Products</h2>
+            <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="{% url 'category_details' product.category.id %}">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
+          </div>
+          <div class="cz-carousel cz-controls-static cz-controls-outside cz-dots-enabled pt-2 mb-5">
+            <div class="cz-carousel-inner" data-carousel-options="{
+              &quot;items&quot;: 1,
+              &quot;gutter&quot;: 16, 
+              &quot;controls&quot;: true, 
+              &quot;autoHeight&quot;: false, 
+              &quot;responsive&quot;: {
+              &quot;0&quot;:{&quot;items&quot;:1}, 
+              &quot;480&quot;:{&quot;items&quot;:2}, 
+              &quot;720&quot;:{&quot;items&quot;:3}, 
+              &quot;991&quot;:{&quot;items&quot;:4}, 
+              &quot;1140&quot;:{&quot;items&quot;:4}, 
+              &quot;1300&quot;:{&quot;items&quot;:5}, 
+              &quot;1400&quot;:{&quot;items&quot;:5}, 
+              &quot;1500&quot;:{&quot;items&quot;:5},
+              &quot;1600&quot;:{&quot;items&quot;:6},
+              &quot;1900&quot;:{&quot;items&quot;:7}
+              }
+              }">
+              <!-- Product-->
+              {% for product in releted_products %}
+              {% if product.approved and not product.deactivate and not product.rejected %}
+              <div class="">
+                <div class="card product-card card-static pb-3">
+                  {% if product.is_discount_available %}
+                  <span class="badge badge-danger badge-shadow">Sale</span>
+                  {% endif %}
+                  <a class="card-img-top d-block overflow-hidden" href="{% url 'product_details' product.slug %}">
+                    <img class="custom-card-image" src="{% if product.image_sm %}{{ product.image_sm.url }}{% else %}{{ product.image.url }}{% endif %}" alt="Product" style="padding: 0.6rem;">
+                  </a>
+                  <div class="card-body py-2"><a class="product-meta d-block font-size-xs pb-1" href="{% url 'product_category_details' product.category.slug %}">{{ product.category.name }}</a>
+                    <h3 class="product-title font-size-sm" style="margin-bottom: 0.3rem;"><a href="{% url 'product_details' product.slug %}">{{ product.name|truncatechars:70 }}</a></h3>
+
+                    {% if product.is_discount_available %}
+                <div class="product-price" style="margin-bottom: 0.3rem;">
+                  <span class="text-accent">${{ product.sell_price }}</span>
+                  <del class="font-size-sm text-muted">${{ product.price }}</del>
+                </div>
+                {% else %}
+                <div class="product-price" style="margin-bottom: 0.3rem;">
+                  <span class="text-accent">${{ product.price }}</span>
+                </div>
+                {% endif %}
+
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+               {% endfor %}
+            </div>
+          </div>
+      </div>
+      </section>
+
+
       <hr>
       
     </div>

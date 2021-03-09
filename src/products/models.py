@@ -14,6 +14,8 @@ class Category(models.Model):
 	slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
 	show_product_by_subcategory = models.BooleanField(default=False)
 	express_shipping = models.BooleanField(default=False)
+	hide_category = models.BooleanField(default=False)
+	category_filter = models.BooleanField(default=True)
 
 	def __str__(self):
 		return self.name

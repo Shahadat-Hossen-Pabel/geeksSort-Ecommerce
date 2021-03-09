@@ -28,6 +28,7 @@ header .nav-item:hover{
 .dropdown-menu{
   border-radius: 2px !important;
 }
+
 </style>
 
     <header class="box-shadow-sm">
@@ -173,10 +174,10 @@ header .nav-item:hover{
                     <li class="dropdown mega-dropdown">
                       <a class="dropdown-item dropdown-toggle" href="{% url 'category_details' category.slug %}" >
                         {{ category.name }}</a>
-                      <div class="dropdown-menu p-0">
-                        <div class="d-flex flex-wrap flex-md-nowrap px-2">
+                      <div class="dropdown-menu p-3">
+                        <div class="row px-2" style="width: 61em;">
                           {% for subcategory in category.subcategory_set.all %}
-                          <div class="mega-dropdown-column py-4 px-3">
+                          <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;">
                             <div class="widget widget-links">
                               <h6 class="font-size-base mb-3">
                                 <a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a>
@@ -203,10 +204,10 @@ header .nav-item:hover{
               </li>
                 {% for category in categories %}
                 <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="{% url 'category_details' category.slug %}">{{ category.name }}</a>
-                  <div class="dropdown-menu p-0">
-                    <div class="d-flex flex-wrap flex-md-nowrap px-2">
+                  <div class="dropdown-menu p-3">
+                    <div class="row px-2" style="width: 46em;">
                       {% for subcategory in category.subcategory_set.all %}
-                      <div class="mega-dropdown-column py-4 px-3">
+                      <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;">
                         <div class="widget widget-links">
                           <h6 class="font-size-base mb-3"><a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a></h6>
                           <ul class="widget-list">

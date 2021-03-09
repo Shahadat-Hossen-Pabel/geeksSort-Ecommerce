@@ -6,7 +6,10 @@
         &quot;controls&quot;: true,
         &quot;autoHeight&quot;: false,
         &quot;nav&quot;: false,
-        &quot;loop&quot;: false}">
+        &quot;loop&quot;: true,
+        &quot;speed&quot;: 300,
+        &quot;autoplay&quot;: true,
+        &quot;autoplayTimeout&quot;: 5000}">
         {% for slide in sliders %}
           <a href="{{ slide.button_link }}">
             <img src="{{ slide.image.url }}" style="height: 450px;width: 100%;">

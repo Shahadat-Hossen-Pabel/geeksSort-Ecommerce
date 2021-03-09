@@ -123,7 +123,6 @@
                     <tr class="dtable_header">
                       <th scope="col">ID</th>
                       <th scope="col">Name</th>
-                      <th scope="col">Total Subcategories</th>
                       <th scope="col">Total Products</th>
                       <th scope="col">Action</th>
                     </tr>
@@ -133,7 +132,6 @@
                   <tr>
                     <td>{{ category.id }}</td>
                     <td>{{ category.name }}</td>
-                    <td>{{ category.get_total_subcategorys }}</td>
                     <td>{{ category.product_count }}</td>
                     <td>
                       <button class="btn btn-info btn-sm" target_url="{% url 'category_update' category.id %}" onclick="loadUpdateform(this);">Edit</button>
@@ -164,7 +162,6 @@
                       <th scope="col">ID</th>
                       <th scope="col">Name</th>
                       <th scope="col">Category</th>
-                      <th scope="col">Total Subcategories</th>
                       <th scope="col">Total PRODUCTS</th>
                       <th scope="col">Action</th>
                     </tr>
@@ -175,7 +172,6 @@
                     <td>{{ subcategory.id }}</td>
                     <td>{{ subcategory.name }}</td>
                     <td>{{ subcategory.category.name }}</td>
-                    <td>{{ subcategory.get_total_subcategorys }}</td>
                     <td>{{ subcategory.product_count }}</td>
                     <td>
                       <button class="btn btn-info btn-sm" target_url="{% url 'subcategory_update' subcategory.id %}" onclick="loadUpdateform(this);">Edit</button>
@@ -263,6 +259,22 @@
                <div class="custom-control custom-switch">
                 {% render_field cat_form.express_shipping class="custom-control-input" %}
                 <label class="custom-control-label" for="id_express_shipping">Only express shipping</label>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col form-group">
+               <div class="custom-control custom-switch">
+                {% render_field cat_form.hide_category class="custom-control-input" %}
+                <label class="custom-control-label" for="id_hide_category">Hide Category</label>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col form-group">
+               <div class="custom-control custom-switch">
+                {% render_field cat_form.category_filter class="custom-control-input" %}
+                <label class="custom-control-label" for="id_category_filter">Show Filter</label>
               </div>
             </div>
           </div>
