@@ -16,6 +16,7 @@ from .views import (
     my_cancel_orders,
 	create_my_product,
 	update_my_product,
+    update_my_product_admin,
 	my_orders,
 	my_orders_details,
     OrdersListJson,
@@ -100,6 +101,7 @@ urlpatterns = [
     path('dashboard/vendor/my-unapproved-product/', my_unapproved_products, name='my_unapproved_products'),
     path('dashboard/vendor/my-product/create/', create_my_product, name='create_my_product'),
     path('dashboard/vendor/my-product/update/<int:id>/', update_my_product, name='update_my_product'),
+    path('dashboard/admin/my-product/update/<int:id>/', update_my_product_admin, name='update_my_product_admin'),
     path('dashboard/vendor/my-order/', my_orders, name='my_orders'),
     path('dashboard/vendor/my-pending-order/', my_pending_orders, name='my_pending_orders'),
     path('dashboard/vendor/my-cancel-orders/', my_cancel_orders, name='my_cancel_orders'),
@@ -128,7 +130,7 @@ urlpatterns = [
     path('dashboard/admin/deactivate-vendors/', deactivate_vendor_list, name='deactivate_vendor_list'),
     path('dashboard/admin/vendors/datatable/data/', login_required(VendorListJson.as_view()), name='vendor_list_dt'),
     #users
-    path('dashboard/admin/uses/', user_list, name='user_list'),
+    path('dashboard/admin/customers/', user_list, name='user_list'),
     #data table
     path('dashboard/vendor/orders_list/datatable/data/', login_required(OrdersListJson.as_view()), name='orders_list_dt'),
     path('dashboard/vendor/product_list/datatable/data/', login_required(ProductListJson.as_view()), name='products_list_dt'),

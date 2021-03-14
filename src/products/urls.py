@@ -8,7 +8,8 @@ from .views import (
 	remove_from_wishlist,
 	search_product,
 	product_global_filter,
-	daily_deals
+	daily_deals,
+	check_zip_code
 	)
 
 
@@ -23,4 +24,5 @@ urlpatterns = [
     path('search/products/', search_product, name='search_product'),
     path('filter/product/', product_global_filter, name='product_global_filter'),
     path('daily-deals/', daily_deals, name='daily_deals'),
+    path('check_zip_code/<zipcode>/', check_zip_code, name='check_zip_code'),
 ]

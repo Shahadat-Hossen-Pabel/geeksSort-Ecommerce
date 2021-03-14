@@ -73,7 +73,11 @@ from .forms import (
 
 from orders.forms import OrderStatusForm
 from orders.models import CancelOrder
-from auth.vendor_permission import vendor_permission_requird, super_user_permission_requird
+from auth.vendor_permission import (
+	vendor_permission_requird, 
+	super_user_permission_requird,
+	super_user_and_vendor_permission_requird
+	)
 from decimal import Decimal
 
 from auth.forms import CreateVendor
@@ -424,7 +428,7 @@ def update_my_product(request, id):
 		size_guid_form = ProductSizeGuidForm(request.POST, prefix='productsizeguide_set', instance=product)
 		image_form = ProductImageForm(request.POST, request.FILES or None, prefix='productimage_set', instance=product)
 		if form.is_valid() and image_form.is_valid() and size_guid_form.is_valid() and size_measurement.is_valid():
-			form.instance.vendor = request.user.vendor
+			# form.instance.vendor = request.user.vendor
 			form = form.save()
 
 			size_measurement = size_measurement.save(commit=False)
@@ -465,6 +469,66 @@ def update_my_product(request, id):
 		"admin_menu":False,
 	}
 	return render(request, template_name, context)
+
+
+@super_user_permission_requird
+@login_required(login_url='/account/vendor/login/')
+def update_my_product_admin(request, id):
+	template_name = "dashboard/seller/create_my_product.html"
+	product = Product.objects.get(id=id)
+	if request.method == "POST":
+		form = ProductForm(request.POST, request.FILES or None, instance=product)
+		ProductImageForm = get_product_image_formset(0)
+		ProductSizeGuidForm = get_product_size_guid_formset(0)
+		try:
+			size_measurement = ProductSizeMeasurementForm(request.POST, instance=product.productsizemeasurement)
+		except Exception as e:
+			size_measurement = ProductSizeMeasurementForm(request.POST)
+		size_guid_form = ProductSizeGuidForm(request.POST, prefix='productsizeguide_set', instance=product)
+		image_form = ProductImageForm(request.POST, request.FILES or None, prefix='productimage_set', instance=product)
+		if form.is_valid() and image_form.is_valid() and size_guid_form.is_valid() and size_measurement.is_valid():
+			# form.instance.vendor = request.user.vendor
+			form = form.save()
+
+			size_measurement = size_measurement.save(commit=False)
+			size_measurement.product = form
+			size_measurement.save()
+
+			with transaction.atomic():
+				image_form.instance = form
+				image_form = image_form.save()
+
+				size_guid_form.instance = form
+				size_guid_form = size_guid_form.save()
+
+			return redirect("/dashboard/admin/products/")
+		else:
+			print(form.errors)
+			print(image_form.errors)
+	else:
+		form = ProductForm(instance=product)
+		ext = 0 if product.productimage_set.count() > 1 else 1
+		ext2 = 0 if product.productsizeguide_set.count() > 1 else 1
+		ProductImageForm = get_product_image_formset(ext)
+		image_form = ProductImageForm(instance=product)
+
+		ProductSizeGuidForm = get_product_size_guid_formset(ext2)
+		size_guid_form = ProductSizeGuidForm(instance=product)
+		try:
+			size_measurement = ProductSizeMeasurementForm(instance=product.productsizemeasurement)
+		except Exception as e:
+			size_measurement = ProductSizeMeasurementForm()
+
+	context = {
+		"form":form,
+		'image_form': image_form,
+		'size_measurement':size_measurement,
+		'size_guid_form':size_guid_form,
+		"vendor_menu":False,
+		"admin_menu":True,
+	}
+	return render(request, template_name, context)
+
 
 
 @login_required(login_url='/account/vendor/login/')
@@ -958,7 +1022,10 @@ class AllProductListJson(BaseDatatableView):
 				<a href="/product/{}/" target="_blank">
 				<button class="btn btn-info btn-sm">View</button>
 				</a>
-				'''.format(item.id, item.slug)
+				<a href="/dashboard/admin/my-product/update/{}/">
+					<button type="button" class="btn btn-info btn-sm">Edit</button>
+				</a>
+				'''.format(item.id, item.slug, item.id)
 
 			if self.condition == "unapproved":
 				action_buttons = '''
@@ -967,7 +1034,10 @@ class AllProductListJson(BaseDatatableView):
 				<a href="/product/{}/" target="_blank">
 				<button class="btn btn-info btn-sm">View</button>
 				</a>
-				'''.format(item.id, item.slug)
+				<a href="/dashboard/admin/my-product/update/{}/">
+					<button type="button" class="btn btn-info btn-sm">Edit</button>
+				</a>
+				'''.format(item.id, item.slug, item.id)
 
 			if self.condition == "rejected":
 				action_buttons = '''
@@ -976,14 +1046,20 @@ class AllProductListJson(BaseDatatableView):
 				<a href="/product/{}/" target="_blank">
 				<button class="btn btn-info btn-sm">View</button>
 				</a>
-				'''.format(item.id, item.slug)
+				<a href="/dashboard/admin/my-product/update/{}/">
+					<button type="button" class="btn btn-info btn-sm">Edit</button>
+				</a>
+				'''.format(item.id, item.slug, item.id)
 
 			if self.condition == "deactivate":
 				action_buttons = '''
 				<a href="/product/{}/">
 				<button class="btn btn-info btn-sm">View</button>
 				</a>
-				'''.format(item.slug)
+				<a href="/dashboard/admin/my-product/update/{}/">
+					<button type="button" class="btn btn-info btn-sm">Edit</button>
+				</a>
+				'''.format(item.slug, item.id)
 
 			try:
 				product_image_html = '<img src="{}" style="width: 30px;">'.format(item.image_sm.url)
@@ -1173,14 +1249,9 @@ def user_list(request):
 	users = paginator.get_page(page_number)
 	context = {
 		"users":users,
+		"vendor_menu":False,
+		"admin_menu":True,
 	}
-	return render(request, template_name, context)
-
-
-@login_required(login_url='/account/vendor/login/')
-def user_details(request):
-	template_name = "dashboard/owner/dashboard_home.html"
-	context = {}
 	return render(request, template_name, context)
 
 

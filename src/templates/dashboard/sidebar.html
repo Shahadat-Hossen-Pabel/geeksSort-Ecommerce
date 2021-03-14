@@ -103,7 +103,7 @@
 
 
 
-                            <div class="sb-sidenav-menu-heading">Vendors</div>
+                            <div class="sb-sidenav-menu-heading">Vendors & Customers</div>
                             <a class="nav-link" href="{% url 'vendor_list' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Active Vendors
@@ -111,6 +111,10 @@
                             <a class="nav-link" href="{% url 'deactivate_vendor_list' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
                                 Deactivate Vendors
+                            </a>
+                            <a class="nav-link" href="{% url 'user_list' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                                Customers
                             </a>
                             <div class="sb-sidenav-menu-heading">Orders</div>
                             <a class="nav-link" href="{% url 'orders_list' %}">

@@ -1,34 +1,32 @@
 {% extends "dashboard/base.html" %}
 {% load static %}
-
 {% block content %}
-	<main class="col-md-9">
-		<article class="card">
-		<header class="card-header">
-			<strong class="d-inline-block mr-3">users List</strong>
-		</header>
-		<div class="table-responsive">
-		<table class="table table-hover">
-			<tbody>
-				{% for user in users %}
-					<tr>
-						<td> 
-							<p class="title mb-0">{{ user.username }} </p>
-							<var class="price text-muted">{{ user.email }}</var>
-						</td>
-						<td> Phone <br> {{ vendor.phone }} </td>
-						<td width="250"> 
-							<a href="#" class="btn btn-light"> Details </a> 
-							<a href="#" class="btn btn-light"> Vew Shop </a> 
-						</td>
-					</tr>
-				{% endfor %}
-			</tbody>
-		</table>
-		</div>
-		</article>
+<div class="container-fluid">
+    <ol class="breadcrumb mb-4 mt-2">
+        <li class="breadcrumb-item active">Dashboard / Customers</li>
+    </ol>
 
-<nav aria-label="Page navigation example">
+    <table class="table table-bordered dt-responsive nowrap" style="width:100%; color: #7f7f7f !important;font-size: 14px;">
+        <thead>
+            <tr class="dtable_header">
+              <th>Username</th>
+              <th>Email</th>
+              <!-- <th>Phone</th> -->
+            </tr>
+        </thead>
+		<tbody>
+			{% for user in users %}
+				<tr>
+					<td>{{ user.username }}</td>
+					<td>{{ user.email }}</td>
+					<!-- <td>{% if user.deliveryaddress %}{{ user.deliveryaddress.phone }}{% endif %}</td> -->
+<!-- 					<td>{% if user.deliveryaddress %}{{ user.deliveryaddress.phone }}{% endif %}</td> -->
+				</tr>
+			{% endfor %}
+		</tbody>
+    </table>
+
+<nav aria-label="Page navigation example" style="font-size: 12px;">
 <ul class="pagination justify-content-end">
 
 {% if users.has_previous %}
@@ -62,9 +60,8 @@
 </ul>
 </nav>
 
+</div>
 
-	</main>
 
 
-<br><br>
 {% endblock %}

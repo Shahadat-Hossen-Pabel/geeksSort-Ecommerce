@@ -140,6 +140,25 @@ $(document).ready(function() {
 });
 
 
+function checkZipCode(){
+  var url = "/check_zip_code/" + $("#zip_code_search").val()
+  $.ajax({
+    url: url,
+    type: 'get',
+    dataType: 'json',
+    success: function (data) {
+      $("#zipMessage").html(data.message)
+      if (data.status) {
+          setTimeout(
+            function() {
+              $("#productForm").submit()
+            }, 1000);
+      }
+    }
+  })
+}
+
+
 
 
 
@@ -290,18 +309,6 @@ $(document).ready(function() {
                   </div>
                   {% endif %}
 
-                  {% if grocery_obj and product.category.sub_category.category.express_shipping %}
-                  <div class="align-items-center pt-1 pb-2">
-                    <p style="margin-bottom: 5px;">Select Delivery Zone</p>
-                    <select class="custom-select mr-3" style="width: 15.5rem;" name="zipcode" required="">
-                      <option value="">Select Zipcode</option>
-                      {% for zip in grocery_area %}
-                      <option value="{{ zip }}">{{ zip }}</option>
-                      {% endfor %}
-                    </select>
-                  </div>
-                  {% endif %}
-
                   <div class="font-size-sm mb-1">
                     <span class="text-heading font-weight-medium mr-1">Quantity:</span>
                   </div>
@@ -324,9 +331,15 @@ $(document).ready(function() {
                   </div>
 
                   <div class="d-flex align-items-center pt-2 pb-4">
+                  {% if grocery_obj and product.category.sub_category.category.express_shipping %}
+                  <span id="add_remove_cart_btn">
+                    <button class="btn btn-primary btn-shadow" type="button" data-toggle="modal" data-target="#zipcode-modal"><i class="czi-cart font-size-lg mr-2"></i>Add to Cart</button>
+                  </span>
+                  {% else %}
                   <span id="add_remove_cart_btn">
                     <button class="btn btn-primary btn-shadow" type="submit"><i class="czi-cart font-size-lg mr-2"></i>Add to Cart</button>
                   </span>
+                  {% endif %}
 
                   {% if request.user.is_authenticated %}
                     <a href="{% url 'add_to_wishlist' product.id %}" style="margin-left: 10px;">
@@ -540,7 +553,7 @@ $(document).ready(function() {
         <div class="container py-xl-2">
           <div class="d-flex flex-wrap justify-content-between align-items-center pt-1 border-bottom pb-3 mb-3">
             <h2 class="h3 mb-0 pt-3 mr-3">Reletd Products</h2>
-            <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="{% url 'category_details' product.category.id %}">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
+            <div class="pt-3"><a class="btn btn-outline-accent btn-sm" href="{% url 'product_category_details' product.category.slug %}">More products<i class="czi-arrow-right ml-1 mr-n1"></i></a></div>
           </div>
           <div class="cz-carousel cz-controls-static cz-controls-outside cz-dots-enabled pt-2 mb-5">
             <div class="cz-carousel-inner" data-carousel-options="{
@@ -602,5 +615,26 @@ $(document).ready(function() {
     </div>
 
     {% include 'products/size_guid_modal.html' %}
+
+
+<div class="modal fade" id="zipcode-modal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>Delivery Area</span>
+        <button class="close" type="button" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body tab-content py-4" style="padding-top: 10px !important;">
+          <div class="form-group">
+            <label for="zip_code_search">Enter your Zip Code</label>
+            <input class="form-control" type="text" id="zip_code_search">
+            <div style="margin-top: 10px;font-size: 20px;" id="zipMessage"></div>
+          </div>
+          <button class="btn btn-primary btn-block btn-shadow" type="button" onclick="checkZipCode()">Check Availability</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 {% endblock %}
