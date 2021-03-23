@@ -5,7 +5,6 @@ from dashboard.models import (
 	ProductSlider, 
 	MobileApps,
 	AboutUs,
-	ContactUs,
 	FAQ,
 	PrivacyPolicy,
 	TermsOfUse,

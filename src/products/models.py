@@ -12,6 +12,7 @@ from ckeditor_uploader.fields import RichTextUploadingField
 class Category(models.Model):
 	name = models.CharField(max_length=200)
 	slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
+	position = models.PositiveIntegerField(default=0)
 	show_product_by_subcategory = models.BooleanField(default=False)
 	express_shipping = models.BooleanField(default=False)
 	hide_category = models.BooleanField(default=False)
@@ -27,16 +28,27 @@ class Category(models.Model):
 
 
 	def product_count(self):
-		return Product.objects.filter(category__sub_category__category=self).count()
+		return Product.objects.filter(
+			category__sub_category__category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).count()
 
 	def get_product_list(self):
-		return Product.objects.filter(category__sub_category__category=self).order_by("?")[:18]
+		return Product.objects.filter(
+			category__sub_category__category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).order_by("?")[:18]
 
 
 class SubCategory(models.Model):
 	category = models.ForeignKey(Category, on_delete=models.CASCADE)
 	name = models.CharField(max_length=200)
 	slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
+	hide_sub_category = models.BooleanField(default=False)
 
 	def __str__(self):
 		return "{} - {}".format(self.category.name, self.name)
@@ -46,10 +58,20 @@ class SubCategory(models.Model):
 		super().save(*args, **kwargs)
 
 	def product_count(self):
-		return Product.objects.filter(category__sub_category=self).count()
+		return Product.objects.filter(
+			category__sub_category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).count()
 
 	def get_product_list(self):
-		return Product.objects.filter(category__sub_category=self).order_by("?")[:18]
+		return Product.objects.filter(
+			category__sub_category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).order_by("?")[:18]
 
 
 class ProductCategory(models.Model):
@@ -66,7 +88,20 @@ class ProductCategory(models.Model):
 
 
 	def product_count(self):
-		return Product.objects.filter(category=self).count()
+		return Product.objects.filter(
+			category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).count()
+
+	def get_product_list(self):
+		return Product.objects.filter(
+			category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).order_by("?")[:18]
 
 
 class ProductSize(models.Model):

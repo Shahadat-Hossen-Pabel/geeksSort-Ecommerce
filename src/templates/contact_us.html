@@ -12,6 +12,52 @@
 {% endblock %}
 
 
+{% block bodyjs %}
+<script>
+
+var matchHeight = function () {
+  
+  function init() {
+    eventListeners();
+    matchHeight();
+  }
+  
+  function eventListeners(){
+    $(window).on('resize', function() {
+      matchHeight();
+    });
+  }
+  
+  function matchHeight(){
+    var groupName = $('.card');
+    var groupHeights = [];
+    
+    groupName.css('min-height', 'auto');
+    
+    groupName.each(function() {
+      groupHeights.push($(this).outerHeight());
+    });
+    
+    var maxHeight = Math.max.apply(null, groupHeights);
+    groupName.css('min-height', maxHeight);
+  };
+  
+  return {
+    init: init
+  };
+  
+} ();
+
+$(document).ready(function() {
+  matchHeight.init();
+});
+
+
+  </script>
+{% endblock %}
+
+
+
 {% block content %}
 
 <div class="page-title-overlap bg-dark pt-3 pb-3">

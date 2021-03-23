@@ -123,6 +123,7 @@
                     <tr class="dtable_header">
                       <th scope="col">ID</th>
                       <th scope="col">Name</th>
+                      <th scope="col">Position</th>
                       <th scope="col">Total Products</th>
                       <th scope="col">Action</th>
                     </tr>
@@ -132,6 +133,7 @@
                   <tr>
                     <td>{{ category.id }}</td>
                     <td>{{ category.name }}</td>
+                    <td>{{ category.position }}</td>
                     <td>{{ category.product_count }}</td>
                     <td>
                       <button class="btn btn-info btn-sm" target_url="{% url 'category_update' category.id %}" onclick="loadUpdateform(this);">Edit</button>
@@ -247,6 +249,13 @@
 
           <div class="form-row">
             <div class="col form-group">
+              <label>Position</label>
+                {% render_field cat_form.position class="form-control" %}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="col form-group">
                  <div class="custom-control custom-switch">
                   {% render_field cat_form.show_product_by_subcategory class="custom-control-input" %}
                   <label class="custom-control-label" for="id_show_product_by_subcategory">Show product by subcategory in home</label>
@@ -266,7 +275,7 @@
             <div class="col form-group">
                <div class="custom-control custom-switch">
                 {% render_field cat_form.hide_category class="custom-control-input" %}
-                <label class="custom-control-label" for="id_hide_category">Hide Category</label>
+                <label class="custom-control-label" for="id_hide_category">Hide Category From Home</label>
               </div>
             </div>
           </div>
@@ -312,6 +321,14 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <div class="col form-group">
+               <div class="custom-control custom-switch">
+                {% render_field subcat_form.hide_sub_category class="custom-control-input" %}
+                <label class="custom-control-label" for="id_hide_sub_category">Hide Product From Home</label>
+              </div>
+            </div>
+          </div>
 
           <div class="form-row" style="float: right;">
             <div class="col form-group">

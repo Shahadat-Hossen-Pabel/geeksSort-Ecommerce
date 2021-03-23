@@ -70,9 +70,10 @@ header .nav-item:hover{
           	<a class="navbar-brand d-none d-sm-block mr-3 flex-shrink-0" href="/" style="min-width: 7rem;padding: 0px !important;">
           		<img width="142" src="{{ site_title.logo.url }}" alt="FnFbuy"/>
           	</a>
-          	<a class="navbar-brand d-sm-none mr-2" href="/" style="min-width: 4.625rem;"><img width="74" src="{{ site_title.logo.url }}" alt="{{ site_title.title }}"/></a>
+          	<a class="navbar-brand d-sm-none mr-2" href="/" style="min-width: 6rem;margin-left: 10px;">
+              <img width="90" src="{{ site_title.logo.url }}" alt="{{ site_title.title }}"/></a>
             <!-- Search-->
-            <div class="input-group-overlay d-none d-lg-block mx-4">
+            <div class="input-group-overlay d-none d-lg-block mx-4" style="margin-left: 15rem !important;">
               <div class="input-group-prepend-overlay"><span class="input-group-text"><i class="czi-search"></i></span></div>
               <form action="{% url 'product_global_filter' %}" method="GET">
                 <input class="form-control prepended-form-control appended-form-control" name="q" value='{{ search_q|default:"" }}' type="text" placeholder="Search for products, vendors and other">

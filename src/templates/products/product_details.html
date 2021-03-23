@@ -159,6 +159,26 @@ function checkZipCode(){
 }
 
 
+function checkZipCodeWithByNow(){
+  var url = "/check_zip_code/" + $("#buynow_zip_code_search").val()
+  $.ajax({
+    url: url,
+    type: 'get',
+    dataType: 'json',
+    success: function (data) {
+      var new_url = $("#productForm").attr("action") + "?buy_now=True"
+      $("#productForm").attr("action", new_url)
+      $("#buynow_zipMessage").html(data.message)
+      if (data.status) {
+          setTimeout(
+            function() {
+              $("#productForm").submit()
+            }, 1000);
+      }
+    }
+  })
+}
+
 
 
 
@@ -349,7 +369,12 @@ function checkZipCode(){
 
                   {% if product.approved and not product.deactivate and not product.rejected %}
                   {% if product.stock >= 2 %}
-                    <button class="btn btn-primary btn-shadow" style="margin-left: 10px;" formaction="{% url 'add_to_cart' %}?buy_now=True" type="submit"><i class="czi-compare font-size-lg mr-2"></i>Buy Now</button>
+                    {% if grocery_obj and product.category.sub_category.category.express_shipping %}
+                      <button class="btn btn-primary btn-shadow" style="margin-left: 10px;" type="button" data-toggle="modal" data-target="#buynow_zipcode_modal"><i class="czi-compare font-size-lg mr-2"></i>Buy Now</button>
+                    {% else %}
+                      <button class="btn btn-primary btn-shadow" style="margin-left: 10px;" formaction="{% url 'add_to_cart' %}?buy_now=True" type="submit"><i class="czi-compare font-size-lg mr-2"></i>Buy Now</button>
+                    {% endif %}
+
                   {% endif %}
                   {% endif %}
 
@@ -562,7 +587,7 @@ function checkZipCode(){
               &quot;controls&quot;: true, 
               &quot;autoHeight&quot;: false, 
               &quot;responsive&quot;: {
-              &quot;0&quot;:{&quot;items&quot;:1}, 
+              &quot;0&quot;:{&quot;items&quot;:2}, 
               &quot;480&quot;:{&quot;items&quot;:2}, 
               &quot;720&quot;:{&quot;items&quot;:3}, 
               &quot;991&quot;:{&quot;items&quot;:4}, 
@@ -635,6 +660,26 @@ function checkZipCode(){
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="buynow_zipcode_modal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>Delivery Area</span>
+        <button class="close" type="button" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body tab-content py-4" style="padding-top: 10px !important;">
+          <div class="form-group">
+            <label for="zip_code_search">Enter your Zip Code</label>
+            <input class="form-control" type="text" id="buynow_zip_code_search">
+            <div style="margin-top: 10px;font-size: 20px;" id="buynow_zipMessage"></div>
+          </div>
+          <button class="btn btn-primary btn-block btn-shadow" type="button" onclick="checkZipCodeWithByNow()">Check Availability</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 {% endblock %}

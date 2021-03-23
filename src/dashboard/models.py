@@ -93,6 +93,9 @@ class ContactUs(models.Model):
 	office_phone = models.TextField()
 	office_email = models.TextField()
 	working_hour = models.TextField()
+	facebook_url = models.CharField(max_length=250, null=True, blank=True)
+	twitter_url = models.CharField(max_length=250, null=True, blank=True)
+	youtube_url = models.CharField(max_length=250, null=True, blank=True)
 
 	def __str__(self):
 		return str(self.id)

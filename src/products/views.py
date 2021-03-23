@@ -90,9 +90,9 @@ def product_global_filter(request):
 	paginator = Paginator(all_products, 20)
 	products = paginator.get_page(page_number)
 
-	categorys = Category.objects.filter(hide_category=False).order_by("-id")
-	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
-	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+	categorys = Category.objects.all().order_by("position")
+	sub_categorys = SubCategory.objects.all().order_by("-id")
+	inner_categorys = ProductCategory.objects.all().order_by("-id")
 
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
@@ -193,9 +193,9 @@ def category_details(request, slug):
 		category_name = category.name
 		filter_show = category.category_filter
 
-	categorys = Category.objects.filter(hide_category=False).order_by("-id")
-	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
-	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+	categorys = Category.objects.all().order_by("position")
+	sub_categorys = SubCategory.objects.all().order_by("-id")
+	inner_categorys = ProductCategory.objects.all().order_by("-id")
 
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
@@ -232,9 +232,9 @@ def sub_category_details(request, slug):
 		category_name = category.name
 		filter_show = category.category.category_filter
 
-	categorys = Category.objects.filter(hide_category=False).order_by("-id")
-	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
-	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+	categorys = Category.objects.all().order_by("position")
+	sub_categorys = SubCategory.objects.all().order_by("-id")
+	inner_categorys = ProductCategory.objects.all().order_by("-id")
 
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
@@ -271,9 +271,9 @@ def product_category_details(request, slug):
 		category_name = category.name
 		filter_show = category.sub_category.category.category_filter
 
-	categorys = Category.objects.filter(hide_category=False).order_by("-id")
-	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
-	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+	categorys = Category.objects.all().order_by("position")
+	sub_categorys = SubCategory.objects.all().order_by("-id")
+	inner_categorys = ProductCategory.objects.all().order_by("-id")
 
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()
@@ -338,9 +338,9 @@ def daily_deals(request):
 	paginator = Paginator(all_products, 20)
 	products = paginator.get_page(page_number)
 
-	categorys = Category.objects.filter(hide_category=False).order_by("-id")
-	sub_categorys = SubCategory.objects.filter(category__hide_category=False).order_by("-id")
-	inner_categorys = ProductCategory.objects.filter(sub_category__category__hide_category=False).order_by("-id")
+	categorys = Category.objects.all().order_by("position")
+	sub_categorys = SubCategory.objects.all().order_by("-id")
+	inner_categorys = ProductCategory.objects.all().order_by("-id")
 
 	product_sizes = ProductSize.objects.all()
 	product_colors = ProductColor.objects.all()

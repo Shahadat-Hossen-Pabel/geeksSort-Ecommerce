@@ -24,6 +24,7 @@ SECRET_KEY = 'n5q#5!t8exev7i2*3%+4s)dr$&p%pwhr09(p372)u8!xjom+24'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+# ALLOWED_HOSTS = ["jatcart.com", "www.jatcart.com"]
 ALLOWED_HOSTS = ["*"]
 
 
@@ -95,6 +96,18 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# DATABASES = {
+# 	'default': {
+# 		'ENGINE': 'django.db.backends.mysql', 
+# 		'NAME': 'jatcartc_jatcartdb',
+# 		'USER': 'jatcartc_jatcartdbuser',
+# 		'PASSWORD': 'RjHoAFU%qDcC',
+# 		'HOST': 'localhost',
+# 		'PORT': '3306',
+# 	}
+# }
+
 
 
 # Password validation
@@ -180,7 +193,9 @@ else:
     EMAIL_HOST_PASSWORD = "tm@shawon469084.."
     EMAIL_PORT = 587
 
-
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 CKEDITOR_CONFIGS = {
     'default': {

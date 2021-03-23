@@ -19,6 +19,15 @@
 
           <div class="form-row">
             <div class="col form-group">
+              <label>Position</label>
+                {% render_field form.position class="form-control" %}
+            </div>
+          </div>
+
+          
+
+          <div class="form-row">
+            <div class="col form-group">
                  <div class="custom-control custom-switch">
                   {% render_field form.show_product_by_subcategory id="id_show_product_by_subcategory_update" class="custom-control-input" %}
                   <label class="custom-control-label" for="id_show_product_by_subcategory_update">Show product by subcategory in home</label>
@@ -39,7 +48,7 @@
             <div class="col form-group">
                <div class="custom-control custom-switch">
                 {% render_field form.hide_category id="id_hide_category_update" class="custom-control-input" %}
-                <label class="custom-control-label" for="id_hide_category_update">Hide Category</label>
+                <label class="custom-control-label" for="id_hide_category_update">Hide Category From Home</label>
               </div>
             </div>
           </div>

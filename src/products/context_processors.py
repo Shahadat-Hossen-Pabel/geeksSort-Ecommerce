@@ -3,5 +3,5 @@ from dashboard.models import MobileApps
 def categories(request):
 	return {
 		'apps': MobileApps.objects.last(),
-		'categories': Category.objects.filter(hide_category=False)
+		'categories': Category.objects.all().order_by("position")
 	}
