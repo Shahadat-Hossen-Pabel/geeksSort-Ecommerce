@@ -18,29 +18,18 @@ class HomeView(APIView):
 					if subcategory.product_count() > 0:
 						category_dict = {}
 						category_dict["name"] = subcategory.name
-						category_dict["cat_id"] = subcategory.id
+						category_dict["id"] = subcategory.id
 						category_dict["is_sub_category"] = True
 						category_dict["products"] = []
 						for product in subcategory.get_product_list():
 							product_list = {}
-							product_images = []
 							product_list["name"] = product.name
 							product_list["id"] = product.id
 							product_list["price"] = product.price
 							product_list["sell_price"] = product.sell_price
 							product_list["is_discounted"] = True if product.discount_percentage > 0 else False
 							product_list["discount_percentage"] = product.discount_percentage
-							product_images.append({
-								"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url),
-								"color": ""
-								})
-
-							for image in product.productimage_set.all():
-								product_images.append({
-									"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],image.image.url),
-									"color": image.color.color if image.color else ""
-									})
-							product_list["images"] = product_images 
+							product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
 							category_dict["products"].append(product_list)
 						content['category'].append(category_dict)
 
@@ -48,29 +37,18 @@ class HomeView(APIView):
 				if category.product_count() > 0:
 					category_dict = {}
 					category_dict["name"] = category.name
-					category_dict["cat_id"] = category.id
+					category_dict["id"] = category.id
 					category_dict["is_sub_category"] = False
 					category_dict["products"] = []
 					for product in category.get_product_list():
 						product_list = {}
-						product_images = []
 						product_list["name"] = product.name
 						product_list["id"] = product.id
 						product_list["price"] = product.price
 						product_list["sell_price"] = product.sell_price
 						product_list["is_discounted"] = True if product.discount_percentage > 0 else False
 						product_list["discount_percentage"] = product.discount_percentage
-						product_images.append({
-							"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url),
-							"color": ""
-							})
-
-						for image in product.productimage_set.all():
-							product_images.append({
-								"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],image.image.url),
-								"color": image.color.color if image.color else ""
-								})
-						product_list["images"] = product_images 
+						product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
 						category_dict["products"].append(product_list)
 					content['category'].append(category_dict)
 		return Response(content)
