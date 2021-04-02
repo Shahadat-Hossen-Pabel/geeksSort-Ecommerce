@@ -6,7 +6,11 @@ from products.models import (
 	SubCategory,
 	ProductCategory
 	)
+from rest_framework.pagination import PageNumberPagination
+from django.core.paginator import Paginator
 # from rest_framework.permissions import IsAuthenticated
+
+
 
 
 class HomeView(APIView):
@@ -23,7 +27,7 @@ class HomeView(APIView):
 						category_dict["products"] = []
 						for product in subcategory.get_product_list():
 							product_list = {}
-							product_list["name"] = product.name
+							product_list["name"] = product.name[:25]
 							product_list["id"] = product.id
 							product_list["price"] = product.price
 							product_list["sell_price"] = product.sell_price
@@ -42,7 +46,7 @@ class HomeView(APIView):
 					category_dict["products"] = []
 					for product in category.get_product_list():
 						product_list = {}
-						product_list["name"] = product.name
+						product_list["name"] = product.name[:25]
 						product_list["id"] = product.id
 						product_list["price"] = product.price
 						product_list["sell_price"] = product.sell_price
@@ -94,12 +98,17 @@ class ProductDetailsView(APIView):
 		return Response(content)
 
 
+
+
+
 class ProductCategoryDetailsView(APIView):
+
 	def get(self, request, pk, format=None):
 		content = {
-		'products':[],
-		'subcategorys':[]
+		'subcategorys':[],
+		'products':[]
 		}
+		
 
 		try:
 			category = Category.objects.get(id=pk)
@@ -115,7 +124,17 @@ class ProductCategoryDetailsView(APIView):
 		if category.product_count() > 0:
 			content["name"] = category.name
 			content["cat_id"] = category.id
-			for product in category.get_product_list():
+
+			page_number = self.request.GET.get('page')
+			paginator = Paginator(category.get_product_list(), 10)
+			products = paginator.get_page(page_number)
+			content['total_page_number'] = paginator.num_pages
+			content['current_number'] = int(page_number) if page_number else 1
+			content['total_page'] = paginator.num_pages
+			content['current_page'] = self.request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number) if page_number else 1)
+			content['next_page'] = self.request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number)+1 if page_number else 2)
+
+			for product in products:
 				product_list = {}
 				product_images = []
 				product_list["name"] = product.name
@@ -162,7 +181,17 @@ class ProductSubCategoryDetailsView(APIView):
 		if subcategory.product_count() > 0:
 			content["name"] = subcategory.name
 			content["cat_id"] = subcategory.id
-			for product in subcategory.get_product_list():
+
+			page_number = self.request.GET.get('page')
+			paginator = Paginator(subcategory.get_product_list(), 10)
+			products = paginator.get_page(page_number)
+			content['total_page_number'] = paginator.num_pages
+			content['current_number'] = int(page_number) if page_number else 1
+			content['total_page'] = paginator.num_pages
+			content['current_page'] = self.request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number) if page_number else 1)
+			content['next_page'] = self.request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number)+1 if page_number else 2)
+
+			for product in products:
 				product_list = {}
 				product_images = []
 				product_list["name"] = product.name
@@ -203,7 +232,17 @@ class ProductInnerCategoryDetailsView(APIView):
 		if innercategory.product_count() > 0:
 			content["name"] = innercategory.name
 			content["cat_id"] = innercategory.id
-			for product in innercategory.get_product_list():
+
+			page_number = self.request.GET.get('page')
+			paginator = Paginator(innercategory.get_product_list(), 10)
+			products = paginator.get_page(page_number)
+			content['total_page_number'] = paginator.num_pages
+			content['current_number'] = int(page_number) if page_number else 1
+			content['total_page'] = paginator.num_pages
+			content['current_page'] = self.request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number) if page_number else 1)
+			content['next_page'] = self.request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number)+1 if page_number else 2)
+			
+			for product in products:
 				product_list = {}
 				product_images = []
 				product_list["name"] = product.name
@@ -227,5 +266,7 @@ class ProductInnerCategoryDetailsView(APIView):
 				content["products"].append(product_list)
 
 		return Response(content)
+
+
 
 
