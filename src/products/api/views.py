@@ -33,7 +33,7 @@ class HomeView(APIView):
 							product_list["sell_price"] = product.sell_price
 							product_list["is_discounted"] = True if product.discount_percentage > 0 else False
 							product_list["discount_percentage"] = product.discount_percentage
-							product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
+							product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image_sm.url)
 							category_dict["products"].append(product_list)
 						content['category'].append(category_dict)
 
@@ -52,7 +52,7 @@ class HomeView(APIView):
 						product_list["sell_price"] = product.sell_price
 						product_list["is_discounted"] = True if product.discount_percentage > 0 else False
 						product_list["discount_percentage"] = product.discount_percentage
-						product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
+						product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image_sm.url)
 						category_dict["products"].append(product_list)
 					content['category'].append(category_dict)
 		return Response(content)
