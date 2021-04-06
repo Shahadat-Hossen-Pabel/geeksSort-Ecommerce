@@ -27,11 +27,10 @@ from ..forms import (
 @api_view(['POST'])
 def cart_products_api(request):
 	if request.method == "POST":
-		cart = request.POST.get("cart")
+		cart = request.data.get("cart")
 		cart_details = []
-		print(request.user)
 		try:
-			cart_obj = Cart.objects.get(id=int(cart), user=request.user)
+			cart_obj = Cart.objects.get(id=int(cart))
 			for product in cart_obj.cartproduct_set.all():
 				cart_details.append({
 						"id": product.product.id,
@@ -70,11 +69,18 @@ def get_random_string():
 def add_to_cart(request):
 	data = dict()
 	if request.method == "POST":
-		product = Product.objects.get(id=int(request.POST.get("product")))
-		quantity = request.POST.get("quantity")
-		size = request.POST.get("size") or ""
-		color = request.POST.get("color") or ""
-		cart = request.POST.get("cart") or None
+		print(request.data)
+		print(request.data.get("product"))
+		print(request.data.get("quantity"))
+		print(request.data.get("size"))
+		print(request.data.get("color"))
+		print(request.data.get("cart"))
+
+		product = Product.objects.get(id=request.data.get("product"))
+		quantity = request.data.get("quantity")
+		size = request.data.get("size") or ""
+		color = request.data.get("color") or ""
+		cart = request.data.get("cart") or None
 		try:
 			cart_obj = Cart.objects.get(id=int(cart))
 			if request.user.is_authenticated and not cart_obj.user:
@@ -107,8 +113,8 @@ def add_to_cart(request):
 @api_view(['POST'])
 def remove_form_cart(request):
 	if request.method == "POST":
-		product = Product.objects.get(id=int(request.POST.get("product")))
-		cart = request.POST.get("cart")
+		product = Product.objects.get(id=int(request.data.get("product")))
+		cart = request.data.get("cart")
 		try:
 			cart_obj = Cart.objects.get(id=int(cart))
 			cart_obj.cartproduct_set.get(product=product).delete()
@@ -125,8 +131,8 @@ def remove_form_cart(request):
 def apply_promo_code(request):
 	from dashboard.models import CouponCode
 	if request.method == "POST":
-		code = request.POST.get("promo")
-		cart = request.POST.get("cart")
+		code = request.data.get("promo")
+		cart = request.data.get("cart")
 		try:
 			get_code_obj = CouponCode.objects.get(coupon_code=code, deactivate=False)
 		except Exception as e:

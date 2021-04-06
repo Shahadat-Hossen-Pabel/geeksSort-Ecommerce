@@ -131,6 +131,8 @@ def cart(request):
 	}
 	return render(request, template_name,context)
 
+
+
 def update_cart_qty(request):
 	data = dict()
 	if request.method == "POST":
@@ -172,14 +174,13 @@ def delivery_info(request):
 		delivery_info = None
 		form = DeliveryAddressForm()
 
-	
-
 	context= {
 		"delivery_info":delivery_info,
 		"form":form,
 		"cart_obj":cart_obj,
 	}
 	return render(request, template_name,context)
+
 
 
 def apply_promo_code(request):
