@@ -13,7 +13,7 @@ from rest_framework.response import Response
 @api_view(['POST'])
 def api_user_registration_view(request):
     if request.method == 'POST':
-        form = UserRegisterForm(request.POST)
+        form = UserRegisterForm(request.data)
         if form.is_valid():
             user = form.save(commit=False)
             password = form.cleaned_data.get('password')

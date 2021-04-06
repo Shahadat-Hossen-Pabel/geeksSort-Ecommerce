@@ -24,34 +24,34 @@ from ..forms import (
 )
 
 
-@api_view(['POST'])
-def cart_products_api(request):
-	if request.method == "POST":
-		cart = request.data.get("cart")
-		cart_details = []
-		try:
-			cart_obj = Cart.objects.get(id=int(cart))
-			for product in cart_obj.cartproduct_set.all():
-				cart_details.append({
-						"id": product.product.id,
-						"name": product.product.name,
-						"price": product.product.price,
-						"sell_price": product.product_price,
-						"color": product.color,
-						"quantity":product.quantity,
-						"size": product.size,
-						"is_discounted": True if product.product.discount_percentage > 0 else False,
-						"discount_percentage": product.product.discount_percentage,
-						"image": "{}{}".format(request.build_absolute_uri('/')[:-1],product.product.image.url)
-				})
+@api_view(['GET'])
+def cart_products_api(request,id):
 
-			return Response(cart_details)
+	cart_details = {
+		'products':[]
+	}
+	try:
+		cart_obj = Cart.objects.get(id=id)
+		for product in cart_obj.cartproduct_set.all():
+			cart_details['products'].append({
+					"id": product.product.id,
+					"name": product.product.name,
+					"price": product.product.price,
+					"sell_price": product.product_price,
+					"color": product.color,
+					"quantity":product.quantity,
+					"size": product.size,
+					"is_discounted": True if product.product.discount_percentage > 0 else False,
+					"discount_percentage": product.product.discount_percentage,
+					"image": "{}{}".format(request.build_absolute_uri('/')[:-1],product.product.image.url)
+			})
 
-		except Exception as e:
-			print(e)
-			return Response({"status": "Empty Cart"})
-				
-		return Response({"status": "Promo Code Applied"})
+		return Response(cart_details)
+
+	except Exception as e:
+		print(e)
+		return Response({"status": "Empty Cart"})
+			
 
 	return Response({"status": "Bad Request"})
 
