@@ -24,12 +24,6 @@
                   <span>Status: {{ order.orderstatus.status }}</span><br>
                   <span>Delivery Between: {{ order.orderstatus.expected_delivery_form|date:"m-d-Y" }} - {{ order.orderstatus.expected_delivery_to|date:"m-d-Y" }}</span>  
                 </div>
-                {% if not order.user.deliveryaddress.is_billing_info %}
-                <div class="col">
-                  <p style="margin-bottom: 5px;"><b>Billing Address</b></p>
-                  <span>{{ order.orderdeliveryinfo.billing_address|linebreaksbr }}</span>
-                </div>
-                {% endif %}
                 <div class="col">
                   <p style="margin-bottom: 5px;"><b>Shipping Address</b></p>
                   <span>{{ order.orderdeliveryinfo.address|linebreaksbr }}</span>

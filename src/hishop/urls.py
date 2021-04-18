@@ -34,6 +34,7 @@ urlpatterns = [
     path('api/v1/', include('products.api.urls')),
     path('api/v1/auth/', include('auth.api.urls')),
     path('api/v1/orders/', include('orders.api.urls')),
+    path('api/v1/myaccount/', include('myaccount.api.urls')),
     path('', home, name='home'),
     path('about-us/', about_us, name='about_us'),
     path('faq/', faq_us, name='faq_us'),

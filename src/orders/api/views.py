@@ -23,6 +23,8 @@ from ..forms import (
 	BillingAddressForm
 )
 
+from ..usps_api_request import get_shipping_slots
+from dashboard.models import FreeShippingSettings, GroceryShippingArea, ShippingPriceSettings
 
 @api_view(['POST'])
 def cart_products_api(request):
@@ -69,13 +71,6 @@ def get_random_string():
 def add_to_cart(request):
 	data = dict()
 	if request.method == "POST":
-		print(request.data)
-		print(request.data.get("product"))
-		print(request.data.get("quantity"))
-		print(request.data.get("size"))
-		print(request.data.get("color"))
-		print(request.data.get("cart"))
-
 		product = Product.objects.get(id=request.data.get("product"))
 		quantity = request.data.get("quantity")
 		size = request.data.get("size") or ""
@@ -168,3 +163,134 @@ def remove_promo_code(request):
 
 
 
+@api_view(['GET'])
+def delivery_info_api(request, cart):
+	content = {}
+	cart_obj = Cart.objects.get(id=int(cart))
+	try:
+		delivery_info = DeliveryAddress.objects.get(user=cart_obj.user)
+	except Exception as e:
+		delivery_info = None
+
+	if delivery_info:
+		content["first_name"] = delivery_info.first_name
+		content["last_name"] = delivery_info.last_name
+		content["email"] = delivery_info.email
+		content["phone"] = delivery_info.phone
+		content["country"] = delivery_info.country
+		content["state"] = delivery_info.state
+		content["city"] = delivery_info.city
+		content["address"] = delivery_info.address
+		content["zipcode"] = delivery_info.zipcode
+	else:
+		content["first_name"] = ""
+		content["last_name"] = ""
+		content["email"] = ""
+		content["phone"] = ""
+		content["country"] = ""
+		content["state"] = ""
+		content["city"] = ""
+		content["address"] = ""
+		content["zipcode"] = ""
+
+	return Response(content)
+
+
+@api_view(['POST'])
+def delivery_info_save_api(request, cart):
+	cart_obj = Cart.objects.get(id=int(cart))
+	if request.method == "POST":
+		try:
+			delivery_info = DeliveryAddress.objects.get(user=cart_obj.user)
+			form = DeliveryAddressForm(request.data, instance=delivery_info)
+		except Exception as e:
+			form = DeliveryAddressForm(request.data)
+
+		if form.is_valid():
+			delivery_info = form.save()
+			delivery_info.user = cart_obj.user
+			delivery_info.save()
+			return Response({"status": "updated"})
+		else:
+			return Response({"status": "error"})
+
+	return Response({"status": "Bad Request"})
+
+
+def express_shipping_cost(amount):
+	shipping_price = ShippingPriceSettings.objects.last()
+	if amount <= 10:
+		return shipping_price.amount_lte_10
+	if amount >= 11 and amount <=20:
+		return shipping_price.amount_lte_20
+	elif amount >= 21 and amount <=30:
+		return shipping_price.amount_lte_30
+	elif amount >= 31 and amount <=40:
+		return shipping_price.amount_lte_40
+	elif amount >= 41 and amount <=50:
+		return shipping_price.amount_lte_50
+
+
+@api_view(['GET'])
+def shipping_method_api(request, cart):
+	cart_obj = Cart.objects.get(id=int(cart))
+
+	free_shipping = False
+	express_shipping = False
+	express_shipping_amount = 0.0
+	free_shipping_in_zip = False
+	usps_shipping = False
+
+
+	ship_to = DeliveryAddress.objects.get(user=cart_obj.user)
+	user_zipcode = ship_to.zipcode.strip()
+	zipcodes = []
+
+	if cart_obj.is_express_shipping_product_in_cart():
+		express_shipping = True
+		express_shipping_amount = express_shipping_cost(int(cart_obj.cart_subtotal_amount()))
+
+	free_shipping_settings = FreeShippingSettings.objects.last()
+
+	if free_shipping_settings.apply_for_all:
+		free_shipping_in_zip = False
+	else:
+		if free_shipping_settings.zipcodes:
+			free_shipping_in_zip = True
+			zipcode = free_shipping_settings.zipcodes.split(",")
+			for code in zipcode:
+				zipcodes.append(code.strip())
+
+	if free_shipping_in_zip:
+		if cart_obj.cart_subtotal_amount() >= free_shipping_settings.amount and user_zipcode in zipcodes:
+			free_shipping = True
+	else:
+		if cart_obj.cart_subtotal_amount() >= free_shipping_settings.amount:
+			free_shipping = True
+
+	if not free_shipping and not express_shipping:
+		try:
+			shipping_data = get_shipping_slots(ship_to, cart_obj)
+			if shipping_data['meta']['code'] == 200:
+				usps_shipping = shipping_data['data']['rates']
+			else:
+				express_shipping = True
+		except Exception as e:
+			express_shipping = True
+			usps_shipping = False
+
+	elif free_shipping and express_shipping:
+		express_shipping = False
+
+	# print(free_shipping)
+	# print(usps_shipping)
+	# print(express_shipping)
+
+	content= {
+		"free_shipping":free_shipping,
+		# "free_shipping_settings":free_shipping_settings,
+		"usps_shipping":usps_shipping,
+		"express_shipping":express_shipping,
+		"express_shipping_amount":express_shipping_amount,
+	}
+	return Response(content)

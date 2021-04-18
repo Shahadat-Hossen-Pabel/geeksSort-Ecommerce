@@ -1,4 +1,5 @@
 from rest_framework.views import APIView
+from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from products.models import (
 	Category, 
@@ -98,28 +99,43 @@ class ProductDetailsView(APIView):
 		return Response(content)
 
 
+@api_view(['GET'])
+def category_list_api_view(request):
+	category_list = []
+	categorys = Category.objects.all().order_by("position")
+	for category in categorys:
+		category_list.append({
+			"id": category.id,
+			"name": category.name,
+		})
+	return Response(category_list)
 
+
+@api_view(['GET'])
+def sub_category_list_api_view(request, id):
+	subcategory_list = {}
+	category = Category.objects.get(id=id)
+	subcategory_list = {
+		"id": category.id,
+		"name": category.name,
+		"subcategorys": []
+	}
+	for subcategory in category.subcategory_set.all():
+		subcategory_list["subcategorys"].append({
+			"id": subcategory.id,
+			"name": subcategory.name,
+	})
+	return Response(subcategory_list)
 
 
 class ProductCategoryDetailsView(APIView):
 
 	def get(self, request, pk, format=None):
 		content = {
-		'subcategorys':[],
-		'products':[]
+			'products':[]
 		}
 		
-
-		try:
-			category = Category.objects.get(id=pk)
-		except Exception as e:
-			category = None
-
-		for subcategory in category.subcategory_set.all():
-			content["subcategorys"].append({
-				"name": subcategory.name,
-				"id": subcategory.id,
-				})
+		category = Category.objects.get(id=pk)
 
 		if category.product_count() > 0:
 			content["name"] = category.name
@@ -137,24 +153,14 @@ class ProductCategoryDetailsView(APIView):
 			for product in products:
 				product_list = {}
 				product_images = []
-				product_list["name"] = product.name
+				product_list["name"] = product.name[:25]
 				product_list["id"] = product.id
 				product_list["price"] = product.price
 				product_list["sell_price"] = product.sell_price
 				product_list["is_discounted"] = True if product.discount_percentage > 0 else False
 				product_list["discount_percentage"] = product.discount_percentage
-				product_images.append({
-					"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url),
-					"color": ""
-					})
-
-				for image in product.productimage_set.all():
-					product_images.append({
-						"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],image.image.url),
-						"color": image.color.color if image.color else ""
-						})
-
-				product_list["images"] = product_images 
+				product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
+				
 				content["products"].append(product_list)
 
 		return Response(content)
@@ -163,20 +169,10 @@ class ProductCategoryDetailsView(APIView):
 class ProductSubCategoryDetailsView(APIView):
 	def get(self, request, pk, format=None):
 		content = {
-		'products':[],
-		'inner_subcategorys':[]
+			'products':[],
 		}
 
-		try:
-			subcategory = SubCategory.objects.get(id=pk)
-		except Exception as e:
-			subcategory = None
-
-		for product_category in subcategory.productcategory_set.all():
-			content["inner_subcategorys"].append({
-				"name": subcategory.name,
-				"id": subcategory.id,
-				})
+		subcategory = SubCategory.objects.get(id=pk)
 
 		if subcategory.product_count() > 0:
 			content["name"] = subcategory.name
@@ -194,24 +190,15 @@ class ProductSubCategoryDetailsView(APIView):
 			for product in products:
 				product_list = {}
 				product_images = []
-				product_list["name"] = product.name
+				product_list["name"] = product.name[:25]
 				product_list["id"] = product.id
 				product_list["price"] = product.price
 				product_list["sell_price"] = product.sell_price
 				product_list["is_discounted"] = True if product.discount_percentage > 0 else False
 				product_list["discount_percentage"] = product.discount_percentage
-				product_images.append({
-					"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url),
-					"color": ""
-					})
+				product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
 
-				for image in product.productimage_set.all():
-					product_images.append({
-						"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],image.image.url),
-						"color": image.color.color if image.color else ""
-						})
 
-				product_list["images"] = product_images 
 				content["products"].append(product_list)
 
 		return Response(content)
@@ -244,28 +231,51 @@ class ProductInnerCategoryDetailsView(APIView):
 			
 			for product in products:
 				product_list = {}
-				product_images = []
-				product_list["name"] = product.name
+				product_list["name"] = product.name[:25]
 				product_list["id"] = product.id
 				product_list["price"] = product.price
 				product_list["sell_price"] = product.sell_price
 				product_list["is_discounted"] = True if product.discount_percentage > 0 else False
 				product_list["discount_percentage"] = product.discount_percentage
-				product_images.append({
-					"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url),
-					"color": ""
-					})
+				product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
+				
 
-				for image in product.productimage_set.all():
-					product_images.append({
-						"image_url": "{}{}".format(self.request.build_absolute_uri('/')[:-1],image.image.url),
-						"color": image.color.color if image.color else ""
-						})
-
-				product_list["images"] = product_images 
 				content["products"].append(product_list)
 
 		return Response(content)
+
+
+@api_view(['GET'])
+def daily_deals_api_view(request,min,max):
+	content = {
+		"products": []
+	}
+	page_number = request.GET.get('page')
+	all_products = Product.objects.filter(approved=True, deactivate=False, rejected=False, discount_percentage__gte=min, discount_percentage__lte=max)
+	paginator = Paginator(all_products, 20)
+	products = paginator.get_page(page_number)
+
+	content['total_page_number'] = paginator.num_pages
+	content['current_number'] = int(page_number) if page_number else 1
+	content['total_page'] = paginator.num_pages
+	content['current_page'] = request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number) if page_number else 1)
+	content['next_page'] = request.build_absolute_uri("?")[:-1] + "/?page={}".format(int(page_number)+1 if page_number else 2)
+	
+	for product in products:
+		product_list = {}
+		product_list["name"] = product.name[:25]
+		product_list["id"] = product.id
+		product_list["price"] = product.price
+		product_list["sell_price"] = product.sell_price
+		product_list["is_discounted"] = True if product.discount_percentage > 0 else False
+		product_list["discount_percentage"] = product.discount_percentage
+		product_list["image"] = "{}{}".format(request.build_absolute_uri('/')[:-1],product.image.url)
+
+		content["products"].append(product_list)
+
+	return Response(content)
+
+
 
 
 

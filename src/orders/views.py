@@ -14,8 +14,7 @@ from .models import (
 	OrderStatus,
 	VendorOrder,
 	VendorOrderProduct,
-	OrderDeliveryInfo,
-	BillingAddress
+	OrderDeliveryInfo
 	)
 from products.models import Product, ProductReview
 from products.forms import ProductReviewForm
@@ -25,7 +24,6 @@ from .forms import (
 	DeliveryAddressForm, 
 	PayPalPaymentsForm, 
 	CancelOrderForm,
-	BillingAddressForm
 )
 from vendors.models import Vendor
 
@@ -447,20 +445,6 @@ class PayPalCheckOutView(FormView):
 					self.request.user.deliveryaddress.country
 					)
 				)
-
-			if not self.request.user.deliveryaddress.is_billing_info:
-				dinfo.billing_address = ORDER_BILLING_ADDRESS_FORMAT.format(
-						self.request.user.billingaddress.billing_first_name,
-						self.request.user.billingaddress.billing_last_name,
-						self.request.user.billingaddress.billing_phone,
-						self.request.user.billingaddress.billing_email,
-						self.request.user.billingaddress.billing_address,
-						self.request.user.billingaddress.billing_city,
-						self.request.user.billingaddress.billing_state,
-						self.request.user.billingaddress.billing_zipcode,
-						self.request.user.billingaddress.billing_country
-					)
-				dinfo.save()
 
 			for vendor in cart_obj.cartproduct_set.values('product__vendor').distinct():
 				vendor = Vendor.objects.get(id=vendor['product__vendor'])

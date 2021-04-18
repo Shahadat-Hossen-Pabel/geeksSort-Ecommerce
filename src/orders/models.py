@@ -363,7 +363,6 @@ class DeliveryAddress(models.Model):
 	city = models.CharField(max_length=200)
 	address = models.TextField()
 	zipcode = models.CharField(max_length=200)
-	is_billing_info = models.BooleanField(default=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 
