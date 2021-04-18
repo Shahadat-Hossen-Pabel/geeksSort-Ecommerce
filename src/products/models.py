@@ -43,6 +43,13 @@ class Category(models.Model):
 			rejected=False
 			).order_by("?")[:18]
 
+	def get_product_list_api(self):
+		return Product.objects.filter(
+			category__sub_category__category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).order_by("?")
 
 class SubCategory(models.Model):
 	category = models.ForeignKey(Category, on_delete=models.CASCADE)
@@ -72,6 +79,14 @@ class SubCategory(models.Model):
 			deactivate=False,
 			rejected=False
 			).order_by("?")[:18]
+
+	def get_product_list_api(self):
+		return Product.objects.filter(
+			category__sub_category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).order_by("?")
 
 
 class ProductCategory(models.Model):
@@ -103,6 +118,14 @@ class ProductCategory(models.Model):
 			rejected=False
 			).order_by("?")[:18]
 
+
+	def get_product_list_api(self):
+		return Product.objects.filter(
+			category=self,
+			approved=True,
+			deactivate=False,
+			rejected=False
+			).order_by("?")
 
 class ProductSize(models.Model):
 	size = models.CharField(max_length=200)
