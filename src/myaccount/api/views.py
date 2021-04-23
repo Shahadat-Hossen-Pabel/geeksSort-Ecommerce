@@ -1,12 +1,15 @@
 from orders.models import (
 	Cart, 
 	Order,
-	VendorOrderProduct
+	VendorOrderProduct,
+	DeliveryAddress
+
 )
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from products.models import ProductWishList
+from orders.forms import DeliveryAddressForm
 
 
 @api_view(['GET'])
@@ -112,6 +115,52 @@ def change_password_api_view(request):
 
 
 
+@api_view(['GET'])
+def delivery_address_api(request):
+	content = {}
+	try:
+		delivery_info = DeliveryAddress.objects.get(user=request.user)
+	except Exception as e:
+		delivery_info = None
 
+	if delivery_info:
+		content["first_name"] = delivery_info.first_name
+		content["last_name"] = delivery_info.last_name
+		content["email"] = delivery_info.email
+		content["phone"] = delivery_info.phone
+		content["country"] = delivery_info.country
+		content["state"] = delivery_info.state
+		content["city"] = delivery_info.city
+		content["address"] = delivery_info.address
+		content["zipcode"] = delivery_info.zipcode
+	else:
+		content["first_name"] = ""
+		content["last_name"] = ""
+		content["email"] = ""
+		content["phone"] = ""
+		content["country"] = ""
+		content["state"] = ""
+		content["city"] = ""
+		content["address"] = ""
+		content["zipcode"] = ""
 
+	return Response(content)
 
+@api_view(['POST'])
+def delivery_address_save_api(request):
+	if request.method == "POST":
+		try:
+			delivery_info = DeliveryAddress.objects.get(user=request.user)
+			form = DeliveryAddressForm(request.data, instance=delivery_info)
+		except Exception as e:
+			form = DeliveryAddressForm(request.data)
+
+		if form.is_valid():
+			delivery_info = form.save()
+			delivery_info.user = cart_obj.user
+			delivery_info.save()
+			return Response({"status": "updated"})
+		else:
+			return Response({"status": "error"})
+
+	return Response({"status": "Bad Request"})
