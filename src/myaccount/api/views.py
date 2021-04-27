@@ -149,6 +149,7 @@ def delivery_address_api(request):
 @api_view(['POST'])
 def delivery_address_save_api(request):
 	if request.method == "POST":
+		print(request.data)
 		try:
 			delivery_info = DeliveryAddress.objects.get(user=request.user)
 			form = DeliveryAddressForm(request.data, instance=delivery_info)
@@ -157,10 +158,11 @@ def delivery_address_save_api(request):
 
 		if form.is_valid():
 			delivery_info = form.save()
-			delivery_info.user = cart_obj.user
 			delivery_info.save()
 			return Response({"status": "updated"})
 		else:
+			print(form.errors)
 			return Response({"status": "error"})
+
 
 	return Response({"status": "Bad Request"})
