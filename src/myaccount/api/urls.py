@@ -5,7 +5,9 @@ from .views import (
 	get_product_wishlist,
 	change_password_api_view,
 	delivery_address_api,
-	delivery_address_save_api
+	delivery_address_save_api,
+	add_to_wishlist_api,
+	remove_from_wishlist_api,
 
 	)
 
@@ -16,6 +18,7 @@ urlpatterns = [
     path('change_password_api_view/', change_password_api_view, name="change_password_api_view"),
     path('delivery_address_api/', delivery_address_api, name="delivery_address_api"),
     path('delivery_address_save_api/', delivery_address_save_api, name="delivery_address_save_api"),
+    path('add_to_wishlist_api/<id>/', add_to_wishlist_api, name="add_to_wishlist_api"),
+    path('remove_from_wishlist_api/<id>/', remove_from_wishlist_api, name="remove_from_wishlist_api"),
     
-
 ]

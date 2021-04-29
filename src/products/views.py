@@ -307,7 +307,7 @@ def add_to_wishlist(request, id):
 			)
 		messages.success(request, 'Added To WishList')
 	except Exception as e:
-		pass
+		print(e)
 		
 	return redirect(redirect_url)
 
@@ -319,12 +319,12 @@ def remove_from_wishlist(request, id):
 	except Exception as e:
 		redirect_url = "/product/{}/".format(product.slug)
 	try:
-		ProductWishList.objects.get(
+		ProductWishList.objects.filter(
 			user=request.user,
 			product=product
-			).delete()
+			).last().delete()
 	except Exception as e:
-		pass
+		print(e)
 	return redirect(redirect_url)
 
 

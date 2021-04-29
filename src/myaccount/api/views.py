@@ -8,7 +8,7 @@ from orders.models import (
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
-from products.models import ProductWishList
+from products.models import ProductWishList, Product
 from orders.forms import DeliveryAddressForm
 
 
@@ -98,6 +98,37 @@ def get_product_wishlist(request):
 			print(e)
 
 	return Response(product_wishList)
+
+
+@api_view(['GET'])
+def add_to_wishlist_api(request, id):
+	product = Product.objects.get(id=id)
+	try:
+		ProductWishList.objects.create(
+			user=request.user,
+			product=product
+			)
+	except Exception as e:
+		return Response({"status": "Bad Request"})
+		
+	return Response({"status": "success"})
+
+
+@api_view(['GET'])
+def remove_from_wishlist_api(request, id):
+	product = Product.objects.get(id=id)
+	try:
+		ProductWishList.objects.filter(
+			user=request.user,
+			product=product
+			).last().delete()
+	except Exception as e:
+		return Response({"status": "Bad Request"})
+
+	return Response({"status": "success"})
+
+
+
 
 
 
