@@ -123,6 +123,7 @@ def remove_from_wishlist_api(request, id):
 			product=product
 			).last().delete()
 	except Exception as e:
+		pritn(e)
 		return Response({"status": "Bad Request"})
 
 	return Response({"status": "success"})

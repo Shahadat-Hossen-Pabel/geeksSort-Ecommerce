@@ -105,19 +105,17 @@ def add_to_cart(request):
 	return Response({"status": "Bad Request"})
 
 
-@api_view(['POST'])
-def remove_form_cart(request):
-	if request.method == "POST":
-		product = Product.objects.get(id=int(request.data.get("product")))
-		cart = request.data.get("cart")
-		try:
-			cart_obj = Cart.objects.get(id=int(cart))
-			cart_obj.cartproduct_set.get(product=product).delete()
-			return Response({"status": "Remove to Cart"})
-		except Exception as e:
-			return Response({"status": "Bad Request"})
+@api_view(['GET'])
+def remove_form_cart(request,id,cart_id):
+	try:
+		product = Product.objects.get(id=id)
+		cart_obj = Cart.objects.get(id=cart_id)
+		cart_obj.cartproduct_set.get(product=product).delete()
+	except Exception as e:
+		print(e)
+		return Response({"status": "Bad Request"})
 
-	return Response({"status": "Bad Request"})
+	return Response({"status": "Remove from Cart"})
 
 
 
