@@ -280,15 +280,140 @@ def shipping_method_api(request, cart):
 	elif free_shipping and express_shipping:
 		express_shipping = False
 
-	# print(free_shipping)
-	# print(usps_shipping)
-	# print(express_shipping)
 
-	content= {
-		"free_shipping":free_shipping,
-		# "free_shipping_settings":free_shipping_settings,
-		"usps_shipping":usps_shipping,
-		"express_shipping":express_shipping,
-		"express_shipping_amount":express_shipping_amount,
-	}
+	content = []
+
+	if usps_shipping:
+		for method in usps_shipping:
+			content.append({
+				"service_name": method['service_name'],
+				"transit_time": method['transit_time'],
+				"total_charge": method['total_charge']['amount'],
+				"currency": method['total_charge']['currency'],
+				"custom_data": "{},{},{}".format(
+					method['service_name'],
+					method['transit_time'],
+					method['total_charge']['amount']
+					)
+				})
+
+
+	if express_shipping:
+		content.append({
+			"service_name": "Express shipping",
+			"transit_time": '10 days',
+			"total_charge": express_shipping_amount,
+			"currency": "USD",
+			"custom_data": "{},{},{}".format(
+				'Express shipping',
+				'10 days',
+				express_shipping_amount
+				)
+			})
+
+	if free_shipping:
+		content.append({
+			"service_name": free_shipping_settings.shipping_name,
+			"transit_time": free_shipping_settings.delivery_time,
+			"total_charge": 0.0,
+			"currency": "USD",
+			"custom_data": "{},{},{}".format(
+				free_shipping_settings.shipping_name,
+				free_shipping_settings.delivery_time,
+				0.0
+				)
+			})
+
 	return Response(content)
+
+
+
+@api_view(['POST'])
+def add_shipping_method(request, cart):
+	cart_obj = Cart.objects.get(id=int(cart))
+	if request.method == "POST":
+		shipping_method  = request.data.get('shipping-method')
+		delivery_method, delivery_time, delivery_amount = shipping_method.split(",")
+		cart_obj.delivery_method = delivery_method
+		cart_obj.delivery_time = delivery_time
+		cart_obj.delivery_amount = delivery_amount
+		cart_obj.save()
+
+		return Response({"status": "success"})
+	
+	return Response({"status": "Bad Request"})
+
+
+@api_view(['POST'])
+def create_order_api(request, cart):
+	if request.method == "POST":
+		order_id = request.data.get('order_id')
+		cart_obj = Cart.objects.get(id=int(cart))
+
+		order = Order.objects.create(
+			id_no = cart_obj.id_no,
+			user = self.request.user,
+			promo_code = cart_obj.promo_code,
+			delivery_method = cart_obj.delivery_method,
+			delivery_time = cart_obj.delivery_time,
+			delivery_amount = cart_obj.delivery_amount,
+			payment_id = order_id
+		)
+
+		OrderStatus.objects.create(order=order)
+
+		dinfo = OrderDeliveryInfo.objects.create(
+			order = order,
+			address=ORDER_ADDRESS_FORMAT.format(
+				request.user.deliveryaddress.first_name,
+				request.user.deliveryaddress.last_name,
+				request.user.deliveryaddress.phone,
+				request.user.deliveryaddress.email,
+				request.user.deliveryaddress.address,
+				request.user.deliveryaddress.city,
+				request.user.deliveryaddress.state,
+				request.user.deliveryaddress.zipcode,
+				request.user.deliveryaddress.country
+				)
+			)
+
+		for vendor in cart_obj.cartproduct_set.values('product__vendor').distinct():
+			vendor = Vendor.objects.get(id=vendor['product__vendor'])
+			vendor_order = VendorOrder.objects.create(
+				main_order=order,
+				vendor= vendor
+				)
+
+			for product in cart_obj.cartproduct_set.filter(product__vendor=vendor):
+				VendorOrderProduct.objects.create(
+					vendor_order = vendor_order,
+					product = product.product,
+					product_price = product.product_price,
+					quantity = product.quantity,
+					color = product.color,
+					size = product.size
+				)
+
+				try:
+					product.product.stock = product.product.stock - int(product.quantity)
+					product.product.save()
+				except Exception as e:
+					pass
+
+		order.is_paid = True
+		order.save()
+
+		try:
+			cart_obj.delete()
+		except Exception as e:
+			print("cart_obj not found")
+
+
+		return Response({"status": "success"})
+	
+	return Response({"status": "Bad Request"})
+
+
+
+
+

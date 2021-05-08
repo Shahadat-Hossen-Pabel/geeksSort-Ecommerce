@@ -178,6 +178,10 @@ def delivery_address_api(request):
 
 	return Response(content)
 
+
+
+
+
 @api_view(['POST'])
 def delivery_address_save_api(request):
 	if request.method == "POST":
@@ -198,3 +202,7 @@ def delivery_address_save_api(request):
 
 
 	return Response({"status": "Bad Request"})
+
+
+
+

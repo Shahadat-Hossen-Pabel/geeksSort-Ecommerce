@@ -5,7 +5,9 @@ from .views import (
 	cart_products_api,
 	delivery_info_api,
 	delivery_info_save_api,
-	shipping_method_api
+	shipping_method_api,
+	add_shipping_method,
+	create_order_api,
 	)
 
 urlpatterns = [
@@ -15,5 +17,7 @@ urlpatterns = [
     path('delivery_info_api/<int:cart>/', delivery_info_api, name="delivery_info_api"),
     path('delivery_info_save_api/<int:cart>/', delivery_info_save_api, name="delivery_info_save_api"),
     path('shipping_method_api/<int:cart>/', shipping_method_api, name="shipping_method_api"),
+    path('add_shipping_method/<int:cart>/', add_shipping_method, name="add_shipping_method"),
+    path('create_order_api/<int:cart>/', create_order_api, name="create_order_api"),
 
 ]
