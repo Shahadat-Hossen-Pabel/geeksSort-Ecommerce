@@ -9,7 +9,8 @@ from .views import (
 	sub_category_list_api_view,
 	daily_deals_api_view,
 	verify_zip_code_api_view,
-	sliders_api_view
+	sliders_api_view,
+	ProductSearchView
 	)
 
 urlpatterns = [
@@ -23,4 +24,6 @@ urlpatterns = [
     path('product/daily_deals_api_view/<int:min>/<int:max>/', daily_deals_api_view, name='daily_deals_api_view'),
     path('product/verify_zip_code_api_view/', verify_zip_code_api_view, name='verify_zip_code_api_view'),
     path('product/sliders_api_view/', sliders_api_view, name='sliders_api_view'),
+    path('product/product_search_view/', ProductSearchView.as_view(), name='product_search_view'),
 ]
+
