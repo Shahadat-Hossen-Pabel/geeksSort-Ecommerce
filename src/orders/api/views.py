@@ -25,6 +25,7 @@ from ..forms import (
 
 from ..usps_api_request import get_shipping_slots
 from dashboard.models import FreeShippingSettings, GroceryShippingArea, ShippingPriceSettings
+from vendors.models import Vendor
 
 @api_view(['GET'])
 def cart_products_api(request,id):
@@ -240,7 +241,7 @@ def shipping_method_api(request, cart):
 	usps_shipping = False
 
 
-	ship_to = DeliveryAddress.objects.get(user=cart_obj.user)
+	ship_to = DeliveryAddress.objects.get(user=request.user)
 	user_zipcode = ship_to.zipcode.strip()
 	zipcodes = []
 
@@ -343,6 +344,13 @@ def add_shipping_method(request, cart):
 	
 	return Response({"status": "Bad Request"})
 
+ORDER_ADDRESS_FORMAT = '''
+{} {}
+{}, {}
+{}
+{}, {}, {}
+{}
+'''.strip()
 
 @api_view(['POST'])
 def create_order_api(request, cart):
@@ -352,7 +360,7 @@ def create_order_api(request, cart):
 
 		order = Order.objects.create(
 			id_no = cart_obj.id_no,
-			user = self.request.user,
+			user = request.user,
 			promo_code = cart_obj.promo_code,
 			delivery_method = cart_obj.delivery_method,
 			delivery_time = cart_obj.delivery_time,
