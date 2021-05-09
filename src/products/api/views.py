@@ -10,6 +10,7 @@ from products.models import (
 from rest_framework.pagination import PageNumberPagination
 from django.core.paginator import Paginator
 from dashboard.models import GroceryShippingArea, ProductSlider
+from django.db.models import Q
 # from rest_framework.permissions import IsAuthenticated
 
 
@@ -319,6 +320,37 @@ def sliders_api_view(request):
 
 
 
+class ProductSearchView(APIView):
+	def get(self, request, format=None):
+		q = self.request.GET.get('q')
+		content = {
+			'products':[],
+			'keyword': q
+		}
 
+		products = Product.objects.filter(
+			Q(name__icontains=q)|
+			Q(short_description__icontains=q)|
+			Q(description__icontains=q)|
+			Q(vendor__first_name__icontains=q)|
+			Q(vendor__middle_name__icontains=q)|
+			Q(vendor__last_name__icontains=q)|
+			Q(vendor__company_name__icontains=q)
+			).distinct().order_by("?")
+
+		for product in products:
+			product_list = {}
+			product_list["name"] = product.name[:25]
+			product_list["id"] = product.id
+			product_list["price"] = product.price
+			product_list["sell_price"] = product.sell_price
+			product_list["is_discounted"] = True if product.discount_percentage > 0 else False
+			product_list["discount_percentage"] = product.discount_percentage
+			product_list["image"] = "{}{}".format(self.request.build_absolute_uri('/')[:-1],product.image.url)
+			
+
+			content["products"].append(product_list)
+
+		return Response(content)
 
 
