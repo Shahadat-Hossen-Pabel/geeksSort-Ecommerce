@@ -9,6 +9,7 @@ from products.models import (
 	)
 from rest_framework.pagination import PageNumberPagination
 from django.core.paginator import Paginator
+from dashboard.models import GroceryShippingArea, ProductSlider
 # from rest_framework.permissions import IsAuthenticated
 
 
@@ -283,6 +284,36 @@ def daily_deals_api_view(request,min,max):
 		product_list["image"] = "{}{}".format(request.build_absolute_uri('/')[:-1],product.image.url)
 
 		content["products"].append(product_list)
+
+	return Response(content)
+
+
+@api_view(['POST'])
+def verify_zip_code_api_view(request):
+	if request.method == "POST":
+		zip_code = request.data.get("code")
+		grocery_obj = GroceryShippingArea.objects.last()
+		if grocery_obj:
+			grocery_area = grocery_obj.zipcodes.split(",")
+		else:
+			grocery_area = []
+
+		if zip_code in grocery_area:
+			return Response({"status": "success"})
+		else:
+			return Response({"status": "faild"})
+
+	return Response({"status": "Bad Request"})
+
+
+@api_view(['GET'])
+def sliders_api_view(request):
+	content = []
+	sliders = ProductSlider.objects.all().order_by("-id")
+	for slider in sliders:
+		content.append({
+			"image": "{}{}".format(request.build_absolute_uri('/')[:-1],slider.image.url)
+			}) 
 
 	return Response(content)
 
