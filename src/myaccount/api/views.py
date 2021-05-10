@@ -83,19 +83,16 @@ def get_product_wishlist(request):
 	product_wishList = []
 	wishLists = ProductWishList.objects.filter(user=request.user)
 	for wishlist in wishLists:
-		try:
-			product_wishList.append({
-				"id": wishlist.product.id,
-				"name": wishlist.product.name,
-				"price": wishlist.product.price,
-				"sell_price": wishlist.product.sell_price,
-				"is_discounted": True if wishlist.product.discount_percentage > 0 else False,
-				"discount_percentage": wishlist.product.discount_percentage,
-				"vendor": wishlist.product.vendor.company_name,
-				"image": "{}{}".format(request.build_absolute_uri('/')[:-1],wishlist.product.image_sm.url)
-			})
-		except Exception as e:
-			print(e)
+		product_wishList.append({
+			"id": wishlist.product.id,
+			"name": wishlist.product.name,
+			"price": wishlist.product.price,
+			"sell_price": wishlist.product.sell_price,
+			"is_discounted": True if wishlist.product.discount_percentage > 0 else False,
+			"discount_percentage": wishlist.product.discount_percentage,
+			"vendor": wishlist.product.vendor.company_name,
+			"image": "{}{}".format(request.build_absolute_uri('/')[:-1],wishlist.product.image_sm.url)
+		})
 
 	return Response(product_wishList)
 

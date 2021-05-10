@@ -29,34 +29,39 @@ from vendors.models import Vendor
 
 @api_view(['GET'])
 def cart_products_api(request,id):
-
 	cart_details = {
 		'products':[]
 	}
+	cart_obj = Cart.objects.get(id=id)
 	try:
-		cart_obj = Cart.objects.get(id=id)
-		for product in cart_obj.cartproduct_set.all():
-			cart_details['products'].append({
-					"id": product.product.id,
-					"name": product.product.name,
-					"price": product.product.price,
-					"sell_price": product.product_price,
-					"color": product.color,
-					"quantity":product.quantity,
-					"size": product.size,
-					"is_discounted": True if product.product.discount_percentage > 0 else False,
-					"discount_percentage": product.product.discount_percentage,
-					"image": "{}{}".format(request.build_absolute_uri('/')[:-1],product.product.image.url)
-			})
-
-		return Response(cart_details)
-
+		cart_details['subtotal_amount'] = float("{:.2f}".format(cart_obj.cart_subtotal_amount()))
 	except Exception as e:
-		print(e)
-		return Response({"status": "Empty Cart"})
-			
+		cart_details['subtotal_amount'] = 0.0
+	try:
+		cart_details['total_amount'] = float("{:.2f}".format(cart_obj.get_cart_total()))
+	except Exception as e:
+		cart_details['total_amount'] = 0.0
 
-	return Response({"status": "Bad Request"})
+	try:
+		cart_details['tax_amount'] = float("{:.2f}".format(cart_obj.get_tax_total()))
+	except Exception as e:
+		cart_details['tax_amount'] = 0
+
+	for product in cart_obj.cartproduct_set.all():
+		cart_details['products'].append({
+				"id": product.product.id,
+				"name": product.product.name,
+				"price": product.product.price,
+				"sell_price": product.product_price,
+				"color": product.color,
+				"quantity":product.quantity,
+				"size": product.size,
+				"is_discounted": True if product.product.discount_percentage > 0 else False,
+				"discount_percentage": product.product.discount_percentage,
+				"image": "{}{}".format(request.build_absolute_uri('/')[:-1],product.product.image.url)
+		})
+
+	return Response(cart_details)
 
 
 
