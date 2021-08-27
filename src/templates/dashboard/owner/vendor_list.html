@@ -35,6 +35,24 @@
 
 
 	});
+
+
+    function vendorDetails(self){
+        var url = $(self).attr("data_url")
+        $.ajax({
+          url: url,
+          type: 'get',
+          dataType: 'json',
+          success: function (data) {
+            $("#vendorDetailsId").html("");
+            $("#vendorDetailsId").html(data.vendor_details);
+            $("#vendor-details-modal").modal()
+
+          }
+        });
+    }
+
+
 </script>
 {% endblock %}
 
@@ -55,15 +73,11 @@
                 <thead>
                     <tr class="dtable_header">
 				      <th scope="col">ID</th>
-				      <th scope="col">First Name</th>
-				      <th scope="col">Last Name</th>
-				      <th scope="col">Company Name</th>
+                      <th scope="col">Company Name</th>
+				      <th scope="col">Full Name</th>
 				      <th scope="col">Email</th>
-				      <th scope="col">Phone</th>
-				      <th scope="col">Country</th>
-				      <th scope="col">State</th>
-				      <th scope="col">City</th>
-				      <th scope="col">Zip</th>
+                      <th scope="col">Phone</th>
+				      <th scope="col">Mobile</th>
 				      <th scope="col">Address</th>
 				      <th scope="col">Action</th>
                     </tr>
@@ -75,6 +89,9 @@
     </div>
 </div>
 </div>
+
+
+<div id="vendorDetailsId"></div>
 
 
 <br><br>

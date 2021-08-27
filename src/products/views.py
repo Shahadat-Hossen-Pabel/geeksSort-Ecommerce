@@ -8,7 +8,8 @@ from .models import (
 	ProductWishList,
 	ProductSize,
 	ProductColor,
-	ProductReview
+	ProductReview,
+	RecentlyViewedProducts
 	)
 from vendors.models import Vendor
 from orders.models import Cart
@@ -68,9 +69,9 @@ def product_global_filter(request):
 			Q(name__icontains=search_q)|
 			Q(short_description__icontains=search_q)|
 			Q(description__icontains=search_q)|
-			Q(vendor__first_name__icontains=search_q)|
-			Q(vendor__middle_name__icontains=search_q)|
-			Q(vendor__last_name__icontains=search_q)|
+			Q(vendor__full_name__icontains=search_q)|
+			Q(vendor__phone__icontains=search_q)|
+			Q(vendor__mobile__icontains=search_q)|
 			Q(vendor__company_name__icontains=search_q)
 			).distinct().order_by("?")
 
@@ -87,7 +88,7 @@ def product_global_filter(request):
 			).distinct().order_by("?")
 
 	
-	paginator = Paginator(all_products, 20)
+	paginator = Paginator(all_products, 40)
 	products = paginator.get_page(page_number)
 
 	categorys = Category.objects.all().order_by("position")
@@ -115,7 +116,8 @@ def product_global_filter(request):
 		"brand_list":brand_list,
 		"price_min":price_min,
 		"price_max":price_max,
-		"search_filter":search_filter
+		"search_filter":search_filter,
+		"total_product":len(products),
 	}
 	return render(request, template_name, context)
 
@@ -130,15 +132,15 @@ def search_product(request):
 			Q(name__icontains=search_q)|
 			Q(short_description__icontains=search_q)|
 			Q(description__icontains=search_q)|
-			Q(vendor__first_name__icontains=search_q)|
-			Q(vendor__middle_name__icontains=search_q)|
-			Q(vendor__last_name__icontains=search_q)|
+			Q(vendor__full_name__icontains=search_q)|
+			Q(vendor__phone__icontains=search_q)|
+			Q(vendor__mobile__icontains=search_q)|
 			Q(vendor__company_name__icontains=search_q)
 			).distinct().order_by("?")
 	else:
 		all_products = Product.objects.all().order_by("?")
 
-	paginator = Paginator(all_products, 20)
+	paginator = Paginator(all_products, 40)
 	products = paginator.get_page(page_number)
 	context = {
 		"products":products,
@@ -152,10 +154,21 @@ def product_details(request, slug):
 	product = Product.objects.get(slug=slug)
 	grocery_obj = GroceryShippingArea.objects.last()
 	releted_products = Product.objects.filter(category=product.category).order_by("?")
+	recently_views = []
+
+	if request.user.is_authenticated:
+		recently_views = RecentlyViewedProducts.objects.filter(user=request.user).order_by("?")
+		
+		if not RecentlyViewedProducts.objects.filter(user=request.user, product=product).exists():
+			RecentlyViewedProducts.objects.create(user=request.user, product=product)
+
+
+
 	context= {
 		"product":product,
 		"grocery_obj":grocery_obj,
 		"releted_products":releted_products[:16],
+		"recently_views": recently_views[:16]
 	}
 	return render(request, template_name,context)
 
@@ -188,7 +201,7 @@ def category_details(request, slug):
 
 	if category:
 		all_products = Product.objects.filter(category__sub_category__category=category, approved=True, deactivate=False, rejected=False)
-		paginator = Paginator(all_products, 20)
+		paginator = Paginator(all_products, 40)
 		products = paginator.get_page(page_number)
 		category_name = category.name
 		filter_show = category.category_filter
@@ -227,7 +240,7 @@ def sub_category_details(request, slug):
 
 	if category:
 		all_products = Product.objects.filter(category__sub_category=category, approved=True, deactivate=False, rejected=False)
-		paginator = Paginator(all_products, 20)
+		paginator = Paginator(all_products, 40)
 		products = paginator.get_page(page_number)
 		category_name = category.name
 		filter_show = category.category.category_filter
@@ -266,7 +279,7 @@ def product_category_details(request, slug):
 
 	if category:
 		all_products = Product.objects.filter(category=category, approved=True, deactivate=False, rejected=False)
-		paginator = Paginator(all_products, 20)
+		paginator = Paginator(all_products, 40)
 		products = paginator.get_page(page_number)
 		category_name = category.name
 		filter_show = category.sub_category.category.category_filter
@@ -335,7 +348,7 @@ def daily_deals(request):
 	products = []
 	category_name = "Daily Deals"
 	all_products = Product.objects.filter(approved=True, deactivate=False, rejected=False, discount_percentage__gt=0)
-	paginator = Paginator(all_products, 20)
+	paginator = Paginator(all_products, 40)
 	products = paginator.get_page(page_number)
 
 	categorys = Category.objects.all().order_by("position")

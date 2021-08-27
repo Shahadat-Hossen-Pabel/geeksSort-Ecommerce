@@ -8,6 +8,7 @@ from django.contrib.auth.models import User
 class SiteLogoAndTitle(models.Model):
 	logo = models.ImageField(upload_to="logo", null=True, blank=True)
 	title = models.CharField(max_length=200)
+	slider_image_height = models.PositiveIntegerField(default=580)
 
 	def __str__(self):
 		return str(self.title)
@@ -102,10 +103,11 @@ class ContactUs(models.Model):
 
 
 class FAQ(models.Model):
-	description = RichTextUploadingField()
+	question = models.CharField(max_length=250)
+	answer = RichTextUploadingField()
 
 	def __str__(self):
-		return str(self.id)
+		return str(self.question)
 
 
 class PrivacyPolicy(models.Model):

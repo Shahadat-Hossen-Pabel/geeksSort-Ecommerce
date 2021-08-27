@@ -10,8 +10,8 @@
               <img width="142" src="{{ site_title.logo.url }}" alt="FnFbuy"/><br>
               <span><span style="margin-right: 5px;"><i class="czi-phone"></i></span>{{ contactus.office_phone }}</span><br>
               <span><span style="margin-right: 5px;"><i class="czi-mail"></i></span>{{ contactus.office_email }}</span><br>
-              <span><span style="margin-right: 5px;"><i class="czi-location"></i></span>{{ contactus.office_address }}</span><br>
-              <span><span style="margin-right: 5px;"><i class="czi-time"></i></span>Opening hours: {{ contactus.working_hour }}</span>
+              <span style="float:left;"><span style="margin-right: 5px;float:left;"><i class="czi-location"></i></span>{{ contactus.office_address|linebreaks }}</span>
+              <p style="float: left;"><span style="margin-right: 5px;"><i class="czi-time"></i></span>Opening hours: {{ contactus.working_hour }}</p>
             </div>
           </div>
           <div class="col-md-2 col-sm-4">

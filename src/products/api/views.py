@@ -332,9 +332,9 @@ class ProductSearchView(APIView):
 			Q(name__icontains=q)|
 			Q(short_description__icontains=q)|
 			Q(description__icontains=q)|
-			Q(vendor__first_name__icontains=q)|
-			Q(vendor__middle_name__icontains=q)|
-			Q(vendor__last_name__icontains=q)|
+			Q(vendor__full_name__icontains=search_q)|
+			Q(vendor__phone__icontains=search_q)|
+			Q(vendor__mobile__icontains=search_q)|
 			Q(vendor__company_name__icontains=q)
 			).distinct().order_by("?")
 

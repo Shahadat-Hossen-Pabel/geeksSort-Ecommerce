@@ -1,6 +1,5 @@
 from django.db import models
 from django.contrib.auth.models import User
-
 # Create your models here.
 
 STATE_LIST_CHOICES = (
@@ -64,12 +63,12 @@ COUNTRY_CHOICES = (
 
 class Vendor(models.Model):
 	user = models.OneToOneField(User, on_delete=models.CASCADE)
-	first_name = models.CharField(max_length=200)
-	middle_name = models.CharField(max_length=200, null=True, blank=True)
-	last_name = models.CharField(max_length=200)
+	full_name = models.CharField(max_length=200)
 	company_name = models.CharField(max_length=200)
+	company_social_link = models.CharField(max_length=250, null=True, blank=True)
 	email = models.EmailField()
 	phone = models.CharField(max_length=200)
+	mobile = models.CharField(max_length=200)
 	country = models.CharField(max_length=200, choices=COUNTRY_CHOICES, default="United States")
 	state = models.CharField(max_length=200, choices=STATE_LIST_CHOICES)
 	city = models.CharField(max_length=200)
@@ -80,11 +79,17 @@ class Vendor(models.Model):
 	updated_at = models.DateTimeField(auto_now=True)
 
 	def __str__(self):
-		return "{} {}".format(self.first_name, self.last_name)
+		return self.full_name
 
 	def get_name(self):
-		return "{} {} {}".format(self.first_name, self.middle_name, self.first_name)
+		return self.full_name
 
 
+class VendorDocument(models.Model):
+	vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
+	title = models.CharField(max_length=200)
+	document = models.FileField(upload_to="vendor_document")
 
+	def __str__(self):
+		return self.title
 

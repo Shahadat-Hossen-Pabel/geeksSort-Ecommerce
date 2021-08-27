@@ -7,6 +7,7 @@ from .views import (
     vendor_login_view,
 	register_view,
     vendor_register_view,
+    admin_login_view,
 	logout_view, 
 	# change_password,
     password_reset_confirm
@@ -15,6 +16,7 @@ from .views import (
 urlpatterns = [
     path('login/', login_view, name='login'),
     path('vendor/login/', vendor_login_view, name='vendor_login'),
+    path('admin/login/', admin_login_view, name='admin_login'),
     path('register/', register_view, name='register'),
     path('vendor/register/', vendor_register_view, name='vendor_register'),
     # path('password/change/', change_password, name='change_password'),

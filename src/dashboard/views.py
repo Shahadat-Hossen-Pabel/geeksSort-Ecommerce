@@ -26,7 +26,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib import messages
 from django.utils import timezone
 from datetime import datetime, timedelta
-from vendors.models import Vendor
+from vendors.models import Vendor, VendorDocument
 from orders.models import Order, VendorOrder
 from django.template.loader import render_to_string
 from django.http import JsonResponse
@@ -68,7 +68,8 @@ from .forms import (
 	TermsOfUseForm,
 	RefundReturnPolicyForm,
 	VendorPaymentRequestForm,
-	ShippingPriceSettingsForm
+	ShippingPriceSettingsForm,
+	VendorDocumentForm
 	)
 
 from orders.forms import OrderStatusForm
@@ -1162,17 +1163,13 @@ def deactivate_vendor_list(request):
 class VendorListJson(BaseDatatableView):
 	order_columns = [
 		"id",
-		"first_name",
-		"last_name",
 		"company_name",
+		"full_name",
 		"email",
 		"phone",
-		"country",
-		"state",
-		"city",
-		"zipcode",
-		"address",
-		"id"
+		"mobile",
+		"id",
+		"id",
 	]
 
 	def get_initial_queryset(self):
@@ -1184,11 +1181,11 @@ class VendorListJson(BaseDatatableView):
 		if search:
 			qs = qs.filter(
 				Q(id__icontains=search)|
-				Q(first_name__icontains=search)|
-				Q(last_name__icontains=search)|
+				Q(full_name__icontains=search)|
 				Q(company_name__icontains=search)|
 				Q(email__icontains=search)|
 				Q(phone__icontains=search)|
+				Q(mobile__icontains=search)|
 				Q(country__icontains=search)|
 				Q(state__icontains=search)|
 				Q(city__icontains=search)|
@@ -1206,29 +1203,58 @@ class VendorListJson(BaseDatatableView):
 					<a href="/dashboard/admin/vendor_active_deactive/{}/">
 						<button type="button" class="btn btn-info btn-sm">Deactivate</button>
 					</a>
-				'''.format(item.id)
+					<a href="javascript:;" onclick=vendorDetails(this); data_url="/dashboard/admin/vendor_details/{}/">
+						<button type="button" class="btn btn-info btn-sm">view</button>
+					</a>
+				'''.format(item.id, item.id)
 			else:
 				action_button = '''
 					<a href="/dashboard/admin/vendor_active_deactive/{}/">
 						<button type="button" class="btn btn-info btn-sm">Make Active</button>
 					</a>
-				'''.format(item.id)
+					<a href="javascript:;" onclick=vendorDetails(this); data_url="/dashboard/admin/vendor_details/{}/">
+						<button type="button" class="btn btn-info btn-sm">view</button>
+					</a>
+				'''.format(item.id, item.id)
 
 			json_data.append([
 				item.id,
-				item.first_name,
-				item.last_name,
 				item.company_name,
+				item.full_name,
 				item.email,
 				item.phone,
-				item.country,
-				item.state,
-				item.city,
-				item.zipcode,
+				item.mobile,
 				item.address,
 				action_button
 			])
 		return json_data
+
+
+@login_required(login_url='/account/vendor/login/')
+def vendor_details(request, id):
+	data = dict()
+	template_name = "dashboard/owner/vendor_details.html"
+	vendor = Vendor.objects.get(id=id)
+	vendor_docs = VendorDocument.objects.filter(vendor=vendor)
+	form = VendorDocumentForm()
+	context = {
+		"vendor":vendor,
+		"vendor_docs":vendor_docs,
+		"form":form,
+	}
+	data['vendor_details'] = render_to_string(template_name, context, request=request)
+	return JsonResponse(data)
+
+
+def vendor_document_save(request, id):
+	if request.method == "POST":
+		vendor = Vendor.objects.get(id=id)
+		form = VendorDocumentForm(request.POST, request.FILES)
+		if form.is_valid():
+			form = form.save(commit=False)
+			form.vendor = vendor
+			form.save()
+	return redirect("/dashboard/admin/vendors/")
 
 
 
@@ -1238,6 +1264,7 @@ def vendor_active_deactive(request, id):
 	vendor.active = not vendor.active
 	vendor.save()
 	return redirect(request.META.get('HTTP_REFERER'))
+
 
 # USERS
 @login_required(login_url='/account/vendor/login/')
@@ -1753,28 +1780,49 @@ def conract_us_view(request):
 @super_user_permission_requird
 @login_required(login_url='/account/vendor/login/')
 def faq_view(request):
+	form = FAQForm()
+	faqs = FAQ.objects.all().order_by("-id")
 	template_name = "dashboard/owner/faq_view.html"
-	faq = FAQ.objects.last()
 	if request.method == "POST":
-		if faq:
-			form = FAQForm(request.POST,instance=faq)
-		else:
-			form = FAQForm(request.POST)
-
+		form = FAQForm(request.POST)
 		if form.is_valid():
 			form.save()
-
-	if faq:
-		form = FAQForm(instance=faq)
-	else:
-		form = FAQForm()
-
 	context = {
 		"form":form,
 		"vendor_menu":False,
 		"admin_menu":True,
+		"faqs":faqs,
 	}
 	return render(request, template_name, context)
+
+
+@super_user_permission_requird
+@login_required(login_url='/account/vendor/login/')
+def load_faq_view(request, id):
+	data = dict()
+	faq = FAQ.objects.get(id=id)
+	template_name = "dashboard/owner/faq_update_view.html"
+	form = FAQForm(instance=faq)
+	context = {
+		"form":form,
+		"faq":faq,
+		"vendor_menu":False,
+		"admin_menu":True,
+	}
+	# data['update_html'] = render_to_string(template_name, context, request=request)
+	return render(request, template_name, context)
+
+@super_user_permission_requird
+@login_required(login_url='/account/vendor/login/')
+def update_faq_view(request, id):
+	faq = FAQ.objects.get(id=id)
+	if request.method == "POST":
+		form = FAQForm(request.POST, instance=faq)
+		if form.is_valid():
+			form.save()
+
+	return redirect("/dashboard/admin/faq-view/")
+
 
 
 @super_user_permission_requird

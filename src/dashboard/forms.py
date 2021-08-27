@@ -17,6 +17,12 @@ from .models import (
 	ShippingPriceSettings
 	)
 
+from vendors.models import VendorDocument
+
+class VendorDocumentForm(forms.ModelForm):
+	class Meta:
+		model = VendorDocument
+		exclude = ['vendor']
 
 class ShippingPriceSettingsForm(forms.ModelForm):
 	class Meta:

@@ -10,12 +10,11 @@ class CreateVendor(forms.ModelForm):
     class Meta:
         model = Vendor
         fields = [
-            'first_name',
-            'middle_name',
-            'last_name',
+            'full_name',
             'company_name',
             'email',
             'phone',
+            'mobile',
             'country',
             'state',
             'city',

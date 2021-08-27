@@ -44,7 +44,7 @@ function productFilter(){
   // console.log($("#price_min").val())
   // console.log($("#price_max").val())
 
-  var filter_url = "/filter/product/?filter=true&" + 
+  var filter_url = "/vendor/{{vendor.id}}/filter/product/?filter=true&" + 
                   "category=" + 
                   $('#filterCategory').val().toString() + 
                   "&" +
@@ -235,7 +235,7 @@ $(document).ready(function() {
               <!-- <p style="color: #fff;margin: 0px;">Search for: {{ search_q|default:"" }}</p> -->
             </div>
             <div class="d-none d-sm-flex">
-              <p style="color: #fff;margin: 0px;">12 product found</p>
+              <p style="color: #fff;margin: 0px;">{{total_product}} Products found</p>
             </div>
           </div>
 

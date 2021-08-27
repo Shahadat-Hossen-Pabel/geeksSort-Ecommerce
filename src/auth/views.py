@@ -90,6 +90,27 @@ def vendor_login_view(request):
     return render(request, "registration/vendor_login.html", context)
 
 
+@deprecate_current_app
+def admin_login_view(request):
+    form = UserLoginForm(request.POST or None)
+    if form.is_valid():
+        username = form.cleaned_data.get("username")
+        password = form.cleaned_data.get('password')
+        user = authenticate(username=username, password=password)
+        login(request, user)
+        try:
+            is_vendor = request.user.vendor
+        except Exception as e:
+            is_vendor = False
+        if is_vendor:
+            return redirect("/dashboard/vendor/")
+        return redirect("/")
+    context = {
+        "form": form,
+    }
+    return render(request, "registration/admin_login.html", context)
+
+
 def vendor_register_view(request):
     form = UserRegisterForm(request.POST or None)
     vendor_form = CreateVendor(request.POST or None)

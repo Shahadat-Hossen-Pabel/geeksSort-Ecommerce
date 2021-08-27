@@ -10,7 +10,7 @@
     <div class="col-md-6">
       <div class="card border-0 box-shadow">
         <div class="card-body">
-          <h2 class="h4 mb-1">Vendor Sign up</h2>
+          <h2 class="h4 mb-1">Seller/Vendor Sign up</h2>
             <center>
                 {% if form.errors %}
                     {% for field in form %}
@@ -29,103 +29,44 @@
             </center>
             <form class="needs-validation" novalidate action="" method="POST">{% csrf_token %}
               <div class="row">
-                <div class="col-sm-6">
+
+                <div class="col-sm-12">
                   <div class="form-group">
-                    <label for="reg-fn">Username</label>
-                    {% render_field form.username class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter your username!</div>
-                  </div>
-                </div>
-                <div class="col-sm-6">
-                  <div class="form-group">
-                    <label for="reg-email">E-mail Address</label>
-                    {% render_field form.email class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter valid email address!</div>
-                  </div>
-                </div>
-                <div class="col-sm-6">
-                  <div class="form-group">
-                    <label for="reg-password">Password</label>
-                    {% render_field form.password class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter password!</div>
-                  </div>
-                </div>
-                <div class="col-sm-6">
-                  <div class="form-group">
-                    <label for="reg-password-confirm">Confirm Password</label>
-                    {% render_field form.confirm_password class="form-control" required="" %}
-                    <div class="invalid-feedback">Passwords do not match!</div>
+                    <label for="reg-fn">Owner/Contact Person Full Name</label>
+                    {% render_field vendor_form.full_name class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter valid Owner/Contact Person Full Name</div>
                   </div>
                 </div>
 
-                <div class="col-sm-6">
+                <div class="col-sm-12">
                   <div class="form-group">
-                    <label>First Name</label>
-                    {% render_field vendor_form.first_name class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter first name!</div>
-                  </div>
-                </div>
-
-                <div class="col-sm-6">
-                  <div class="form-group">
-                    <label>Middle Name</label>
-                    {% render_field vendor_form.middle_name class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter middle name!</div>
-                  </div>
-                </div>
-
-                <div class="col-sm-6">
-                  <div class="form-group">
-                    <label>Last Name</label>
-                    {% render_field vendor_form.last_name class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter last name!</div>
-                  </div>
-                </div>
-
-                <div class="col-sm-6">
-                  <div class="form-group">
-                    <label>Company Name</label>
+                    <label for="reg-fn">Store/Company Name</label>
                     {% render_field vendor_form.company_name class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter company name!</div>
+                    <div class="invalid-feedback">Please enter valid Store/Company Name</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-12">
+                  <div class="form-group">
+                    <label for="reg-fn">Store/Company Website/Social Link (if any)</label>
+                    {% render_field vendor_form.company_name class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter valid Store/Company Website/Social Link (if any)</div>
                   </div>
                 </div>
 
                 <div class="col-sm-6">
                   <div class="form-group">
-                    <label>Phone</label>
+                    <label for="reg-fn">Phone No.</label>
                     {% render_field vendor_form.phone class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter phone!</div>
+                    <div class="invalid-feedback">Please enter valid Phone No.</div>
                   </div>
                 </div>
-
+                
                 <div class="col-sm-6">
                   <div class="form-group">
-                    <label>Country</label>
-                    {% render_field vendor_form.country class="form-control" required="" %}
-                    <div class="invalid-feedback">Please select country!</div>
-                  </div>
-                </div>
-
-                <div class="col-sm-4">
-                  <div class="form-group">
-                    <label>State</label>
-                    {% render_field vendor_form.state class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter state!</div>
-                  </div>
-                </div>
-
-                <div class="col-sm-4">
-                  <div class="form-group">
-                    <label>City</label>
-                    {% render_field vendor_form.city class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter city!</div>
-                  </div>
-                </div>
-                <div class="col-sm-4">
-                  <div class="form-group">
-                    <label>Zipcode</label>
-                    {% render_field vendor_form.zipcode class="form-control" required="" %}
-                    <div class="invalid-feedback">Please enter zipcode!</div>
+                    <label for="reg-email">Mobile No.</label>
+                    {% render_field vendor_form.mobile class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter valid Mobile No.</div>
                   </div>
                 </div>
 
@@ -134,6 +75,72 @@
                     <label>Address</label>
                     {% render_field vendor_form.address class="form-control" rows="2" required="" %}
                     <div class="invalid-feedback">Please enter address!</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-3">
+                  <div class="form-group">
+                    <label>City</label>
+                    {% render_field vendor_form.city class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter city!</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-3">
+                  <div class="form-group">
+                    <label>State</label>
+                    {% render_field vendor_form.state class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter state!</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-3">
+                  <div class="form-group">
+                    <label>Zipcode</label>
+                    {% render_field vendor_form.zipcode class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter zipcode!</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-3">
+                  <div class="form-group">
+                    <label>Country</label>
+                    {% render_field vendor_form.country class="form-control" required="" %}
+                    <div class="invalid-feedback">Please select country!</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-12">
+                  <div class="form-group">
+                    <label for="reg-email">E-mail Address</label>
+                    {% render_field form.email class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter valid email address!</div>
+                  </div>
+                </div>
+
+
+
+                <div class="col-sm-4">
+                  <div class="form-group">
+                    <label for="reg-fn">Username</label>
+                    {% render_field form.username class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter your username!</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-4">
+                  <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    {% render_field form.password class="form-control" required="" %}
+                    <div class="invalid-feedback">Please enter password!</div>
+                  </div>
+                </div>
+
+                <div class="col-sm-4">
+                  <div class="form-group">
+                    <label for="reg-password-confirm">Confirm Password</label>
+                    {% render_field form.confirm_password class="form-control" required="" %}
+                    <div class="invalid-feedback">Passwords do not match!</div>
                   </div>
                 </div>
 

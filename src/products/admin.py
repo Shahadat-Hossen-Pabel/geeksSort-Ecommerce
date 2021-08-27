@@ -10,7 +10,8 @@ from .models import (
 	ProductImage,
 	ProductReview,
 	ProductWishList,
-	ProductCommissionPercentage
+	ProductCommissionPercentage,
+	RecentlyViewedProducts
 )
 # Register your models here.
 
@@ -24,3 +25,4 @@ admin.site.register(ProductImage)
 admin.site.register(ProductReview)
 admin.site.register(ProductWishList)
 admin.site.register(ProductCommissionPercentage)
+admin.site.register(RecentlyViewedProducts)

@@ -32,10 +32,10 @@ def about_us(request):
 
 
 def faq_us(request):
-	template_name = "pages.html"
-	xobject = FAQ.objects.last()
+	template_name = "faq.html"
+	faqs = FAQ.objects.all()
 	context = {
-		"xobject":xobject,
+		"faqs":faqs,
 		"title":"FAQ",
 	}
 	return render(request,template_name,context)
