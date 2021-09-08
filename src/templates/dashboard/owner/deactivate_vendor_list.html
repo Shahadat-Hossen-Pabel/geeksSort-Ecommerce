@@ -36,6 +36,24 @@
 
 
 	});
+
+    function vendorDetails(self){
+        var url = $(self).attr("data_url")
+        $.ajax({
+          url: url,
+          type: 'get',
+          dataType: 'json',
+          success: function (data) {
+            $("#vendorDetailsId").html("");
+            $("#vendorDetailsId").html(data.vendor_details);
+            $("#vendor-details-modal").modal()
+
+          }
+        });
+    }
+
+
+
 </script>
 {% endblock %}
 
@@ -75,4 +93,6 @@
 
 
 <br><br>
+
+<div id="vendorDetailsId"></div>
 {% endblock %}

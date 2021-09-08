@@ -1254,7 +1254,7 @@ def vendor_document_save(request, id):
 			form = form.save(commit=False)
 			form.vendor = vendor
 			form.save()
-	return redirect("/dashboard/admin/vendors/")
+	return redirect(request.META.get('HTTP_REFERER'))
 
 
 
