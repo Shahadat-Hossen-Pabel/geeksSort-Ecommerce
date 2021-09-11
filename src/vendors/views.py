@@ -3,6 +3,7 @@ from django.core.paginator import Paginator
 from products.models import Product, Category, SubCategory, ProductCategory ,ProductSize, ProductColor
 from .models import Vendor
 from django.db.models import Q
+from iteration_utilities import unique_everseen
 # Create your views here.
 
 def vendor_details(request,id):
@@ -13,14 +14,33 @@ def vendor_details(request,id):
 	paginator = Paginator(all_products, 40)
 	products = paginator.get_page(page_number)
 
+	inner_categorys = list(unique_everseen(all_products.filter(vendor=vendor).values_list("category__name", flat=True)))
+	sub_categorys = list(unique_everseen(all_products.filter(vendor=vendor).values_list("category__sub_category__name", flat=True)))
+	categorys = list(unique_everseen(all_products.filter(vendor=vendor).values_list("category__sub_category__category__name", flat=True)))
 
-	categorys = Category.objects.all().order_by("position")
-	sub_categorys = SubCategory.objects.all().order_by("-id")
-	inner_categorys = ProductCategory.objects.all().order_by("-id")
+	print(inner_categorys)
+	print(sub_categorys)
+	print(categorys)
 
-	product_sizes = ProductSize.objects.all()
-	product_colors = ProductColor.objects.all()
-	vendors = Vendor.objects.filter(active=True)
+	# categorys = Category.objects.all().order_by("position")
+	# sub_categorys = SubCategory.objects.all().order_by("-id")
+	# inner_categorys = ProductCategory.objects.all().order_by("-id")
+
+	# product_sizes = ProductSize.objects.all()
+	# product_colors = ProductColor.objects.all()
+
+	sizes = []
+	colors = []
+	for product in all_products:
+		for c in product.color.all():
+			colors.append(c.color)
+
+		for s in product.size.all():
+			sizes.append(s.size)
+
+
+	product_sizes = list(unique_everseen(sizes))
+	product_colors = list(unique_everseen(colors))
 
 	context = {
 		"products":products,
@@ -70,6 +90,7 @@ def product_vendor_filter(request,id):
 		size_list = size.split(",")
 	if color:
 		color_list = color.split(",")
+		print(color_list)
 	if brand:
 		brand_list = brand.split(",")
 	if price_min and price_max:
@@ -79,6 +100,31 @@ def product_vendor_filter(request,id):
 
 
 	all_products = Product.objects.filter(vendor=vendor, approved=True, deactivate=False, rejected=False)
+
+
+	inner_categorys = list(unique_everseen(all_products.values_list("category__name", flat=True)))
+	sub_categorys = list(unique_everseen(all_products.values_list("category__sub_category__name", flat=True)))
+	categorys = list(unique_everseen(all_products.values_list("category__sub_category__category__name", flat=True)))
+
+	# product_sizes = ProductSize.objects.all()
+	# product_colors = ProductColor.objects.all()
+
+
+	sizes = []
+	colors = []
+	for product in all_products:
+		for c in product.color.all():
+			colors.append(c.color)
+
+		for s in product.size.all():
+			sizes.append(s.size)
+
+
+	product_sizes = list(unique_everseen(sizes))
+	product_colors = list(unique_everseen(colors))
+
+	print(product_sizes)
+	print(product_colors)
 
 	if search_q:
 		print("Search")
@@ -108,14 +154,6 @@ def product_vendor_filter(request,id):
 	paginator = Paginator(all_products, 40)
 	products = paginator.get_page(page_number)
 
-	categorys = Category.objects.all().order_by("position")
-	sub_categorys = SubCategory.objects.all().order_by("-id")
-	inner_categorys = ProductCategory.objects.all().order_by("-id")
-
-	product_sizes = ProductSize.objects.all()
-	product_colors = ProductColor.objects.all()
-	vendors = Vendor.objects.filter(active=True)
-
 	context = {
 		"vendor":vendor,
 		"products":products,
@@ -124,7 +162,6 @@ def product_vendor_filter(request,id):
 		"inner_categorys":inner_categorys,
 		"product_sizes":product_sizes,
 		"product_colors":product_colors,
-		"vendors":vendors,
 		"search_q":search_q,
 		"category_list":category_list,
 		"subcategory_list":subcategory_list,

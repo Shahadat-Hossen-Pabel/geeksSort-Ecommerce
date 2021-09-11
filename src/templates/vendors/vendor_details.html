@@ -155,21 +155,21 @@ $(document).ready(function() {
                   <div class="widget">
                       <select class="form-control" name="category" id="filterCategory" multiple="multiple">
                         {% for category in categorys %}
-                        <option value="{{ category.name }}">{{ category.name }}</option>
+                        <option value="{{ category }}">{{ category }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="sub_category" id="filterSubCategory" multiple="multiple">
                         {% for subcategory in sub_categorys %}
-                        <option value="{{ subcategory.name }}">{{ subcategory.name }}</option>
+                        <option value="{{ subcategory }}">{{ subcategory }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="inner_category" id="filterInnerCategory" multiple="multiple">
                         {% for inner_caegory in inner_categorys %}
-                        <option value="{{ inner_caegory.name }}">{{ inner_caegory }}</option>
+                        <option value="{{ inner_caegory }}">{{ inner_caegory }}</option>
                         {% endfor %}
                       </select>
                   </div>
@@ -180,22 +180,20 @@ $(document).ready(function() {
                   <div class="widget">
                       <select class="form-control" name="size" id="filterSize" multiple="multiple">
                         {% for product_size in product_sizes %}
-                        <option value="{{ product_size.size }}">{{ product_size.size }}</option>
+                        <option value="{{ product_size }}">{{ product_size }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="color" id="filterColor" multiple="multiple">
                         {% for product_color in product_colors %}
-                        <option value="{{ product_color.color }}">{{ product_color.color }}</option>
+                        <option value="{{ product_color }}">{{ product_color }}</option>
                         {% endfor %}
                       </select>
                   </div>
                   <div class="widget mt-3">
                       <select class="form-control" name="brand" id="filterBrand" multiple="multiple">
-                        {% for vendor in vendors %}
-                        <option value="{{ vendor.company_name }}">{{ vendor.company_name }}</option>
-                        {% endfor %}
+                        <option value="{{ vendor.company_name }}" selected="">{{ vendor.company_name }}</option>
                       </select>
                   </div>
               </div>
