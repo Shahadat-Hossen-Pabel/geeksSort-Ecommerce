@@ -22,6 +22,7 @@ from django.shortcuts import render, redirect, get_object_or_404, resolve_url
 from django.utils.translation import ugettext as _
 from .forms import UserLoginForm, UserRegisterForm, CreateVendor
 import uuid
+from django.core.mail import send_mail
 # from accounts.forms import CreateProfile
 # from accounts.models import Profile
 
@@ -125,6 +126,18 @@ def vendor_register_view(request):
         vendor.save()
         new_user = authenticate(username=user.username, password=password)
         login(request, new_user)
+
+        try:
+            subject = "FnfBuy: Registration"
+            from_email = "noreply@bizoytech.com"
+            to_email = []
+            to_email.append(vendor.email)
+            message_body = "Welcome to FnFuy,\nCongratulations, you have successfully registered!"
+            send_mail(subject, message_body, from_email, to_email)
+        except Exception as e:
+            print(e)
+
+
         return redirect("/dashboard/vendor/")
     else:
         print(form.errors)
@@ -146,6 +159,17 @@ def register_view(request):
         user.save()
         new_user = authenticate(username=user.username, password=password)
         login(request, new_user)
+
+        try:
+            subject = "FnfBuy: Registration"
+            from_email = "noreply@bizoytech.com"
+            to_email = []
+            to_email.append(user.email)
+            message_body = "Welcome to FnFuy,\nCongratulations, you have successfully registered!"
+            send_mail(subject, message_body, from_email, to_email)
+        except Exception as e:
+            print(e)
+
         return redirect("/")
 
     context = {

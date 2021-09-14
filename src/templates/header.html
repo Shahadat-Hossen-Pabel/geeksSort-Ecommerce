@@ -186,17 +186,17 @@ header .nav-item:hover{
                     <li class="dropdown mega-dropdown">
                       <a class="dropdown-item dropdown-toggle" href="{% url 'category_details' category.slug %}" >
                         {{ category.name }}</a>
-                      <div class="dropdown-menu p-3">
-                        <div class="row px-2" style="width: 61em; max-height: calc(100vh - 200px);overflow-y: scroll;">
+                      <div class="dropdown-menu p-3" style="left: 102%;">
+                        <div class="row px-2" style="width: 70em; max-height: calc(100vh - 200px);overflow-y: scroll;">
                           {% for subcategory in category.subcategory_set.all %}
                           <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;">
                             <div class="widget widget-links">
-                              <h6 class="font-size-base mb-3">
-                                <a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a>
+                              <h6 class="font-size-base mb-1">
+                                <a href="{% url 'sub_category_details' subcategory.slug %}" style="font-size:13px;">{{ subcategory.name }}</a>
                               </h6>
                               <ul class="widget-list">
                                 {% for productcategory in subcategory.productcategory_set.all %}
-                                <li class="widget-list-item pb-1"><a class="widget-list-link" href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
+                                <li class="widget-list-item pb-0" style="margin-bottom:0px;"><a class="widget-list-link" href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
                                 {% endfor %}
                               </ul>
                             </div>
@@ -215,16 +215,18 @@ header .nav-item:hover{
                 <a class="nav-link" href="/">Home</a>
               </li>
                 {% for category in categories %}
-                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="{% url 'category_details' category.slug %}">{{ category.name }}</a>
-                  <div class="dropdown-menu p-3">
-                    <div class="row px-2" style="width: 46em;max-height: calc(100vh - 200px);overflow-y: scroll;">
+                <li class="nav-item dropdown" style="position: inherit;"><a class="nav-link dropdown-toggle" href="{% url 'category_details' category.slug %}">{{ category.name }}</a>
+                  <div class="dropdown-menu p-3" style="left: 0.5%;width: 99%;">
+                    <div class="row px-2" style="max-height: calc(100vh - 200px);overflow-y: scroll;">
                       {% for subcategory in category.subcategory_set.all %}
                       <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;">
                         <div class="widget widget-links">
-                          <h6 class="font-size-base mb-3"><a href="{% url 'sub_category_details' subcategory.slug %}">{{ subcategory.name }}</a></h6>
+                          <h6 class="font-size-base mb-1"><a href="{% url 'sub_category_details' subcategory.slug %}" style="font-size: 13px;">{{ subcategory.name }}</a></h6>
                           <ul class="widget-list">
                             {% for productcategory in subcategory.productcategory_set.all %}
-                            <li class="widget-list-item pb-1"><a class="widget-list-link" href="{% url 'product_category_details' productcategory.slug %}">{{ productcategory.name }}</a></li>
+                            <li class="widget-list-item pb-0" style="margin-bottom: 0px;">
+                              <a class="widget-list-link" href="{% url 'product_category_details' productcategory.slug %}" style="font-size: 13px;">{{ productcategory.name }}</a>
+                            </li>
                             {% endfor %}
                           </ul>
                         </div>

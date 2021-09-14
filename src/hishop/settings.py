@@ -187,15 +187,17 @@ PAYPAL_CLIENT_ID = "Af2f4ERV379xCMt3Zpo_nywydb6lOLIfnYeQmXs81dgqwNs6_ep9O29e4Mf_
 PAYPAL_SECRET_ID = "EExsvoFvSgguL5i3G-K4UtzJXuRkL3Qln7D3QsTvlh7pUvHqo4Ud1J8ylthR0pertMK-4wDgGbmLVuI5"
 
 
-if DEBUG:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-else:
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_USE_TLS = True
-    EMAIL_HOST = 'smtp.gmail.com'
-    EMAIL_HOST_USER = "15303002@iubat.edu"
-    EMAIL_HOST_PASSWORD = "tm@shawon469084.."
-    EMAIL_PORT = 587
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_USE_TLS = False
+# EMAIL_HOST = 'mail.bizoytech.com'
+# EMAIL_HOST_USER = "noreply@bizoytech.com"
+# EMAIL_HOST_PASSWORD = "r?K8{!K1+-%2SI"
+# EMAIL_PORT = 465
+
+
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = True

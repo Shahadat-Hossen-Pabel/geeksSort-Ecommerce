@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.urls import reverse
 from django.conf import settings
+from django.core.mail import send_mail
 
 from .models import (
 	Cart, 
@@ -446,8 +447,10 @@ class PayPalCheckOutView(FormView):
 					)
 				)
 
+			vendor_emails = []
 			for vendor in cart_obj.cartproduct_set.values('product__vendor').distinct():
 				vendor = Vendor.objects.get(id=vendor['product__vendor'])
+				vendor_emails.append(vendor.email)
 				vendor_order = VendorOrder.objects.create(
 					main_order=order,
 					vendor= vendor
@@ -471,6 +474,25 @@ class PayPalCheckOutView(FormView):
 
 			order.is_paid = True
 			order.save()
+
+			try:
+				subject = "FnfBuy: Order confirmation"
+				from_email = "noreply@bizoytech.com"
+				to_email = []
+				to_email.append(self.request.user.email)
+				message_body = "Hello {},\nThank you for ordering, We received your order and we will begin processing it soon.".format(self.request.user.username)
+				send_mail(subject, message_body, from_email, to_email)
+			except Exception as e:
+				print(e)
+
+			try:
+				subject = "FnfBuy: New order"
+				from_email = "noreply@bizoytech.com"
+				to_email = vendor_emails
+				message_body = "You have new order"
+				send_mail(subject, message_body, from_email, to_email)
+			except Exception as e:
+				print(e)
 
 			try:
 				cart_obj.delete()

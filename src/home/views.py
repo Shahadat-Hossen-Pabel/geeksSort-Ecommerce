@@ -85,7 +85,7 @@ def send_messages(request):
 		phone = request.POST.get("phone")
 		subject = request.POST.get("subject")
 		message = request.POST.get("message")
-		from_email = "15303002@iubat.edu"
+		from_email = "noreply@bizoytech.com"
 		to_email = []
 		to_email.append(email)
 		message_body = "Name: {}\nEnail: {}\nMessage: {}".format(name, email, message)

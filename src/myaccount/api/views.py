@@ -46,6 +46,7 @@ def get_order_history(request):
 def get_order_details(request,id):
 	order_history = {}
 	try:
+		# user=request.user, 
 		order = Order.objects.get(user=request.user, id=id)
 		order_history = {
 			"order_did": order.id,
@@ -57,6 +58,10 @@ def get_order_details(request,id):
 			"delivery_amount": order.delivery_amount,
 			"payment_id": order.payment_id,
 			"address": order.orderdeliveryinfo.address,
+			"sub_total": float("{0:.2f}".format(order.get_order_subtotal_with_promo())),
+			"tax_total": float("{0:.2f}".format(order.get_tax_total_with_promo())),
+			"order_total": float("{0:.2f}".format(order.get_order_total_with_promo())),
+			"total_product": VendorOrderProduct.objects.filter(vendor_order__main_order=order).count(),
 			"products": []
 		}
 
@@ -64,11 +69,13 @@ def get_order_details(request,id):
 			order_history['products'].append({
 				"id": product.product.id,
 				"name": product.product.name,
-				"product_price": product.product_price,
+				"product_price": float("{0:.2f}".format(product.product_price)),
+				"total_price" : float("{0:.2f}".format(product.get_price())),
 				"quantity": product.quantity,
 				"color": product.color,
 				"size": product.size,
-				"vendor": product.vendor_order.vendor.company_name
+				"vendor": product.vendor_order.vendor.company_name,
+				"image": "{}{}".format(request.build_absolute_uri('/')[:-1],product.product.image_sm.url)
 				})
 	except Exception as e:
 		print(e)

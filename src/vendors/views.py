@@ -68,7 +68,6 @@ def product_vendor_filter(request,id):
 	innercaegory_list = []
 	size_list = []
 	color_list = []
-	brand_list = []
 	price_range = []
 
 	category = request.GET.get('category')
@@ -91,8 +90,6 @@ def product_vendor_filter(request,id):
 	if color:
 		color_list = color.split(",")
 		print(color_list)
-	if brand:
-		brand_list = brand.split(",")
 	if price_min and price_max:
 		price_range.append(price_min)
 		price_range.append(price_max)
@@ -123,22 +120,8 @@ def product_vendor_filter(request,id):
 	product_sizes = list(unique_everseen(sizes))
 	product_colors = list(unique_everseen(colors))
 
-	print(product_sizes)
-	print(product_colors)
 
-	if search_q:
-		print("Search")
-		all_products = all_products.filter(
-			Q(name__icontains=search_q)|
-			Q(short_description__icontains=search_q)|
-			Q(description__icontains=search_q)|
-			Q(vendor__full_name__icontains=search_q)|
-			Q(vendor__phone__icontains=search_q)|
-			Q(vendor__mobile__icontains=search_q)|
-			Q(vendor__company_name__icontains=search_q)
-			).distinct().order_by("?")
-
-	elif search_filter:
+	if search_filter:
 		print("Filter")
 		all_products = all_products.filter(
 			Q(price__range=price_range) &
@@ -146,8 +129,7 @@ def product_vendor_filter(request,id):
 			Q(category__sub_category__name__in=subcategory_list)|
 			Q(category__name__in=innercaegory_list)|
 			Q(size__size__in=size_list)|
-			Q(color__color__in=color_list)|
-			Q(vendor__company_name__in=brand_list)
+			Q(color__color__in=color_list)
 			).distinct().order_by("?")
 
 	
@@ -162,13 +144,11 @@ def product_vendor_filter(request,id):
 		"inner_categorys":inner_categorys,
 		"product_sizes":product_sizes,
 		"product_colors":product_colors,
-		"search_q":search_q,
 		"category_list":category_list,
 		"subcategory_list":subcategory_list,
 		"innercaegory_list":innercaegory_list,
 		"size_list":size_list,
 		"color_list":color_list,
-		"brand_list":brand_list,
 		"price_min":price_min,
 		"price_max":price_max,
 		"search_filter":search_filter,
