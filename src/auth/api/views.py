@@ -21,7 +21,6 @@ def api_user_registration_view(request):
             user.save()
             new_user = authenticate(username=user.username, password=password)
             return Response({
-                "token": new_user.auth_token,
                 "status": "ok",
                 })
         else:
