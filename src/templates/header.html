@@ -1,15 +1,29 @@
 {% load static %}
 
+<script>
+  
+  function hovercolor(self){
+    var obj = $(self).parent()[0] 
+    var li_obj = $(obj).find('a').first();
+    $(li_obj).addClass('liHover'); 
+  }
+
+  function removeHovercolor(self){
+    var obj = $(self).parent()[0] 
+    var li_obj = $(obj).find('a').first();
+    $(li_obj).removeClass('liHover'); 
+  }
+
+</script>
+
 <style>
 
-/*.navbar-light .navbar-nav .nav-link {
-    color: #fff !important;
-}*/
+
 
 header .nav-link {
     padding-top: 0.575rem !important;
     padding-bottom: .575rem !important;
-    color: #fff !important;
+    color: #fff;
     
 }
 
@@ -23,6 +37,10 @@ header .nav-item:hover{
   color: #fe696a !important;
 }
 
+.liHover{
+  color: #fe696a !important;
+  background-color: #333a48;
+}
 
 
 .dropdown-menu{
@@ -58,9 +76,9 @@ header .nav-item:hover{
             {% endif %}
 
 
-            {% if not request.user.is_authenticated %}
+<!--             {% if not request.user.is_authenticated %}
             <a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'admin_login' %}"><i class="czi-user mt-n1"></i>Admin</a>
-            {% endif %}
+            {% endif %} -->
 
             {% if request.user.is_authenticated and request.user.is_superuser %}
             <a class="topbar-link ml-3 border-left border-light pl-3 d-none d-md-inline-block" href="{% url 'admin_dashboard_home' %}"><i class="czi-user mt-n1"></i>Admin Dashboard</a>
@@ -180,16 +198,16 @@ header .nav-item:hover{
               <!-- Departments menu-->
               <ul class="navbar-nav">
                 <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle pl-0" href="#" data-toggle="dropdown"><i class="czi-menu align-middle mt-n1 mr-2"></i>All Category</a>
+                  <a class="nav-link dropdown-toggle pl-0" href="#" data-toggle="dropdown" style="color: #fff;"><i class="czi-menu align-middle mt-n1 mr-2"></i>All Category</a>
                   <ul class="dropdown-menu">
                   	{% for category in categories %}
                     <li class="dropdown mega-dropdown">
                       <a class="dropdown-item dropdown-toggle" href="{% url 'category_details' category.slug %}" >
                         {{ category.name }}</a>
                       <div class="dropdown-menu p-3" style="left: 102%;">
-                        <div class="row px-2" style="width: 70em; max-height: calc(100vh - 200px);overflow-y: scroll;">
+                        <div class="row px-2" style="width: 73em; max-height: calc(100vh - 200px);overflow-y: scroll;display: block;">
                           {% for subcategory in category.subcategory_set.all %}
-                          <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;">
+                          <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;width: 14rem !important;">
                             <div class="widget widget-links">
                               <h6 class="font-size-base mb-1">
                                 <a href="{% url 'sub_category_details' subcategory.slug %}" style="font-size:13px;">{{ subcategory.name }}</a>
@@ -212,14 +230,14 @@ header .nav-item:hover{
               <!-- Primary menu-->
               <ul class="navbar-nav">
               <li class="nav-item">
-                <a class="nav-link" href="/">Home</a>
+                <a class="nav-link" href="/" style="color:#fff;">Home</a>
               </li>
                 {% for category in categories %}
-                <li class="nav-item dropdown" style="position: inherit;"><a class="nav-link dropdown-toggle" href="{% url 'category_details' category.slug %}">{{ category.name }}</a>
-                  <div class="dropdown-menu p-3" style="left: 0.5%;width: 99%;">
-                    <div class="row px-2" style="max-height: calc(100vh - 200px);overflow-y: scroll;">
+                <li class="nav-item dropdown" style="position: inherit;"><a class="nav-link dropdown-toggle" href="{% url 'category_details' category.slug %}" style="color:#fff;">{{ category.name }}</a>
+                  <div class="dropdown-menu p-3" style="left: 13.5%;width: 73rem;" onmouseover="hovercolor(this)" onmouseout="removeHovercolor(this);">
+                    <div class="row px-2" style="max-height: calc(100vh - 200px);overflow-y: scroll;display: block;">
                       {% for subcategory in category.subcategory_set.all %}
-                      <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;">
+                      <div class="mega-dropdown-column py-4 px-3" style="float: left;padding-bottom: 0.5rem !important;padding-top: 0.5rem !important;width: 14rem !important;">
                         <div class="widget widget-links">
                           <h6 class="font-size-base mb-1"><a href="{% url 'sub_category_details' subcategory.slug %}" style="font-size: 13px;">{{ subcategory.name }}</a></h6>
                           <ul class="widget-list">
@@ -237,7 +255,7 @@ header .nav-item:hover{
                 </li>
                 {% endfor %}
                 <li class="nav-item">
-                  <a class="nav-link" href="{% url 'daily_deals' %}">Daily Deals</a>
+                  <a class="nav-link" href="{% url 'daily_deals' %}" style="color:#fff;">Daily Deals</a>
                 </li>
               </ul>
             </div>
