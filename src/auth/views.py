@@ -13,13 +13,14 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.http import HttpResponseRedirect
 from django.urls import reverse, reverse_lazy
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 from django.contrib.auth.tokens import default_token_generator
-from django.utils.http import is_safe_url, urlsafe_base64_decode
+from django.utils.http import urlsafe_base64_decode
 
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404, resolve_url
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
+
 from .forms import UserLoginForm, UserRegisterForm, CreateVendor
 import uuid
 from django.core.mail import send_mail
@@ -62,6 +63,7 @@ def login_view(request):
         #     is_vendor = user.vendor
         # except Exception as e:
         #     is_vendor = False
+        
         # if is_vendor:
         #     return redirect("/dashboard/")
         return redirect("/")

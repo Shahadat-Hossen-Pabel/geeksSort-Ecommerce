@@ -267,6 +267,7 @@ def sub_category_details(request, slug):
 
 	return render(request, template_name,context)
 
+
 def product_category_details(request, slug):
 	template_name = "products/product_category_view.html"
 	page_number = request.GET.get('page')
